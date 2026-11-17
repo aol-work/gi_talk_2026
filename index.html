@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101b22" />
+    <title data-text="pageTitle"></title>
+  </head>
+  <body>
+    <header><a href="#1" class="brand"><img class="brand-logo" src="/assets/formove-logo.svg" data-alt="logoAlt"><span class="brand-author" data-text="author"></span> <span data-text="brandSuffix"></span></a><button id="overview-button" aria-haspopup="dialog"><span data-text="overview"></span> <kbd>G</kbd></button></header>
+    <main id="presentation">
+      <section id="copy" aria-live="polite" aria-atomic="true"></section>
+      <div id="visual"><canvas id="scene" data-label="sceneLabel"></canvas><div id="visual-label"></div><p id="fallback" data-text="webglFallback" hidden></p></div>
+    </main>
+    <footer>
+      <svg class="footer-divider" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="divider-shine" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0">
+            <stop offset="0" stop-color="#a0f0cf" stop-opacity="0" />
+            <stop offset="0.4" stop-color="#a0f0cf" stop-opacity="0" />
+            <stop offset="0.5" stop-color="#e0fff3" stop-opacity="0.85" />
+            <stop offset="0.6" stop-color="#a0f0cf" stop-opacity="0" />
+            <stop offset="1" stop-color="#a0f0cf" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path class="divider-wave divider-base" d="M 0 8 Q 150 0 300 8 T 600 8 T 900 8 T 1200 8" />
+        <g class="divider-glint">
+          <path class="divider-wave divider-highlight" d="M 0 8 Q 150 0 300 8 T 600 8 T 900 8 T 1200 8" />
+        </g>
+      </svg>
+      <div id="position"></div><div class="controls"><button id="notes-button" aria-expanded="false"><span data-text="notes"></span> <kbd>N</kbd></button><button id="fullscreen-button"><span data-text="fullscreen"></span> <kbd>F</kbd></button><button id="previous" data-label="previous">←</button><button id="next" data-label="next">→</button></div></footer>
+    <div id="progress"></div><aside id="notes" hidden></aside>
+    <dialog id="overview" aria-labelledby="overview-title"><div class="dialog-heading"><h2 id="overview-title" data-text="overviewTitle"></h2><button id="close-overview" data-label="closeOverview">✕</button></div><div id="slide-grid"></div></dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

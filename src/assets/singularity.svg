@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 360" role="img" aria-labelledby="title desc">
+<title id="title">{{singularity.title}}</title><desc id="desc">{{singularity.description}}</desc>
+<defs><linearGradient id="future"><stop stop-color="#ffb18b" stop-opacity=".13" /><stop offset="1" stop-color="#ffb18b" stop-opacity=".02" /></linearGradient></defs>
+<rect width="620" height="360" fill="#0d1c23" />
+<g stroke="#213d40" stroke-width="1"><path d="M70 250H590M70 190H590M70 130H590M70 70H590" /></g>
+<rect x="458" y="35" width="132" height="265" fill="url(#future)" />
+<path d="M70 35V300H590" fill="none" stroke="#8ca8a5" stroke-width="2" />
+<path d="m65 42 5-9 5 9m508 253 9 5-9 5" fill="none" stroke="#8ca8a5" stroke-width="2" />
+<path d="M82 288C180 285 268 274 324 245S408 171 435 62" fill="none" stroke="#a0f0cf" stroke-width="5" stroke-linecap="round" />
+<path d="M435 62Q443 35 449 17" fill="none" stroke="#a0f0cf" stroke-width="4" stroke-dasharray="5 7" />
+<path d="M458 35V300" fill="none" stroke="#ffb18b" stroke-width="2" stroke-dasharray="5 6" />
+<g font-family="system-ui,sans-serif" fill="#b6cec7" font-size="16"><text x="535" y="328">{{singularity.time}}</text><text transform="translate(27 260) rotate(-90)">{{singularity.progress}}</text><text x="174" y="218" fill="#a0f0cf">{{singularity.acceleration}}</text><text x="528" y="145" text-anchor="middle" fill="#ffb18b" font-size="55">{{singularity.unknown}}</text><text x="528" y="185" text-anchor="middle" font-size="14">{{singularity.after}}</text><text x="458" y="25" text-anchor="middle" fill="#ffb18b" font-size="15">{{singularity.limit}}</text><text x="78" y="341" font-size="12" fill="#7f9f98">{{singularity.caveat}}</text></g>
+</svg>

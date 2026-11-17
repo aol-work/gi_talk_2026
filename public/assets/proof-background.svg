@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="ink" x2="1" y2="1"><stop stop-color="#a0f0cf"/><stop offset=".55" stop-color="#ddf9f0"/><stop offset="1" stop-color="#74b9d2"/></linearGradient>
+  </defs>
+  <g fill="url(#ink)" font-family="monospace">
+    <text x="65" y="125" font-size="40">∀ x : α, P(x) → Q(x)</text>
+    <text x="920" y="190" font-size="46">∃ x : α, P(x)</text>
+    <text x="140" y="265" font-size="32">Γ ⊢ (∀ x, P(x) → Q(x)) → (∃ x, P(x)) → ∃ x, Q(x)</text>
+    <text x="680" y="380" font-size="27">theorem transfer {α : Type} (P Q : α → Prop)</text>
+    <text x="705" y="425" font-size="27">(h : ∀ x, P x → Q x) (hp : ∃ x, P x) :</text>
+    <text x="705" y="470" font-size="27">∃ x, Q x := by</text>
+    <text x="735" y="515" font-size="27">obtain ⟨x, hx⟩ := hp</text>
+    <text x="735" y="560" font-size="27">exact ⟨x, h x hx⟩</text>
+    <text x="80" y="650" font-size="38">P(a)    P(a) → Q(a)</text>
+    <path d="M 70 670 H 570" fill="none" stroke="#a0f0cf" stroke-width="2"/>
+    <text x="240" y="725" font-size="38">Q(a)</text>
+    <text x="900" y="800" font-size="40">⊢ ∃ x, Q(x)     ∎</text>
+  </g>
+</svg>
