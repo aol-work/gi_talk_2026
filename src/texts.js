@@ -18,7 +18,7 @@ export const uiText = {
   sceneLabel: 'Schematische 3D-Darstellung zur Robotersteuerung',
   webglFallback: 'Die 3D-Darstellung ist nicht verfügbar. Folientexte und Navigation stehen weiterhin zur Verfügung.',
   documentTitle: '{number}. {title} — Robotersteuerung',
-  interfaceLabel: 'Eingabe, Ziel und Ausgabe',
+  interfaceLabel: 'Eingabe mit Zustand und Ziel; Ausgabe mit Aktionen und optionalem Folgezustand',
   cameraPicker: 'Kameraposition auswählen',
   depthCamera: 'Tiefe / IR',
   projection: '2D · Bildfläche (u, v)',
@@ -32,7 +32,6 @@ export const carouselText = {
   role: 'Karussell',
   picker: 'Station auswählen',
   cardLabel: '{number} von {total}: {title}',
-  zoomStatus: ' · Zoom {depth}/{total} · → hinein / ← zurück',
   portraitUnavailable: 'Porträt benötigt Internet',
   formulas: ['‖pᵢ − pⱼ‖ = 1', 'u(n) ≥ n¹⁺δ', 'δ > 0', 'pᵢ ∈ ℝ²', '∀ N ∃ n ≥ N'],
 
@@ -41,50 +40,129 @@ export const carouselText = {
     label: 'Vibe Coding',
     heading: 'Coding is solved',
     tag: 'Diese Folien? Auch vibegecodet.',
-    prompt: '„Vibecode eine Folie darüber,\ndass diese Folien vibegecodet sind.“',
-    hint: 'Du schaust gerade auf das Ergebnis.',
-    caption: 'Eine Folie über eine Folie über eine Folie …',
-    imageAlt: 'Miniatur dieser Präsentationsfolie, die dieselbe Miniatur vier weitere Male in sich enthält.',
+    imageAlt: 'Collage aus Symbolen für Claude Code, Codex, Cursor, Pi, Hermes und Grok Bot.',
+    tools: [
+      {id:'claude', name:'Claude Code'},
+      {id:'codex', name:'Codex'},
+      {id:'cursor', name:'Cursor'},
+      {id:'pi', name:'Pi'},
+      {id:'hermes', name:'Hermes'},
+      {id:'grok', name:'Grok Bot'},
+    ],
   },
   proof: {
-    nav: 'Beweis',
-    label: 'Mathematischer Beweis',
-    heading: '80 Jahre Vermutung. Ein Gegenbeweis.',
-    imageAlt: 'Illustration: 16 Gitterpunkte mit 24 gleich langen Verbindungen. Gezählt werden Punktpaare mit Abstand eins.',
-    question: 'Wie viele Punktpaare haben Abstand 1?',
-    caption: 'OpenAI · Einheitsabstandsproblem · Mai 2026',
-    sourceLabel: 'Erdős-Vermutung widerlegt · laut OpenAI extern geprüft ↗',
-    sourceUrl: 'https://openai.com/index/model-disproves-discrete-geometry-conjecture/',
-    credit: 'Illustration der Fragestellung, nicht der neuen Konstruktion.',
+    nav: 'Forschung',
+    label: 'Frontier-Forschung 2026',
+    heading: 'Wissenschaft und Ingenieurswesen kommen als nächstes',
+    imageAlt: 'Artikel-Collage zu Wissenschaft und Ingenieurswesen bei OpenAI und Anthropic im Jahr 2026.',
+    credit: 'Frontier-Forschung 2026 · Forschungsberichte auf Deutsch zusammengefasst',
+    articleLabel: 'Forschungsbericht ↗',
+    researchLabel: 'Forschungsquelle ↗',
+    articles: [
+      {
+        field: 'Mathematik', outlet: 'OpenAI', date: '06.10.2026',
+        headline: 'Ein Frontier-Modell liefert neue mathematische Resultate',
+        detail: 'OpenAI veröffentlicht Beweise; viele sind in Lean formalisiert.',
+        url: 'https://openai.com/index/sharing-ai-progress-in-mathematics/',
+      },
+      {
+        field: 'Biologie', outlet: 'Anthropic', date: '04.11.2026',
+        headline: 'Mit Claude eine neue Proteinstruktur entschlüsseln',
+        detail: 'Claude unterstützt die 3D-Aufklärung einer phagenkodierten Proteinhülle.',
+        url: 'https://www.anthropic.com/research/investigating-vault-particles-with-claude',
+      },
+      {
+        field: 'Informatik', outlet: 'OpenAI', date: '26.10.2026',
+        headline: 'KI rüttelt an den Grenzen effizienter Berechnung',
+        detail: 'OpenAI meldet eine Widerlegung der Exponential Time Hypothesis.',
+        url: 'https://openai.com/index/building-scientific-understanding-with-academic-communities/',
+      },
+      {
+        field: 'Physik', outlet: 'Anthropic', date: '17.11.2026',
+        headline: 'Claude löst zwei offene Probleme zu schwarzen Löchern',
+        detail: 'Neue Resultate in theoretischen Modellen der Quantengravitation.',
+        url: 'https://www.anthropic.com/research/claude-black-hole-physics',
+      },
+      {
+        field: 'Engineering', outlet: 'OpenAI', date: '03.11.2026',
+        headline: 'Vom Prompt zu Gehäuse, Platine und Software',
+        detail: 'Astra entwirft ein Gerät; Codex unterstützt CAD und Simulation.',
+        url: 'https://openai.com/index/accelerating-engineering-for-the-physical-world/',
+      },
+      {
+        field: 'Elektronik', outlet: 'Anthropic', date: '09.11.2026',
+        headline: 'Claude entwirft funktionierende Elektronik-Prototypen',
+        detail: 'Drei Geräte aus kurzen Prompts. Menschen bauen und testen sie.',
+        url: 'https://www.anthropic.com/research/claude-electronics-design',
+      },
+    ],
   },
   singularity: {
     nav: 'Singularität',
     label: 'Technologische Singularität',
-    heading: 'Und dann: Singularität?',
-    imageAlt: 'Schematische Kurve: technologischer Fortschritt beschleunigt sich bis zu einer markierten Prognosegrenze. Danach ein Fragezeichen. Keine Messdaten und kein vorhergesagtes Datum.',
-    portraitAlt: 'John von Neumann, historisches Porträt aus Los Alamos',
-    name: 'John von Neumann',
-    caption: 'Frühe Begriffsverwendung\nüberliefert von Ulam, 1958',
-    caveat: 'Gedankenmodell, keine Prognose · ',
-    sourceLabel: 'KI-bezogene Singularität: Vernor Vinge, 1993 ↗',
-    sourceUrl: 'https://frc.ri.cmu.edu/~hpm/book98/com.ch1/vinge.singularity.html',
-    credit: 'Foto: Los Alamos National Laboratory · ',
-    licenseLabel: 'Bildquelle und Nutzungshinweis ↗',
+    heading: 'Sind wir schon in der Singularität?',
+    imageAlt: 'Singularitätsgraph neben Artikeln über Coding und rekursive Selbstverbesserung.',
+    graphAlt: 'Schematische Beschleunigungskurve mit offener Zukunft hinter einer Prognosegrenze. Keine Messdaten oder Vorhersage.',
+    credit: 'Hard Takeoff? · Beschleunigung ist sichtbar; eine Singularität bleibt eine offene Frage.',
+    articleLabel: 'Forschungsbericht ↗',
+    researchLabel: 'Forschungsquelle ↗',
+    articles: [
+      {
+        field: 'Coding → bessere KI', outlet: 'Anthropic', date: 'Update 18.09.2026',
+        headline: 'Wenn KI an ihrer nächsten Generation mitbaut',
+        detail: 'Claude schreibt laut Anthropic bereits im Mai über 80 % des übernommenen Codes.',
+        url: 'https://www.anthropic.com/institute/recursive-self-improvement',
+      },
+      {
+        field: 'KI-Forschung', outlet: 'OpenAI', date: '06.09.2026',
+        headline: 'Coding-Agenten beschleunigen die KI-Forschung',
+        detail: 'OpenAI untersucht den Einsatz von Agenten im eigenen Forschungsalltag.',
+        url: 'https://openai.com/index/research-acceleration-view-inside-openai/',
+      },
+    ],
   },
   utopia: {
     nav: 'Wahrnehmung',
     label: 'Utopie',
-    heading: 'Wahrnehmung',
+    heading: 'Warum sind wir dann noch nicht hier?',
     imageAlt: 'Ein freundlicher Roboter bügelt ein blaues Hemd in einem sonnigen Zuhause.',
     credit: 'Utopie · KI-generierte Illustration, keine Robotik-Demonstration',
   },
-  optimus: { nav: 'Tesla', label: 'Optimus', heading: 'Realität' },
-  aidol: { nav: 'AIDOL', label: 'AIDOL', heading: 'Realität: AIDOL' },
-  breakfast: { nav: 'Roboterarm', label: 'Frühstück mit Roboterarm', heading: 'Realität: Roboterarm' },
+  optimus: { nav: 'Tesla', label: 'Optimus', heading: 'Realität: Tesla' },
+  work: {
+    nav: 'Echte Arbeit',
+    label: 'Manuelle Arbeit in Deutschland',
+    heading: 'Und wer macht die Arbeit in der echten Welt?',
+    imageAlt: 'Drei Artikel zu Küchenarbeit, Handwerk und manuellen Handgriffen im industriellen Mittelstand.',
+    credit: 'Deutschland · Arbeitsaufwand und Beschäftigung, keine Quote nicht automatisierter Aufgaben',
+    articleLabel: 'Quelle ↗',
+    researchLabel: 'Hintergrund ↗',
+    articles: [
+      {
+        field: 'Industrieller Mittelstand', outlet: 'Mittelstand-Digital Zentrum Chemnitz', date: 'Praxisbeispiel',
+        headline: 'Pappe einlegen. Maschine bestücken. Von Hand.',
+        detail: 'Bretschneider Verpackungen: Der Praxisbericht zeigt manuelle Handgriffe an Stanz- und Klebemaschinen.',
+        url: 'https://digitalzentrum-chemnitz.de/wissen/mit-automatisierung-dem-fachkraeftemangel-entgegenwirken/',
+        research: 'https://www.iem.fraunhofer.de/de/newsroom/presse-und-news/agentische-ki-kann-robotik-fuer-den-mittelstand-wirtschaftlicher-machen.html',
+      },
+      {
+        field: 'Kochen und Küchenarbeit', outlet: 'Destatis', date: 'Daten 2022 · revidiert 2025',
+        headline: '41 Minuten. Jeden Tag.',
+        detail: 'So viel Zeit verbringen Menschen ab 10 Jahren in Deutschland durchschnittlich mit Kochen und Küchenarbeit – trotz Haushaltsgeräten.',
+        url: 'https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Einkommen-Konsum-Lebensbedingungen/Zeitverwendung/Tabellen/aktivitaeten-haushaltsfuehrung-geschlecht-zve.html',
+      },
+      {
+        field: 'Handwerk', outlet: 'Bundesagentur für Arbeit', date: 'Daten 2025',
+        headline: '3,36 Millionen Menschen im Handwerk',
+        detail: 'Sozialversicherungspflichtig in Handwerksberufen beschäftigt. Gemeldete Stellen: im Mittel 242 Tage unbesetzt.',
+        url: 'https://statistik.arbeitsagentur.de/DE/Statischer-Content/Statistiken/Themen-im-Fokus/Berufe/Online-KV/Arbeits-und-Ausbildungsmarkt-im-Handwerk.html?nn=20028',
+      },
+    ],
+  },
 };
 
 // Reihenfolge der Karussellstationen; Layout-IDs bitte nicht umbenennen.
-export const carouselOrder = ['vibe', 'proof', 'singularity', 'utopia', 'optimus', 'aidol', 'breakfast'];
+export const carouselOrder = ['vibe', 'proof', 'singularity', 'utopia', 'optimus', 'work'];
 
 // ── Videos: Texte, Quellen und Zeitmarken ────────────────────────────────────
 export const videoMedia = {
@@ -95,23 +173,8 @@ export const videoMedia = {
     prompt: 'Teleoperation?',
     end: 20,
   },
-  aidol: {
-    id: 'WVKxw72vlmo',
-    title: 'AIDOL – russischer Humanoid stolpert beim Bühnendebüt',
-    credit: 'Euronews · AIDOL, Moskau · November 2025',
-    prompt: 'AIDOL: Auftritt mit Stolpern',
-    end: 24,
-    fallAt: 18, // Sekunden im Originalvideo.
-    fallScope: 'all',
-  },
-  breakfast: {
-    id: 'E2evC2xTNWg',
-    title: 'The Breakfast Machine – Simone Giertz',
-    credit: 'Simone Giertz · uArm-Frühstücksmaschine · 2015 · humorvolles DIY-Projekt',
-    prompt: 'Frühstück mit Roboterarm',
-    end: 30,
-    fallScope: 'none',
-  },
+
+
 };
 
 // ── Videosteuerung und Meldungen ─────────────────────────────────────────────
@@ -133,10 +196,34 @@ export const videoText = {
 
 // ── Beschriftungen in den lokalen SVG-Grafiken ───────────────────────────────
 export const diagramText = {
+  middleware:'Middleware',
+  inputMiddleware:'Eingabe-Middleware',
+  inputMiddlewareDetail:'Bereitet Kamerabilder und Roboterzustand für das Modell auf.',
+  controller:'Middleware',
+  controllerDetail:'Übersetzt die Modellausgabe in Befehle für den roboterinternen Controller oder Motorbus.',
+  rosLabel:'ROS 2',
+  safety:'Sicherheitslayer',
+  safetyDetail:'Prüft und begrenzt Befehle vor der Ausführung.',
   unitDistance: {unit:'1',points:'16 Punkte',pairs:'24 Paare',same:'Immer derselbe',distance:'Abstand.'},
   singularity: {
     title:'Technologische Singularität als Gedankenmodell',
     description:'Eine immer steiler werdende Kurve nähert sich einer Prognosegrenze. Die Zukunft dahinter bleibt offen. Schematisch, ohne Daten oder Datum.',
     time:'Zeit →',progress:'Technologischer Fortschritt',acceleration:'Beschleunigung',unknown:'?',after:'Danach?',limit:'Prognosegrenze',caveat:'Qualitative Skizze · keine Messdaten · kein Datum',
   },
+};
+
+// ── Lokale Videodemo ────────────────────────────────────────────────────────
+export const localDemoText = {
+  carouselLabel: 'Astra steuert den Roboter: zwei Versuche',
+  carouselRole: 'Karussell',
+  attemptPicker: 'Versuch auswählen',
+  attemptStatus: '{number} / {total} · {label}',
+  promptLabel: 'Prompt',
+  play: 'Abspielen · Leertaste / K',
+  pause: 'Pause · Leertaste / K',
+  replay: 'Erneut abspielen · Leertaste / K',
+  stop: 'Stopp · S',
+  error: 'Das Video konnte nicht geladen werden.',
+  openVideo: 'Videodatei öffnen ↗',
+  playError: 'Wiedergabe nicht möglich. Bitte erneut starten oder die Videodatei öffnen.',
 };

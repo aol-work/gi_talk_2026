@@ -22,30 +22,27 @@ export const slides = [
     "points": [],
     "scene": "arm",
     "label": "Robotersteuerung",
-    "notes": "Einstieg mit Vibe Coding: eine Idee in Alltagssprache beschreiben, den generierten Code ausprobieren und per Feedback ändern. Die Folienminiatur zeigt dasselbe Layout rekursiv. Vier Vorwärtsschritte zoomen in die Miniatur; rückwärts werden sie rückgängig gemacht. Danach berichtet OpenAI am 20. Mai 2026 über einen Gegenbeweis zur Erdős-Vermutung zum Einheitsabstandsproblem. Für unendlich viele n gibt es Konfigurationen mit mindestens n^(1+δ) Einheitsabständen für ein festes δ > 0. Die Grafik illustriert nur die Fragestellung anhand eines kleinen Gitters, nicht die neue Konstruktion. Laut OpenAI haben externe Mathematiker den Beweis geprüft. Das Karussell durchläuft sieben Stationen: Vibe Coding mit rekursiver Folienminiatur, Mathematik, eine qualitative Singularitätsgrafik mit John von Neumann, eine KI-illustrierte Haushaltsutopie, der kurze Optimus-Demo-Clip aus Miami (Dezember 2025, Cybernews-Short) AIDOL beim Bühnendebüt in Moskau (Euronews, November 2025) und zum Abschluss Simone Giertz mit ihrer Frühstücksmaschine (2015). Die Frühstücksmaschine nutzt einen uArm und dient als humorvolle Überleitung von Humanoiden zu Roboterarmen. Bewusstes DIY-Unterhaltungsprojekt, kein Benchmark moderner Robotersteuerung. Auch Arme müssen Wahrnehmung, Greifen, Dosieren und Kontakt koordinieren. Bei AIDOL fällt die gesamte Überschrift. Der vorläufige Auslöser liegt bei Sekunde 18 und muss vor dem Vortrag im Video geprüft werden. Die Aufnahme zeigt einen einzelnen Fehlversuch und erlaubt keine generelle Aussage über die Fähigkeiten des Systems oder die Ursache des Sturzes. Zur Singularität: Die frühe Begriffsverwendung bei John von Neumann ist durch Ulams Nachruf von 1958 überliefert; Vinge formuliert 1993 die KI-bezogene Variante und verweist auf von Neumann. Keinen alleinigen Erfinder behaupten. Die Kurve ist ein Gedankenmodell ohne Messwerte oder Datum, keine Vorhersage und kein Ergebnis des mathematischen Beweises. Vorwärts/zurück wechselt zunächst die Station, erst danach die Folie. Videos starten per Klick oder Leertaste/K; dieselbe Taste pausiert. S stoppt, M schaltet den Ton. Der Optimus-Clip zeigt eine kopfnahe Handbewegung und einen Sturz. Die Deutung als Abnehmen eines VR-Headsets durch einen Teleoperator ist eine Hypothese, keine bestätigte Ursache; der Operator ist nicht im Bild. Wiedergabe auf höchstens 20 Sekunden begrenzt. Video benötigt Internet; beim Folienwechsel wird es beendet. Anschließend zur Frage nach mathematischen Beweisen und dem Bügeln überleiten."
+    "notes": "Einstieg mit Vibe Coding: eine Idee in Alltagssprache beschreiben, den generierten Code ausprobieren und per Feedback ändern. Die Collage zeigt stilisierte Symbole von Claude Code, Codex, Cursor, Pi, Hermes und Grok Bot. Danach zeigt die Artikel-Collage sechs Forschungsberichte zu Wissenschaft und Ingenieurswesen von OpenAI und Anthropic aus Oktober/November 2026 (Stand: 19. November 2026). Das Zeitungslayout ist gestaltet; die deutschen Schlagzeilen sind Zusammenfassungen der verlinkten Primärquellen, keine Zitate aus unabhängiger Presse. OpenAI veröffentlichte am 6. Oktober neue Mathematikresultate eines internen Frontier-Modells mit vielen Lean-Formalisierungen. Die Veröffentlichung ist nicht mit einer abgeschlossenen unabhängigen Begutachtung aller Resultate gleichzusetzen. Am 26. Oktober meldete OpenAI eine Widerlegung der Exponential Time Hypothesis, mit Lean-Formalisierung und einer externen Gruppe zur Prüfung und Einordnung. Das ist keine Lösung von P versus NP und bedeutet nicht automatisch praktisch schnelle Algorithmen. Anthropic berichtete am 4. November über die erste 3D-Struktur eines in prokaryotischen Zellen vorkommenden Vault-Partikels: Die detailliert untersuchte Hülle ist phagenkodiert. Claude unterstützte Datenbanksuche, Versuchsplanung und Kryo-EM-Auswertung; Menschen führten die Laborarbeit aus und korrigierten Fehler. Die biologische Funktion ist weiter unklar. Am 17. November berichtete Anthropic über zwei mit Claude gelöste Probleme zum Hawking-Page-Übergang und zum modularen Bootstrap. Es geht um idealisierte theoretische Modelle, nicht um eine vollständige Theorie der Quantengravitation oder direkte Beobachtungen unseres Universums. Das Karussell durchläuft sechs Stationen: Vibe Coding mit einer Tool-Collage, Forschungsschlagzeilen, eine Artikel-Collage zur Frage nach Hard Takeoff in Coding und Engineering, eine KI-illustrierte Haushaltsutopie, der kurze Optimus-Demo-Clip aus Miami (Dezember 2025, Cybernews-Short) und zum Abschluss eine Artikel-Collage über verbleibende Arbeit in Deutschland. Destatis: 41 Minuten täglich für Mahlzeitenzubereitung und Küchenarbeit im Durchschnitt aller Personen ab 10 Jahren, einschließlich Personen ohne diese Tätigkeit am Erhebungstag. Erhebungsjahr 2022, revidiert Juni 2025. Das misst menschlichen Zeitaufwand trotz vorhandener Hilfsmittel, keine Automatisierungsquote. Bundesagentur für Arbeit: 3,36 Millionen sozialversicherungspflichtig Beschäftigte in Handwerksberufen im Juni 2025, nicht alle Beschäftigten in Handwerksunternehmen. Die 242 Tage beziehen sich auf die durchschnittliche Vakanzzeit gemeldeter Arbeitsstellen im Jahresdurchschnitt 2025. Beschäftigtenzahlen sind kein Maß für rein manuelle oder technisch nicht automatisierbare Tätigkeiten. Das Mittelstand-Digital Zentrum Chemnitz dokumentiert bei Bretschneider Verpackungen manuelles Einlegen und Entnehmen von Pappbögen an Stanzen, Bestücken von Klebemaschinen und das einzelne Einlegen jeder Schachtelecke in eine Heftmaschine. Das ist ein konkretes industrielles Praxisbeispiel, keine repräsentative Statistik und keine Aussage über den heutigen Umsetzungsstand des Betriebs; der Bericht nennt kein Veröffentlichungsdatum. Als Hintergrund ist ein Fraunhofer-IEM-Interview vom 27. August 2026 verlinkt: Bei kleinen Losgrößen und wechselnden Produkten können Anpassung, Programmierung und Tests den wirtschaftlichen Nutzen der Automatisierung aufzehren. Einfache Handgriffe bedeuten deshalb nicht automatisch einfache oder wirtschaftliche Automatisierung. Diese Beispiele begründen den Bedarf an zuverlässiger Robotik, ohne zu behaupten, dass bestehende Automatisierung fehlt. Zur Singularität: Der schematische Graph bleibt neben zwei Berichten aus 2026 über Coding und Forschungsbeschleunigung sichtbar. Die Kurve ist ein Gedankenmodell ohne Messdaten oder vorhergesagtes Datum. Die beiden Berichte zu Hardware-Entwurf stehen in der vorherigen Wissenschafts- und Engineering-Collage. Hard Takeoff bezeichnet hier die Hypothese einer sehr schnellen, sich selbst verstärkenden Fähigkeitssteigerung: bessere KI schreibt bessere Werkzeuge und unterstützt die Entwicklung noch besserer KI. Die Artikel dokumentieren Teilprozesse, keinen Nachweis eines abgeschlossenen Hard Takeoff. Anthropics Bericht (mit Update vom 18. September) nennt über 80 Prozent Claude-Anteil am übernommenen Code im Mai; Codeumfang ist kein direktes Maß für Produktivität oder Qualität. OpenAIs Bericht vom 6. September untersucht Agentennutzung im eigenen Forschungsalltag; Nutzung und Selbstauskünfte sind keine isolierte kausale Messung des gesamten Forschungsfortschritts. Im November zeigen beide Anbieter Fortschritte bei CAD, Platinen und Firmware. Bei Anthropic bauten und testeten Diode-Ingenieure die drei Prototypen; Claude war nicht an Fertigungsmaschinen oder Messgeräte angeschlossen. Geräteentwurf und zuverlässige physische Ausführung im Haushalt bleiben unterschiedliche Anforderungen. Vorwärts/zurück wechselt zunächst die Station, erst danach die Folie. Videos starten per Klick oder Leertaste/K; dieselbe Taste pausiert. S stoppt, M schaltet den Ton. Der Optimus-Clip zeigt eine kopfnahe Handbewegung und einen Sturz. Die Deutung als Abnehmen eines VR-Headsets durch einen Teleoperator ist eine Hypothese, keine bestätigte Ursache; der Operator ist nicht im Bild. Wiedergabe auf höchstens 20 Sekunden begrenzt. Video benötigt Internet; beim Folienwechsel wird es beendet. Anschließend zur Frage nach mathematischen Beweisen und dem Bügeln überleiten."
   },
 
   {
     "section": "Die Ausgangsfrage",
-    "title": "Beweise sind schwer.\nBügeln noch schwerer?",
-    "lead": "Warum kann KI neue mathematische Sätze beweisen, aber noch kein Roboter bei uns zu Hause die Hemden bügeln?",
+    "title": "Mathe ist leicht.\nBügeln ist schwer?",
+    "lead": "Warum kann KI neue mathematische Sätze beweisen, aber noch kein Roboter bei uns zu Hause die Hemden bügeln? Und warum werden auch in Deutschland noch so viele Maschinen von Hand bestückt?",
     "points": [],
     "scene": "shirt",
-    "label": "01 / Eine überraschend schwierige Alltagsaufgabe",
-    "notes": "Den Einstieg als Provokation verwenden, nicht als wörtliche Behauptung, es gebe keine bügelnden Roboter. Forschungsdemonstrationen von zuverlässiger, bezahlbarer Autonomie im Haushalt unterscheiden. Das vorherige Einheitsabstandsbeispiel verwenden; den präzisen widerlegten asymptotischen Zusammenhang nicht mit einer vollständigen Bestimmung des Maximums verwechseln."
+    "label": "Illustrative Animation · keine Physiksimulation",
+    "notes": "Die Folie beginnt mit Tisch und Hemd. Beim ersten Weiter erscheint ein Humanoider; beim zweiten wird er durch einen einfacheren Roboterarm ersetzt. Erst dann startet die kurze, choreografierte Bügelanimation: ungeschicktes Anheben, hartes Aufsetzen, hektische Bügelbewegungen und schließlich ein vom Brett geschobenes Hemd. Die schiefe Bügelbewegung dauert weniger als eine Sekunde; die gesamte Sequenz wiederholt sich automatisch alle 5,5 Sekunden. Bei reduzierter Bewegung ist sie statisch. Keine trainierte Policy oder Physiksimulation. Den Einstieg als Provokation verwenden, nicht als wörtliche Behauptung, es gebe keine bügelnden Roboter. Forschungsdemonstrationen von zuverlässiger, bezahlbarer Autonomie im Haushalt unterscheiden. An die Forschungsschlagzeilen anknüpfen: klar definierte wissenschaftliche Teilprobleme gegenüber zuverlässigem Handeln in einer offenen Alltagsumgebung."
   },
 
   {
-    "section": "Warum Alltag so schwer ist",
+    "section": "Schon 1978 beschrieben",
     "title": "Moravecs Paradoxon.",
-    "lead": "Was uns mühelos erscheint, kann für Maschinen besonders schwer sein.",
-    "points": [
-      "Rechnen und formale Regeln lassen sich oft leichter automatisieren, als unsere Intuition vermuten lässt.",
-      "Sehen, Greifen und Gleichgewicht wirken selbstverständlich – dahinter steckt komplexes sensomotorisches Können."
-    ],
-    "scene": "shirt",
-    "label": "SEHEN · GREIFEN · HANDELN / FÜR UNS SELBSTVERSTÄNDLICH",
-    "notes": "Direkt an die Frage nach Beweisen und Bügeln anschließen: Menschlich empfundene Schwierigkeit ist kein verlässlicher Maßstab für den Aufwand der Automatisierung. Moravec beschreibt schon 1978 den Kontrast zwischen Erfolgen in formalen Aufgaben und Schwierigkeiten mit scheinbar natürlichen Fähigkeiten. Die Abbildung überträgt diese historische Beobachtung auf das Hemd; sie ist keine empirische Rangliste heutiger Modelle. Das Paradoxon ist eine Beobachtung, kein Unmöglichkeitssatz: Es besagt weder, dass alle Mathematik leicht ist, noch dass Roboter Wahrnehmung und Geschicklichkeit niemals beherrschen. Als Erklärung wird häufig die lange evolutionäre Entwicklung sensomotorischer Fähigkeiten angeführt. Anschließend konkretisieren: Unsicherheit, Kontakt, Verformung und Rückkopplung.",
+    "lead": "Was uns leichtfällt, kann für Maschinen schwer sein.",
+    "points": [],
+    "scene": "shirt-smash",
+    "label": "Illustrative Animation · keine Physiksimulation",
+    "notes": "Nur kurz einordnen: Das ist keine neue Beobachtung. Hans Moravec beschrieb den Gegensatz bereits 1978: formale Aufgaben gelingen Computern, während alltägliche Wahrnehmung und Geschicklichkeit schwerfallen. Kein Unmöglichkeitssatz. Danach die Lücke zwischen formalen Aufgaben und physischer Welt erläutern. Die illustrative Bügelpanne geht weiter: Das Hemd liegt bereits am Boden, das Bügeleisen zerlegt den Tisch. Keine Physiksimulation.",
     "sources": [
       [
         "Hans Moravec · Primärtext, 1978",
@@ -54,158 +51,147 @@ export const slides = [
     ]
   },
 
+
   {
     "section": "Die Lücke",
-    "title": "Die Welt ist kein\nComputerspiel.",
+    "title": "Gründe",
     "lead": "Die physische Welt passt nicht in eine überschaubare Liste von Zuständen und Regeln.",
     "points": [
       "Komplexität · Unzählige Dinge wirken gleichzeitig zusammen: Material, Kontakt, Reibung und Verformung.",
       "Informationsdichte · Sehen, Hören und Tasten liefern reichhaltige, vielschichtige Signale – was davon ist gerade relevant?",
       "Implizite Fähigkeiten · Wir können greifen, balancieren und bügeln, ohne jeden Handgriff als Regel formulieren zu können.",
+      "Fehlende Daten · Es gibt kein Internet des Handelns",
       "Keine fertigen Spielzüge · Positionen, Kräfte und Bewegungen verändern sich kontinuierlich; eine Diskretisierung müssen wir selbst wählen."
     ],
-    "scene": "shirt",
+    "scene": "shirt-reasons",
     "label": "KOMPLEXITÄT · SINNE · IMPLIZITES KÖNNEN · KONTINUIERLICHE WELT",
     "notes": "Computerspiel als anschaulichen Vergleich verwenden, nicht als Behauptung, Spiele seien grundsätzlich einfach oder hätten nur diskrete Zustände. Auch Spiele können komplexe kontinuierliche Simulationen enthalten. Der entscheidende Unterschied: Für unsere reale Aufgabe erhalten wir kein vollständiges Zustandsmodell und keinen fertig definierten Aktionsraum. Die Aussage zur Kontinuität betrifft die für Robotersteuerung relevante makroskopische Beschreibung, nicht eine metaphysische Behauptung über die fundamentale Natur der Welt. Kameras und Controller tasten diskret ab; Auflösung, Koordinaten, Zeitraster und Aktionsdarstellung sind Modellierungsentscheidungen. Implizites Können heißt, dass erfolgreiche Handlung nicht automatisch eine vollständige verbale Regelbeschreibung voraussetzt. Die Informationsdichte nicht mit erfundenen Bitraten quantifizieren. Überleitung zur Schnittstelle: Welche Beobachtungen und Ziele wählen wir aus, und wie stellen wir Aktionen dar?"
   },
 
-  ...interfaceTour,
-
   {
-    "section": "Die Schnittstelle",
-    "title": "Was heißt konkret:\n„Bügle das Hemd“?",
-    "lead": "Die Modellausgabe muss zu einer ausführbaren Steuerungsschnittstelle passen.",
+    "section": "Von der Lücke zum Modell",
+    "title": "Anforderungen",
+    "lead": "Welche Fähigkeiten muss ein Modell für verlässliche Robotersteuerung verbinden?",
     "points": [
-      "Gelenk-Sollwerte · gewünschte Positionen oder Geschwindigkeiten",
-      "Endeffektor-Sollwerte · Position, Orientierung und Greiferbefehl",
-      "Drehmomentbefehle · ebenfalls möglich, aber mit anderer Regelungsaufgabe"
+      "Echtzeitfähigkeit · schnell genug reagieren, während die Welt sich weiter verändert.",
+      "Reaktion auf Veränderungen · Abweichungen erkennen und den nächsten Schritt anpassen.",
+      "Integration verschiedener Modalitäten · Kamerabilder, Sprache, Gelenkzustand und Kontakt zusammenführen.",
+      "Vorausschauendes Handeln · Aktionen erzeugen und mögliche Folgen berücksichtigen.",
+      "Ziele über mehrere Schritte verfolgen · Fortschritt prüfen und nach Fehlern weiterarbeiten."
     ],
-    "scene": "arm",
-    "label": "AUFGABE → BEWEGUNGSZIELE → UNTERLAGERTER REGLER",
-    "notes": "Für die folgenden Beispiele eine konkrete Aktionskonvention wählen: kartesische Poseänderungen plus Greiferbefehl. Einheiten, Bezugskoordinatensystem, Steuerungsfrequenz und Grenzen angeben. Gelernte Policies arbeiten häufig oberhalb schnellerer, unterlagerter Regler."
+    "scene": "shirt-requirements",
+    "label": "ZEIT · RÜCKKOPPLUNG · MODALITÄTEN · VORHERSAGE",
+    "notes": "Diese Anforderungen motivieren die folgenden Modellstrukturen. VLAs verbinden visuelle, sprachliche und Aktionsrepräsentationen; World-Action-Ansätze beziehen Vorhersagen über zukünftige Weltzustände ein. Die Anforderungen sind keine Garantie, dass eine Modellfamilie sie automatisch erfüllt. Diffusion beschreibt eine Möglichkeit, Aktionen zu erzeugen; VLA beschreibt Modalitäten; World-Action hebt Weltvorhersage hervor. Diese Ansätze können kombiniert werden. Danach zur I/O-Modellierung überleiten: Welche Eingaben liegen vor und welche Ausgaben erwarten wir?"
   },
 
   {
-    "section": "Der Regelkreis",
-    "title": "Vorausplanen. Handeln.\nNeu hinschauen.",
-    "lead": "Lange Pläne treffen auf eine veränderliche Welt. Rückkopplung hält die Policy auf Kurs.",
-    "points": [
-      "Die aktuelle Szene und den Roboterzustand beobachten.",
-      "Eine Sequenz zukünftiger Aktionen vorhersagen.",
-      "Den ersten Teil ausführen, dann erneut beobachten und planen."
-    ],
-    "scene": "loop",
-    "label": "GLEITENDER HORIZONT / vorhergesagt ≠ vollständig ausgeführt",
-    "notes": "Vorhersagehorizont und Ausführungshorizont sind getrennte Entscheidungen. Mehr Aktionen am Stück auszuführen verteilt den Inferenzaufwand auf mehr Schritte, verzögert aber die Rückkopplung. Das Diagramm ist schematisch; der Arm wird nicht durch eine gelernte Policy gesteuert.",
-    "sources": [
-      [
-        "Diffusion Policy",
-        "https://diffusion-policy.cs.columbia.edu/"
-      ]
-    ]
-  },
-
-  {
-    "section": "Struktur 01 / Direkte Policy",
-    "title": "Die Szene codieren.\nDie Aktion vorhersagen.",
-    "lead": "Der einfachste Aufbau: ein Encoder für Beobachtungen und ein Ausgabemodul für Aktionen.",
-    "points": [
-      "Ein Bild-Encoder verdichtet visuelle Beobachtungen.",
-      "Roboterzustand und Ziel fließen in die Aktionsvorhersage ein.",
-      "Ein einzelner Regressionswert kann bei mehreren gültigen Lösungen problematisch sein."
-    ],
+    "section": "Unser Ansatz",
+    "title": "Modell",
+    "layout": "interface",
+    "focusGroup": null,
+    "focusSection": "all",
+    "showAllDetails": true,
+    "lead": "Wir bauen ein Modell (Action Model), das Aktionen erzeugt auf Basis von aktuellen Zuständen und einem gewünschten Zielzustand",
+    "equation": "Eingabe → Modell → Ausgabe",
+    "points": [],
     "scene": "pipeline",
-    "label": "ENCODER → ZUSAMMENFÜHRUNG → AKTIONSAUSGABE",
-    "notes": "Dies ist ein konzeptioneller Ausgangspunkt, keine Behauptung, alle direkten Policies seien einfache Regressionsmodelle. Wenn links und rechts gültige Wege um ein Hindernis sind, kann ihr Mittelwert mitten durch das Hindernis führen."
+    "label": "DAS I/O-MODELL",
+    "notes": "Von den Gründen zur Lösung: Wir beschreiben die Robotersteuerung zunächst als I/O-Modell. Welche Informationen braucht das Modell, und was muss es ausgeben? Die nächste Folie schlüsselt die Eingabe in Zustand und Ziel auf. Zustand meint hier die verfügbaren Beobachtungen beziehungsweise eine daraus abgeleitete Schätzung, keinen vollständig bekannten Weltzustand. Die interne Modellstruktur betrachten wir erst danach."
+  },
+
+  ...interfaceTour.slice(1, 3),
+  {
+    layout:'policy-survey', section:'Modelltypen', title:'Einfache Action Policies',
+    lead:'Welche Struktur steckt zwischen Beobachtung und Aktion?',
+    points:[], scene:'shirt-output', label:'ILLUSTRATION · KEINE PHYSIKSIMULATION',
+    notes:'Die Vereinfachung beschreibt beispielhafte Policies für gelernte Aufgaben, keine allgemeine Einschränkung von Action Policies. CNN-basierte Diffusion Policy nutzt einen Beobachtungsverlauf und generiert eine Aktionssequenz iterativ durch Entrauschen. ACT nutzt Kamerabilder und Gelenkpositionen und sagt einen Aktionschunk mit einem Transformer voraus. Beide können im Regelkreis wiederholt ausgeführt werden. Die Modelle verwenden unterschiedliche Architektur- und Aktionsgenerierungsverfahren.',
+    sources:[['Diffusion Policy · Chi et al.','https://diffusion-policy.cs.columbia.edu/'],['ACT · Zhao et al.','https://tonyzhaozh.github.io/aloha/']],
+  },
+  {
+    layout:'vla-survey', section:'Modelltypen', title:'Vision–Language–Action',
+    lead:'Eine sprachliche Anweisung ergänzt die Beobachtungen.',
+    points:[], scene:'shirt-output', label:'ILLUSTRATION · KEINE PHYSIKSIMULATION',
+    notes:'RT-1 verwendet keinen reinen Transformer für die gesamte Verarbeitung und keinen vortrainierten VLM-Backbone: Ein vortrainiertes EfficientNet verarbeitet Bilder mit Sprachkonditionierung durch FiLM; TokenLearner komprimiert die Merkmale. Ein Transformer erzeugt diskretisierte Aktionskomponenten für den aktuellen Schritt. π₀ dagegen baut auf einem vortrainierten Vision-Language Model auf; ein Transformer-basierter Action Expert erzeugt mit Flow Matching kontinuierliche Aktionssequenzen, unter Einbezug des Roboterzustands. Die Pfeile sind schematisch; der Action Expert interagiert über Attention mit dem VLM. Die Roboterszene ist eine Illustration, keine Ausgabe eines trainierten Modells.',
+    sources:[['RT-1 · Brohan et al.','https://robotics-transformer.github.io/'],['π₀ · Black et al.','https://www.physicalintelligence.company/download/pi0.pdf']],
+  },
+  {
+    layout:'world-survey', section:'Modelltypen', title:'World-Action Models',
+    lead:'Zukünftige Weltzustände vorhersagen und für Aktionen nutzen.',
+    points:[], scene:'shirt-output', label:'ILLUSTRATION · KEINE PHYSIKSIMULATION',
+    notes:'Ein World-Action Model kann Aktionen und zukünftige Weltzustände gemeinsam ausgeben. Alternativ kann die Zukunftsvorhersage intern als Repräsentation für die Aktionsgenerierung dienen. Weltzustände können beispielsweise Bilder oder latente Merkmale sein. Das Beispiel Video Prediction Policy (VPP) verwendet ein Videodiffusionsmodell und lernt eine implizite inverse Dynamik, die auf vorhergesagten zukünftigen Repräsentationen konditioniert ist. Die Darstellung vereinfacht dies zu gegenwärtiger Beobachtung plus Zukunftsrepräsentation → Inverse Dynamics → Aktion; sie behauptet nicht, VPP dekodiere notwendigerweise ein fertiges Video. Es gibt auch gemeinsam generierende World-Action Models ohne diese serielle Architektur.',
+    sources:[['Video Prediction Policy · Hu et al.','https://proceedings.mlr.press/v267/hu25g.html']],
   },
 
   {
-    "section": "Struktur 02 / Diffusion Policy",
-    "title": "Aus Rauschen\nwird Bewegung.",
-    "lead": "Eine Aktionssequenz entsteht durch schrittweises Entrauschen, bedingt auf die Beobachtungen.",
-    "points": [
-      "Mit einer verrauschten Aktionssequenz beginnen.",
-      "Daraus schrittweise eine zusammenhängende Bewegung formen.",
-      "Den ersten Teil ausführen und mit neuen Beobachtungen erneut planen."
-    ],
-    "scene": "diffusion",
-    "label": "VERRAUSCHTE AKTIONEN → ENTRAUSCHEN → BEWEGUNGSVERLAUF",
-    "notes": "Die Animation ist eine schematische Interpolation, kein trainiertes Diffusionsmodell. Eine Verteilung kann mehrere gültige Verhaltensweisen abbilden. Die iterative Generierung bringt einen Zielkonflikt mit der benötigten Rechenzeit mit sich.",
-    "sources": [
-      [
-        "Diffusion Policy · Chi et al.",
-        "https://diffusion-policy.cs.columbia.edu/"
-      ]
+    "layout": "local-demo",
+    "section": "Ein Gegenversuch",
+    "title": "Stimmt das überhaupt?",
+    "lead": "Was passiert, wenn wir ein Modell wie Astra einfach bitten, den Roboter zu steuern?",
+    "points": [],
+    "scene": "arm",
+    "label": "EIGENE VERSUCHE / VON GRUND AUF → MIT BASISCODE",
+    "notes": "Die Ausgangsfrage bewusst hinterfragen. Ausgangspunkt des eigenen Versuchs: Astra kann räumliche Informationen nutzen – lässt sich damit ein Roboter steuern? Der lokale 30-Sekunden-Clip illustriert den Versuch. Beobachtung des Vortragenden: Das scheint sogar zu gehen. Nach Ende des Clips oder mit Pfeil rechts das ABER zeigen: Nach Angaben des Vortragenden dauerte das gesamte Vorgehen 90 Minuten und kostete 30 Euro. Diese Angaben betreffen diesen einzelnen Versuch, nicht die Laufzeit des gezeigten Videos und keine allgemeine Preis- oder Leistungsangabe des Modells. Es wurde Software zum Einschätzen von Abständen geschrieben und ein Pfad für diesen konkreten Fall geplant. Nicht behaupten, dass das Modell hier bereits eine allgemeine gelernte Policy oder einen schnellen geschlossenen Regelkreis bereitstellt. Rückwärts blendet zunächst das ABER aus; danach geht es zum Fazit zurück. Anschließend folgt die Diskussion. Im Karussell folgt ein zweiter Versuch: Laut Vortragendem ging dieser 5-mal schneller, weil der Basiscode bereits vorhanden war. Das ist eine Angabe zum Gesamtvorgehen, nicht zur Wiedergabegeschwindigkeit oder zur physischen Bewegung des Roboters. Aus dem Faktor keine nicht genannten Kosten ableiten. Der zweite Clip dauert 21 Sekunden. Astra zeigt im zweiten Versuch sogar Korrekturverhalten: Der Würfel fällt einmal herunter, und Astra reagiert darauf (Beobachtung des Vortragenden). Das gilt für diesen einen Durchlauf und ist kein Beleg für allgemeine Robustheit. Pfeile führen durch Einordnung und Versuche; die beschrifteten Knöpfe wählen direkt.",
+    "attempts": [
+      {
+        "label": "Versuch 1 · Von Grund auf",
+        "video": {
+          "src": "/assets/astra-robot-demo-30s.mp4",
+          "poster": "/assets/astra-robot-demo-poster.jpg",
+          "title": "Astra steuert einen Roboterarm – eigener Versuch",
+          "prompt": "Du bist mit einem OpenArm über CAN und einer Orbec Gemini Kamera via USB verbunden. Greife den roten Würfel",
+          "credit": "Eigener Versuch · 30 Sekunden Video"
+        },
+        "experiment": {
+          "observation": "Das scheint sogar zu gehen!",
+          "revealHint": "→ Und der Aufwand dahinter?",
+          "caveatTitle": "ABER",
+          "metrics": [
+            {
+              "value": "90 Minuten",
+              "label": "Gesamtaufwand"
+            },
+            {
+              "value": "30 Euro",
+              "label": "Kosten"
+            }
+          ],
+          "caveatPoints": [
+            "Software geschrieben, um Abstände einzuschätzen.",
+            "Einen Pfad für genau diesen Fall geplant."
+          ],
+          "conclusion": "Ein gelöster Einzelfall. Noch keine allgemein einsetzbare Robotersteuerung."
+        }
+      },
+      {
+        "label": "Versuch 2 · Mit Basiscode",
+        "video": {
+          "src": "/assets/astra-robot-demo-v2.mp4",
+          "poster": "/assets/astra-robot-demo-v2-poster.jpg",
+          "title": "Astra steuert einen Roboterarm – zweiter Versuch",
+          "prompt": "Du bist mit einem OpenArm über CAN und einer Orbec Gemini Kamera via USB verbunden. Greife den roten Würfel. Nutze den Code vom letzten Mal.",
+          "credit": "Eigener Versuch · zweiter Durchlauf · 21 Sekunden Video"
+        },
+        "experiment": {
+          "observation": "5-mal schneller.",
+          "revealHint": "→ Was war diesmal anders?",
+          "caveatTitle": "DER UNTERSCHIED",
+          "metrics": [
+            {
+              "value": "5× schneller",
+              "label": "Zweiter Versuch"
+            }
+          ],
+          "caveatPoints": [
+            "Der Basiscode war bereits vorhanden.",
+            "Die Vorarbeit aus Versuch 1 konnte wiederverwendet werden."
+          ],
+          "conclusion": "Vorhandene Software beschleunigt den nächsten Versuch."
+        }
+      }
     ]
   },
 
-  {
-    "section": "Struktur 03 / Vision–Language–Action",
-    "title": "Bedeutung verstehen.\nBewegung erzeugen.",
-    "lead": "Ein VLA-Modell erzeugt Roboteraktionen auf Grundlage visueller Beobachtungen und sprachlicher Anweisungen.",
-    "points": [
-      "Vision · Was befindet sich vor dem Roboter?",
-      "Language · Was bedeutet die Anweisung in dieser Situation?",
-      "Action · Was soll dieser Roboter mit seinem Körper als Nächstes tun?"
-    ],
-    "scene": "vla",
-    "label": "BILD + SPRACHE (+ ZUSTAND) → AKTIONEN",
-    "notes": "RT-2 stellt Roboteraktionen als Tokens dar und wird gemeinsam auf Roboterdaten und Bild-Sprach-Daten feinabgestimmt. VLA beschreibt Modalitäten und Lernansatz, nicht einen bestimmten Aktionsdecoder. Ein VLA kann ein Diffusions- oder Flow-basiertes Ausgabemodul verwenden.",
-    "sources": [
-      [
-        "RT-2 · Zitkovich et al.",
-        "https://arxiv.org/abs/2307.15818"
-      ]
-    ]
-  },
 
-  {
-    "section": "Struktur 04 / World-Action Model",
-    "title": "Bewegung vorhersagen.\nUnd ihre Folgen.",
-    "lead": "Zukünftige Beobachtungen und Aktionen gemeinsam modellieren: Wie verändert unser Handeln die Welt?",
-    "points": [
-      "Die aktuelle Szene und die Aufgabe als Ausgangspunkt nutzen.",
-      "Gekoppelte zukünftige Video- und Aktionssequenzen erzeugen.",
-      "Die vorhergesagten Aktionen in einem Regelkreis ausführen."
-    ],
-    "scene": "world",
-    "label": "AKTUELLE WELT → ZUKÜNFTIGE BEOBACHTUNGEN + AKTIONEN",
-    "notes": "DreamZero ist ein konkretes Beispiel auf Basis eines vortrainierten Video-Diffusionsmodells. Gemeinsame Vorhersage bedeutet nicht automatisch explizite Suche oder modellprädiktive Planung. Ein plausibles Video garantiert keine physikalische Korrektheit.",
-    "sources": [
-      [
-        "DreamZero · World Action Models are Zero-shot Policies",
-        "https://arxiv.org/abs/2602.15922"
-      ]
-    ]
-  },
-
-  {
-    "section": "Die Strukturen einordnen",
-    "title": "Mehrere Achsen.\nKeine festen Schubladen.",
-    "lead": "Drei Fragen helfen dabei, ein neues Robotermodell einzuordnen.",
-    "points": [
-      "Konditionierung · Bilder, Sprache, Zustand, Verlauf?",
-      "Aktionserzeugung · Regression, Tokens, Diffusion, Flow?",
-      "Vorhersageziel · nur Aktionen oder auch zukünftige Beobachtungen?"
-    ],
-    "scene": "vla",
-    "label": "MODALITÄTEN × ERZEUGUNGSVERFAHREN × VORHERSAGEZIEL",
-    "notes": "Diffusion Policies, VLAs und World-Action Models nicht als gegenseitig ausschließende Kategorien darstellen. Ein sprachgesteuertes World-Action Model kann Diffusion verwenden. Die Architektur allein bestimmt nicht die Leistungsfähigkeit."
-  },
-
-  {
-    "section": "Zurück zum Hemd",
-    "title": "Ein besseres Modell\nist ein Teil der Antwort.",
-    "lead": "Zuverlässige Roboter im Haushalt brauchen ein funktionierendes Gesamtsystem.",
-    "points": [
-      "Daten zu verschiedenen Stoffen, Falten, Fehlern und deren Behebung.",
-      "Hardware und Sensorik für Kontakt und Verformung.",
-      "Bewertung vollständiger Aufgaben statt nur überzeugender Videoclips."
-    ],
-    "scene": "shirt",
-    "label": "GENERALISIERUNG + RÜCKKOPPLUNG + FEHLERBEHEBUNG",
-    "notes": "Zur Ausgangsfrage zurückkehren: Sprachverständnis und Schlussfolgern helfen. Kontakt, unvollständige Beobachtungen und das Beheben von Fehlern bleiben entscheidend. Keine unbelegten Behauptungen darüber aufstellen, welche Modellfamilie die Haushaltsrobotik lösen wird."
-  },
 
   {
     "section": "Diskussion",

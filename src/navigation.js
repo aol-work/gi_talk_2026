@@ -10,12 +10,9 @@ export function advancePresentation(slide, step, direction, slideCount) {
   return { slide: next, step: next === CAROUSEL_SLIDE && slide > CAROUSEL_SLIDE ? CAROUSEL_STEPS - 1 : 0 };
 }
 
-export const VIBE_ZOOM_LEVELS = 4;
-// null means leave the carousel; image zooms are reversible substeps of station 0.
-export function advanceCarousel(step, depth, direction) {
-  if (step === 0 && direction > 0 && depth < VIBE_ZOOM_LEVELS) return {step, depth:depth+1};
-  if (step === 0 && direction < 0 && depth > 0) return {step, depth:depth-1};
+// Each key press moves directly to the next or previous station.
+export function advanceCarousel(step, direction) {
   const next = step + direction;
   if (next < 0 || next >= CAROUSEL_STEPS) return null;
-  return {step:next, depth:next === 0 && direction < 0 ? VIBE_ZOOM_LEVELS : 0};
+  return {step:next};
 }

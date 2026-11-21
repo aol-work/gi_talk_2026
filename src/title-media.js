@@ -1,5 +1,5 @@
-import { illustrationImages, recursionFrame } from './illustrations.js';
-import { advanceCarousel, VIBE_ZOOM_LEVELS } from './navigation.js';
+import { illustrationImages } from './illustrations.js';
+import { advanceCarousel } from './navigation.js';
 import { mountVideoControls } from './video-controls.js';
 import { carouselText, carouselOrder, videoMedia } from './texts.js';
 import { bindText, formatText } from './text-utils.js';
@@ -13,15 +13,10 @@ export function createTitleMedia({ initialStep = 0, onChange = () => {}, onVideo
   section.setAttribute('aria-roledescription', carouselText.role);
   // Markup describes layout only. All editable copy is in texts.js.
   const layouts = {
-    vibe: `<div class="title-media-frame vibe-frame">
-      <div class="vibe-dialog"><span class="vibe-tag" data-text="vibe.tag"></span><p></p><div class="vibe-prompt" data-text="vibe.prompt"></div><small data-text="vibe.hint"></small></div>
-      <figure class="vibe-preview"><div class="vibe-placeholder" aria-hidden="true"></div><figcaption data-text="vibe.caption"></figcaption></figure>
-    </div><div class="vibe-zoom-overlay"><div class="vibe-zoom-window"><img data-image="recursion" data-alt="vibe.imageAlt"></div></div>`,
-    proof: `<div class="title-media-frame math-result"><img data-image="unitDistance" data-alt="proof.imageAlt"><div class="math-caption"><strong data-text="proof.question"></strong><span data-text="proof.caption"></span></div></div>
-      <p class="media-credit"><a data-href="proof.sourceUrl" data-text="proof.sourceLabel" target="_blank" rel="noreferrer"></a><br><span data-text="proof.credit"></span></p>`,
-    singularity: `<div class="title-media-frame singularity-frame"><img class="singularity-chart" data-image="singularity" data-alt="singularity.imageAlt">
-      <figure class="singularity-person"><img src="https://upload.wikimedia.org/wikipedia/commons/d/d6/JohnvonNeumann-LosAlamos.jpg" data-alt="singularity.portraitAlt"><figcaption><strong data-text="singularity.name"></strong><span data-text="singularity.caption"></span></figcaption></figure></div>
-      <p class="media-credit"><span data-text="singularity.caveat"></span><a data-href="singularity.sourceUrl" data-text="singularity.sourceLabel" target="_blank" rel="noreferrer"></a><br><span data-text="singularity.credit"></span><a href="/assets/john-von-neumann-credit.html" data-text="singularity.licenseLabel" target="_blank" rel="noreferrer"></a></p>`,
+    vibe: `<div class="title-media-frame coding-collage" data-label="vibe.imageAlt"></div><p class="coding-caption" data-text="vibe.tag"></p>`,
+    proof: `<div class="title-media-frame research-collage science-collage" data-label="proof.imageAlt"></div><p class="media-credit" data-text="proof.credit"></p>`,
+    singularity: `<div class="title-media-frame research-collage takeoff-collage" data-label="singularity.imageAlt"><figure class="takeoff-graph"><img data-image="singularity" data-alt="singularity.graphAlt"></figure></div><p class="media-credit" data-text="singularity.credit"></p>`,
+    work: `<div class="title-media-frame research-collage work-collage" data-label="work.imageAlt"></div><p class="media-credit" data-text="work.credit"></p>`,
     utopia: `<div class="title-media-frame"><img class="utopia-image" src="/assets/robot-utopia.png" data-alt="utopia.imageAlt"></div><p class="media-credit" data-text="utopia.credit"></p>`,
   };
   section.innerHTML = `<div class="proof-atmosphere" aria-hidden="true"></div><div class="carousel-stage"></div><nav class="carousel-nav" data-label="picker"></nav><p class="carousel-status" aria-live="polite" aria-atomic="true"></p>`;
@@ -37,12 +32,38 @@ export function createTitleMedia({ initialStep = 0, onChange = () => {}, onVideo
     card.innerHTML = layouts[id] ?? `<div class="title-media-frame video-frame" data-video="${id}"></div><p class="media-credit"></p>`;
     card.prepend(heading); section.querySelector('.carousel-stage').append(card);
   });
+  carouselText.vibe.tools.forEach(tool => {
+    const tile = document.createElement('figure'); tile.className = `coding-tool coding-tool-${tool.id}`;
+    const icon = document.createElement('img'); icon.src = `/assets/coding-${tool.id}.svg`; icon.alt = '';
+    const name = document.createElement('figcaption'); name.textContent = tool.name;
+    tile.append(icon, name); section.querySelector('.coding-collage').append(tile);
+  });
+  ['proof', 'singularity', 'work'].forEach(id => {
+    const copy = carouselText[id];
+    copy.articles.forEach(article => {
+    const clipping = document.createElement('article'); clipping.className = 'research-clipping';
+    const add = (tag, text, className) => {
+      const node = document.createElement(tag); node.textContent = text; node.className = className;
+      clipping.append(node); return node;
+    };
+    add('div', `${article.outlet} · ${article.date}`, 'clipping-masthead');
+    add('div', article.field, 'clipping-field');
+    add('h3', article.headline, 'clipping-headline');
+    add('p', article.detail, 'clipping-detail');
+    const sources = add('div', '', 'clipping-sources');
+    [[copy.articleLabel, article.url], [copy.researchLabel, article.research]].filter(([, url]) => url).forEach(([label, url]) => {
+      const link = document.createElement('a'); link.textContent = label; link.href = url;
+      link.target = '_blank'; link.rel = 'noreferrer'; sources.append(link);
+    });
+    section.querySelector(`.${id}-card .research-collage`).append(clipping);
+    });
+  });
   bindText(section, carouselText);
   section.querySelectorAll('[data-image]').forEach(image => { image.src = illustrationImages[image.dataset.image]; });
   const cards = [...section.querySelectorAll('.carousel-card')];
   const nav = section.querySelector('.carousel-nav');
   let step = initialStep;
-  let depth = 0;
+
   const buttons = labels.map((label, i) => {
     const button = document.createElement('button');
     button.textContent = `${String(i + 1).padStart(2, '0')} / ${label}`;
@@ -50,12 +71,6 @@ export function createTitleMedia({ initialStep = 0, onChange = () => {}, onVideo
     nav.append(button);
     return button;
   });
-  const portrait = section.querySelector('.singularity-person img');
-  portrait.addEventListener('error', () => {
-    portrait.hidden = true;
-    const hint = document.createElement('small'); hint.textContent = carouselText.portraitUnavailable;
-    portrait.after(hint);
-  }, {once:true});
   const videos = new Map();
   section.querySelectorAll('[data-video]').forEach(frame => {
     const media = titleMedia[frame.dataset.video];
@@ -69,40 +84,7 @@ export function createTitleMedia({ initialStep = 0, onChange = () => {}, onVideo
     }));
   });
 
-  const zoomLayer = section.querySelector('.vibe-zoom-overlay');
-  const placeholder = section.querySelector('.vibe-placeholder');
-  let zoomReady = false;
-  function updateZoom() {
-    if (!section.isConnected || !cards[0].offsetWidth) return;
-    const card = cards[0];
-    const rect = card.getBoundingClientRect();
-    const slot = placeholder.getBoundingClientRect();
-    const cardScale = rect.width / card.offsetWidth;
-    const width = Math.min(card.clientWidth, (card.clientHeight - 28) * recursionFrame.width / recursionFrame.height);
-    const height = width * recursionFrame.height / recursionFrame.width;
-    zoomLayer.style.width = `${width}px`;
-    zoomLayer.style.height = `${height}px`;
-    // One continuous image: the original tilted thumbnail grows into the full view.
-    const x = depth ? (card.clientWidth - width) / 2 : (slot.left - rect.left) / cardScale;
-    const y = depth ? 0 : (slot.top - rect.top) / cardScale;
-    const scale = depth ? 1 : slot.width / cardScale / width;
-    if (!zoomReady) zoomLayer.style.transition = 'none';
-    zoomLayer.style.transform = `translate(${x}px, ${y}px) scale(${scale}) rotate(${depth ? 0 : -3}deg)`;
-    const level = Math.max(0, depth - 1);
-    const factor = recursionFrame.scale ** level;
-    const innerX = (recursionFrame.x / recursionFrame.width) * (1 - factor) / (1 - recursionFrame.scale);
-    const innerY = (recursionFrame.y / recursionFrame.height) * (1 - factor) / (1 - recursionFrame.scale);
-    zoomLayer.querySelector('img').style.transform = `scale(${1 / factor}) translate(${-innerX * 100}%, ${-innerY * 100}%)`;
-    if (!zoomReady) {
-      zoomLayer.getBoundingClientRect();
-      zoomLayer.style.transition = '';
-      zoomReady = true;
-    }
-  }
-  const zoomResize = new ResizeObserver(updateZoom);
-  zoomResize.observe(cards[0]); zoomResize.observe(placeholder);
-  function setStep(index, zoom = 0) {
-    depth = index === 0 ? zoom : 0;
+  function setStep(index) {
     step = Math.max(0, Math.min(cards.length - 1, index));
     cards.forEach((card, i) => {
       const active = i === step;
@@ -115,8 +97,7 @@ export function createTitleMedia({ initialStep = 0, onChange = () => {}, onVideo
       card.setAttribute('aria-hidden', String(!active));
       buttons[i].setAttribute('aria-current', String(active));
     });
-    updateZoom();
-    section.querySelector('.carousel-status').textContent = `${step + 1} / ${cards.length} · ${labels[step]}${step === 0 ? formatText(carouselText.zoomStatus, {depth,total:VIBE_ZOOM_LEVELS}) : ''}`;
+    section.querySelector('.carousel-status').textContent = `${step + 1} / ${cards.length} · ${labels[step]}`;
     section.classList.toggle('proof-focus', step === 1);
     const activeMedia = cards[step].querySelector('[data-video]')?.dataset.video;
     onChange(step, titleMedia[activeMedia]?.fallScope ?? 'word');
@@ -124,15 +105,15 @@ export function createTitleMedia({ initialStep = 0, onChange = () => {}, onVideo
   setStep(initialStep);
   return { element: section, setStep,
     advance(direction) {
-      const next = advanceCarousel(step, depth, direction);
+      const next = advanceCarousel(step, direction);
       if (!next) return false;
-      setStep(next.step, next.depth); return true;
+      setStep(next.step); return true;
     },
     controlVideo(action) {
       const frame = cards[step].querySelector('[data-video]');
       if (!frame) return false;
       videos.get(frame)[action](); return true;
     },
-    destroy() { zoomResize.disconnect(); videos.forEach(video => video.destroy()); },
+    destroy() { videos.forEach(video => video.destroy()); },
   };
 }

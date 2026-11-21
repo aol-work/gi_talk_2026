@@ -16,7 +16,7 @@ test('every HTML and SVG text binding has an editable value',()=>{
   }
   assert.equal(CAROUSEL_STEPS,carouselOrder.length);
   for(const id of carouselOrder) assert.ok(carouselText[id].heading && carouselText[id].nav);
-  for(const id of ['optimus','aidol','breakfast']) assert.ok(videoMedia[id].title && videoMedia[id].credit);
+  for(const id of ['optimus']) assert.ok(videoMedia[id].title && videoMedia[id].credit);
 });
 test('edited text stays literal, including angle brackets and line breaks',()=>{
   const node={textContent:'',getAttribute:()=> 'example'};

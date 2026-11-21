@@ -29,12 +29,14 @@ npm run preview
 - Am Videoende fallen die Buchstaben von „Robotern“ automatisch bis zur animierten Trennlinie. Beim anschließenden AIDOL-Clip fällt die gesamte Überschrift ab dem vorläufigen Auslöser bei Sekunde 18. Beide Player bleiben auf dem letzten sichtbaren Bild pausiert. **Leertaste/K** startet anschließend einen neuen Durchlauf; **R** löst den Buchstabensturz optional vorzeitig aus.
 - **Home / End**: erste / letzte Folie.
 - **G**: Folienauswahl; **Escape**: schließen.
-- **N**: Notizen; **F**: Vollbild.
+- **N**: Notizen; **F**: Vollbild. Im Vollbild verschwinden Bedienknöpfe und Tastaturhinweise; Foliennummer, Fortschritt und Tastatursteuerung bleiben erhalten. Im Fenstermodus sind alle Bedienelemente sichtbar.
 - `#7`: Direktlink zur siebten Folie.
 
 Das Karussell auf Folie 2 durchläuft Vibe Coding → Mathematik → Singularität → Wahrnehmung (Haushaltsutopie) → Realität (Tesla) → AIDOL → Frühstück mit Roboterarm (Simone Giertz). Vorwärts/rückwärts navigiert erst die Stationen, dann die Folien. Alle Stationen besitzen direkt auswählbare Knöpfe. Auf Vibe Coding führen vier Vorwärtsschritte in die rekursive Folienminiatur; erst danach folgt Mathematik. Zurück führt durch dieselben Zoomebenen. Die Stationsknöpfe erlauben, den Zoom zu überspringen.
 
-Nach der Ausgangsfrage folgt **Moravecs Paradoxon**: subjektiv mühelose Wahrnehmung und Bewegung können schwerer zu automatisieren sein als manche formalen Aufgaben. Die Folie verlinkt Moravecs Primärtext und grenzt die Aussage in den Notizen von einem allgemeinen Unmöglichkeitssatz ab.
+Nach der Ausgangsfrage folgt **„Stimmt das überhaupt?“** mit einem Karussell aus zwei lokalen Astra-Roboterarm-Demos (30 und 21 Sekunden). Leertaste/K startet und pausiert. Am Videoende oder mit Pfeil rechts erscheint das **ABER**: 90 Minuten, 30 Euro, Software zur Abstandsschätzung und ein Pfad für diesen Fall. Pfeil links blendet zunächst die Einordnung aus; danach geht es zurück. Danach folgt Versuch 2 mit dem Hinweis „5-mal schneller – der Basiscode war schon vorhanden“. Die Versuche lassen sich auch über die Knöpfe unter dem Karussell direkt auswählen. Beim Wechsel pausiert das vorherige Video. Videos und Poster sind lokal gebündelt. Angaben und Texte stehen im `local-demo`-Eintrag von `src/slides.js` unter `attempts`.
+
+Danach folgt **Moravecs Paradoxon**: subjektiv mühelose Wahrnehmung und Bewegung können schwerer zu automatisieren sein als manche formalen Aufgaben. Die Folie verlinkt Moravecs Primärtext und grenzt die Aussage in den Notizen von einem allgemeinen Unmöglichkeitssatz ab.
 
 ## Schnittstellen-Durchgang
 
@@ -57,7 +59,7 @@ Texte sind normale JavaScript-Strings, ohne HTML. `\n` erzeugt einen Zeilenumbru
 
 Beispiel in `carouselText.optimus`: `heading: 'Realität'`. Der Titel steht dann automatisch auf der Karte. Die rekursive Miniatur übernimmt die Vibe-Coding-Texte, Kopfzeile und Folienanzahl ebenfalls automatisch aus diesen Daten.
 
-Platzhalter in UI-Meldungen wie `{title}`, `{seconds}` oder `{depth}` beibehalten. Quellen-URLs sind eigene Felder. Die technischen IDs (`optimus`, `aidol`, `breakfast` usw.) müssen gleich bleiben. Formulierungen mit `<`, `>` oder `&` werden als Text angezeigt, nicht als HTML ausgeführt.
+Platzhalter in UI-Meldungen wie `{title}`, `{seconds}` oder `{depth}` beibehalten. Quellen-URLs sind eigene Felder. Die technischen IDs (`optimus`, `aidol`, `work` usw.) müssen gleich bleiben. Formulierungen mit `<`, `>` oder `&` werden als Text angezeigt, nicht als HTML ausgeführt.
 
 `index.html` und `src/title-media.js` enthalten nur noch Layout und Textverweise. `src/illustrations.js` erzeugt die beschrifteten lokalen SVG-Bilder aus `src/texts.js`; die SVG-Layoutvorlagen liegen unter `src/assets/`. Die alten statischen Versionen werden nicht mehr verwendet.
 

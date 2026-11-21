@@ -31,7 +31,7 @@ export function mountVideoControls(frame, media, onTime = () => {}) {
     poster.src = `https://i.ytimg.com/vi/${media.id}/hqdefault.jpg`;
     poster.onerror = () => { poster.hidden = true; };
     const title = document.createElement('strong'); title.textContent = media.prompt;
-    const hint = document.createElement('span'); hint.textContent = formatText(videoText.previewHint, {seconds:media.end});
+    const hint = document.createElement('span'); hint.className = 'video-hint'; hint.textContent = formatText(videoText.previewHint, {seconds:media.end});
     button.append(poster, title, hint); button.onclick = togglePlayback;
     frame.replaceChildren(button); label();
   };

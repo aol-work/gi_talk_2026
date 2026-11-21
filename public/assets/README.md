@@ -34,8 +34,9 @@ Der Player bleibt eingebettet und pausiert kurz vor dem Endpunkt auf dem letzten
 Mathematikgrafik, Utopie-Bild und Logo sind lokal gebündelt. YouTube-API, Vorschaubild, Video und das historische von-Neumann-Porträt benötigen Internet. Der Terminator wurde aus dem Karussell entfernt.
 
 
-## Vibe Coding und Rekursion
-`vibecoding-recursion.svg` ist eine lokale Vektorminiatur des Folienlayouts, mit vier geschachtelten Wiederholungen. Kein Browser-Screenshot. Vier Zoomschritte vergrößern jeweils die nächste eingebettete Ansicht; Pfeil links macht die Schritte rückgängig. Reduzierte Bewegung schaltet die Übergangsanimation aus.
+## Coding-Tool-Collage
+Die sechs lokalen `coding-*.svg` sind eigens gezeichnete, stilisierte Symbole, keine offiziellen Logo-Dateien: Claude Code (Strahlenstern), Codex (Terminal), Cursor (Zeiger), Pi (π), Hermes (geflügelter Stab) und Grok Bot (Kreis/Pfeil). Namen und Reihenfolge stehen in `src/texts.js`. Die Collage benötigt kein Netzwerk.
+Pi bezeichnet den Coding-Agent unter https://pi.dev/, Hermes den Agent von Nous Research unter https://hermes-agent.nousresearch.com/.
 
 ## Singularität
 `singularity.svg` ist eine eigene qualitative Illustration einer Beschleunigung bis zur Grenze der Vorhersagbarkeit. Keine Datenkurve, kein numerisches Modell, kein Ereignisdatum; kein Beleg dafür, dass eine Singularität eintreten wird.
@@ -64,3 +65,15 @@ Keine gesicherte Fehlerursache aus dem Video ableiten; keine Behauptung, dies se
 Die Beschreibung nennt ausdrücklich einen uArm zum Füttern von Cheerios. Eingebunden als höchstens 30 Sekunden langer Clip mit derselben Tastatursteuerung und Standbildbehandlung wie die anderen Videos. Keine zusätzliche Buchstaben-Fallanimation auf dieser Station.
 
 Humorvolles DIY-Projekt als Übergang von Humanoiden zu Manipulationsarmen, keine Bewertung heutiger Robotik und keine behauptete autonome KI-Policy. Video benötigt Internet; Wiedergabe hier nicht im Browser verifiziert.
+
+
+## Eigener Astra-Versuch nach der Ausgangsfrage
+`astra-robot-demo-30s.mp4` ist eine unveränderte Kopie von `/home/alex/Downloads/VID_20261116_193326_30s.mp4`, auf Wunsch des Nutzers eingebunden. Metadaten: 30,000 Sekunden, H.264, 1920 × 1080, ohne Tonspur. `astra-robot-demo-poster.jpg` zeigt einen aus Sekunde 10 extrahierten und verkleinerten Frame. Der Frame wurde visuell geprüft; Browserwiedergabe wurde nicht verifiziert. Beide Dateien liegen lokal und benötigen kein Netzwerk.
+
+Die Angaben **90 Minuten** und **30 Euro** sowie Software zur Abstandsschätzung und ein konkret geplanter Pfad stammen vom Vortragenden und betreffen diesen Versuch. Sie sind keine allgemeinen Leistungs- oder Preisaussagen über Astra. Das ABER erscheint nach dem Clip oder mit Vorwärtsnavigation; das Video bleibt dabei auf dem erreichten Bild. Inhalt: `src/slides.js`, Bedientexte: `localDemoText` in `src/texts.js`.
+
+
+## Zweiter Astra-Versuch
+`astra-robot-demo-v2.mp4` wurde vom Nutzer im Projekt bereitgestellt und als zweite Station des Versuchskarussells eingebunden. Metadaten: H.264, 1920 × 1080, 21 Sekunden, keine Tonspur. `astra-robot-demo-v2-poster.jpg` ist ein verkleinerter Frame aus Sekunde 2. Beide Videos wurden vollständig mit FFmpeg dekodiert; Browserwiedergabe wurde nicht verifiziert.
+
+Aussage des Vortragenden: Der zweite Versuch ging **5-mal schneller**, weil der Basiscode bereits vorhanden war. Der Faktor bezieht sich auf den Versuch, nicht auf eine beschleunigte Videowiedergabe. Keine Kosten für Versuch 2 genannt oder abgeleitet. Der Prompt von Versuch 2 ergänzt „Nutze den Code vom letzten Mal.“ Laut Vortragendem zeigt Astra in diesem Durchlauf Korrekturverhalten, nachdem der Würfel einmal herunterfällt; das steht nur in den Notizen und wurde hier nicht anhand des Videos geprüft. Texte und Dateipfade: `src/slides.js` → `attempts`.
