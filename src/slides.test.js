@@ -7,7 +7,7 @@ test('deep links select slides and handle invalid or out-of-range hashes', () =>
   for(const hash of ['', '#0', '#-2', '#foo', '#2.5', '#3garbage']) assert.equal(indexFromHash(hash,12),0);
 });
 test('draft slides have complete presentation content and known scenes',()=>{
-  const scenes=new Set(['shirt','shirt-smash','shirt-reasons','shirt-requirements','shirt-output','shirt-probability','ironing-wireframe','pipeline','arm','loop','diffusion','vla','world','cameras']);
+  const scenes=new Set(['shirt','shirt-smash','shirt-reasons','shirt-requirements','shirt-output','shirt-hierarchy','shirt-probability','ironing-wireframe','pipeline','arm','loop','diffusion','vla','world','cameras']);
   for(const slide of slides) {
     for(const key of ['title','section','notes','label']) assert.ok(slide[key]?.trim());
     assert.ok(Array.isArray(slide.points));
@@ -20,8 +20,9 @@ test('reasons lead to the model and its I/O breakdown; goals belong to input', a
   const {interfaceGroups,interfaceTour,inputSteps,outputSteps}=await import('./interface-tour.js');
   const reasons=slides.findIndex(slide=>slide.title==='Gründe');
   assert.equal(slides[reasons+1].title,'Anforderungen');
-  assert.equal(slides[reasons+2].title,'Modell');
-  assert.equal(slides[reasons+3],interfaceTour[1]);
+  assert.equal(slides[reasons+2].title,'Klassische Robotersteuerung');
+  assert.equal(slides[reasons+3].title,'Modell');
+  assert.equal(slides[reasons+4],interfaceTour[1]);
   assert.equal(interfaceTour[1].focusSection,'state');
   assert.equal(interfaceTour.at(-1).layout,'probability');
   assert.ok(interfaceGroups[2].words.includes('Nächster Weltzustand'));

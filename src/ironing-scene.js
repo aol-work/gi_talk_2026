@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 // Choreographed slapstick, not a cloth or robot physics simulation.
-export function createIroningScene(root, {smash = false, lookLeft = false, nod = false, flow = false, introStage = null, screenTexture = null, pointingTarget = () => null} = {}) {
+export function createIroningScene(root, {smash = false, lookLeft = false, nod = false, hierarchy = false, flow = false, introStage = null, screenTexture = null, pointingTarget = () => null} = {}) {
   const mint=0xa0f0cf, pale=0xd9e5e9, orange=0xff9b69;
   const mesh=(geometry,color,parent=root)=>{
     const object=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color,roughness:.5,metalness:.15}));
@@ -180,13 +180,27 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
   let nodDirection=1;
   const pointingDirection=new THREE.Vector3(-1,.3,0).normalize();
   let putDownStarted=null;
+  let liftStarted=null;
   function update(t) {
-    laptopError.visible=!smash&&!lookLeft&&!nod&&t>=3.2;
+    laptopError.visible=!smash&&!lookLeft&&!nod&&!hierarchy&&t>=3.2;
+    if(hierarchy) {
+      const reach=smooth((t-.4)/1.4), close=smooth((t-1.6)/.6);
+      const stroke=t>2.4 ? Math.sin(Math.min(t-2.4,5)*2.1)*.48*smooth((t-2.4)/.6)*(1-smooth((t-6.6)/.8)) : 0;
+      iron.position.set(-.25+stroke,.06,.2);iron.rotation.set(0,.35,0);
+      const shoulder=new THREE.Vector3(-2.6,1.1,-.6);
+      joints[0].position.set(-2.6,-1.05,-.6);joints[1].position.copy(shoulder);
+      const baseDelta=shoulder.clone().sub(joints[0].position);links[0].position.copy(joints[0].position).lerp(shoulder,.5);links[0].scale.y=baseDelta.length();links[0].quaternion.setFromUnitVectors(up,baseDelta.normalize());
+      gripIron(1-close,1-reach);
+      cloth.position.y=.055;cloth.material.polygonOffset=true;cloth.material.polygonOffsetFactor=-1;cloth.material.polygonOffsetUnits=-1;
+      impacts.forEach(ray=>{ray.visible=false;});
+      return;
+    }
     if(nod) {
       const elapsed=Math.max(0,t-nodStarted);
       const progress=Math.min(1,elapsed/.9);
       const gesture=putDownStarted===null&&elapsed<.9?Math.sin((nodDirection<0?1-progress:progress)*Math.PI):0;
-      const lower=putDownStarted===null?0:smooth((t-putDownStarted)/1.1);
+      const downElapsed=liftStarted===null?(putDownStarted===null?0:t-putDownStarted):Math.max(0,2.25-(t-liftStarted));
+      const lower=putDownStarted===null?0:smooth(downElapsed/1.1);
       const points=[new THREE.Vector3(-2.6,-1.05,-.6),new THREE.Vector3(-2.6,1.1,-.6),new THREE.Vector3(-1.3,1.8-gesture*.12-lower*.25,-.35),new THREE.Vector3(-.25,1.5-gesture*.35-lower*.88,.2)];
       joints.forEach((joint,i)=>joint.position.copy(points[i]));
       links.forEach((link,i)=>{const delta=points[i+1].clone().sub(points[i]);link.position.copy(points[i]).lerp(points[i+1],.5);link.scale.y=delta.length();link.quaternion.setFromUnitVectors(up,delta.normalize());});
@@ -198,8 +212,8 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
       iron.quaternion.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,.35,0)),lower);
       face.position.copy(points[3]);
       face.rotation.set(gesture*.55,-.65,0);
-      const open=putDownStarted===null?0:smooth((t-putDownStarted-1.1)/.4)*(1-previewGrip);
-      const rest=putDownStarted===null?0:smooth((t-putDownStarted-1.5)/.75);
+      const open=putDownStarted===null?0:smooth((downElapsed-1.1)/.4)*(1-previewGrip);
+      const rest=putDownStarted===null?0:smooth((downElapsed-1.5)/.75);
       gripIron(open,rest);
       cloth.position.y=.055;cloth.material.polygonOffset=true;cloth.material.polygonOffsetFactor=-1;cloth.material.polygonOffsetUnits=-1;
       impacts.forEach(ray=>{ray.visible=false;});
@@ -290,7 +304,8 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
     root.children.forEach(child=>{child.visible=child===board||child===cloth||laptopParts.includes(child)||(child===robotCable||child===humanoid)&&introStage===1;});
   }
   update.nodAt=(time,direction=1)=>{nodStarted=time;nodDirection=direction;};
-  update.putDownAt=time=>{putDownStarted=time;};
+  update.putDownAt=time=>{putDownStarted=time;liftStarted=null;};
+  update.liftAt=time=>{putDownStarted=0;liftStarted=time;};
   update.setPreviewReach=amount=>{previewReach=amount;};
   update.setPreviewGrip=amount=>{previewGrip=amount;};
   update.setObservation=active=>{lens.material.emissive.setHex(active?0xffb36c:0);lens.material.emissiveIntensity=active?1.5:0;};

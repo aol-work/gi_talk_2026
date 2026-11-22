@@ -85,6 +85,17 @@ export const slides = [
   },
 
   {
+    layout:'classic-stack', section:'Von Anforderungen zur Steuerung', title:'Klassische Robotersteuerung',
+    lead:'Ein modularer Stack zerlegt die Aufgabe in spezialisierte Bausteine.',
+    stackBlocks:['Kamera → Wahrnehmung','Aufgabenplanung','Bewegungsplanung + IK','Regler → Roboter'],
+    stackFeedback:'↺ Sensorfeedback und erneute Planung',
+    stackSafety:'Schutzeinrichtung → Schutzstopp bei Person im Schutzfeld',
+    points:['Einzelne Module übernehmen Wahrnehmung, Planung und Regelung.','Stärken: gezielt prüfbar, anpassbar und in bekannten Prozessen bewährt.','Neue Objekte oder Aufgaben erfordern oft neue Modelle, Regeln und Abstimmung.','Kontakt, Verformung und unvorhergesehene Situationen sind schwer vollständig zu modellieren.','Anpassung über viele Aufgaben hinweg bleibt aufwendig.'],
+    scene:'pipeline', label:'SCHEMATISCHER BEISPIEL-STACK',
+    notes:'Der Ablauf ist ein illustratives Beispiel, keine universelle Architektur. Kameras und Zustandschätzung speisen die Aufgabenplanung; Bewegungsplanung und inverse Kinematik berechnen erreichbare, kollisionsarme Trajektorien; ein Regler setzt Sollwerte um und nutzt Sensorfeedback. Eine separate Schutzeinrichtung kann eine Schutzfunktion auslösen, etwa einen Schutzstopp bei erkannter Person. Eine normale Kamera oder ein beliebiges Personenerkennungsmodell ist nicht automatisch eine sicherheitsgerichtete Schutzeinrichtung; ein Not-Halt ist normalerweise eine bewusst betätigte Funktion, keine pauschale Bezeichnung für automatische Personenerkennung. Klassische Verfahren können Closed Loop, replanning und adaptive Regelung beinhalten; die Schwierigkeit ist der Entwicklungs- und Integrationsaufwand für wechselnde Situationen, nicht eine grundsätzliche Unfähigkeit. Gelernte Modelle ersetzen weder immer die Module noch notwendige Schutzfunktionen; hybride Systeme sind häufig.',
+    sources:[['Integrated Task and Motion Planning · Garrett et al.','https://doi.org/10.1146/annurev-control-091420-084139']]
+  },
+  {
     "section": "Unser Ansatz",
     "title": "Modell",
     "layout": "interface",
@@ -104,29 +115,128 @@ export const slides = [
     layout:'policy-survey', section:'Modelltypen', title:'Einfache Action Policies',
     lead:'Welche Struktur steckt zwischen Beobachtung und Aktion?',
     points:[], scene:'shirt-output', label:'ILLUSTRATION · KEINE PHYSIKSIMULATION',
-    notes:'Die Vereinfachung beschreibt beispielhafte Policies für gelernte Aufgaben, keine allgemeine Einschränkung von Action Policies. CNN-basierte Diffusion Policy nutzt einen Beobachtungsverlauf und generiert eine Aktionssequenz iterativ durch Entrauschen. ACT nutzt Kamerabilder und Gelenkpositionen und sagt einen Aktionschunk mit einem Transformer voraus. Beide können im Regelkreis wiederholt ausgeführt werden. Die Modelle verwenden unterschiedliche Architektur- und Aktionsgenerierungsverfahren.',
+    notes:'Die Vereinfachung beschreibt beispielhafte Policies für gelernte Aufgaben, keine allgemeine Einschränkung von Action Policies. Die Matrizen zeigen frei gewählte illustrative Werte eines Ausschnitts: Zeilen sind Zeitpunkte, Spalten kartesische Aktionsgrößen und beispielhaft der Greifer. Der gesamte Aktionschunk wird gemeinsam entrauscht; welche Größen und Einheiten die Spalten darstellen, hängt von der Aufgabe ab. Die CNN-basierte Diffusion Policy kodiert einen Beobachtungsverlauf und nutzt dessen Merkmale zusammen mit dem Diffusionsschritt zur FiLM-Konditionierung des 1D-CNN. Aus zufälligem Rauschen entsteht durch wiederholte Rauschvorhersage und Entrauschen ein Action-Chunk. Die Ausgabe ist im gezeigten Realroboter-Beispiel eine kartesische Endeffektor-Sollpose; ob ein Tool State ausgegeben wird, hängt von der Aufgabe ab. Die Kameraanordnung hängt von der Aufgabe ab; die Illustration zeigt eine externe Kamera und eine Handgelenkkamera. In den gezeigten Realrobotik-Beispielen werden 16 Aktionsschritte vorhergesagt; davon werden je nach Aufgabe sechs oder acht vor der Neuplanung ausgeführt. ACT verwendet eine wählbare Chunklänge k; das Paper untersucht beispielsweise k = 100. ACT verarbeitet mehrere Kameraperspektiven: Im ALOHA-Beispiel sind es vier Kameras, oben und vorne sowie je eine an beiden Handgelenken. ACT kodiert deren Bilder als Bild-Tokens und projiziert die aktuellen Gelenkpositionen sowie die Stilvariable z zu weiteren Tokens. Der Transformer-Encoder verarbeitet diese gemeinsam; der Decoder erzeugt k Merkmalsvektoren, die auf k × 14 Gelenk-Sollwerte projiziert werden (ALOHA-Beispiel). Die Stilvariable wird beim Training aus Demonstrationen gewonnen und bei der Ausführung auf null gesetzt. Beide können im Regelkreis wiederholt ausgeführt werden. Die Modelle verwenden unterschiedliche Architektur- und Aktionsgenerierungsverfahren.',
     sources:[['Diffusion Policy · Chi et al.','https://diffusion-policy.cs.columbia.edu/'],['ACT · Zhao et al.','https://tonyzhaozh.github.io/aloha/']],
   },
   {
     layout:'vla-survey', section:'Modelltypen', title:'Vision–Language–Action',
-    lead:'Eine sprachliche Anweisung ergänzt die Beobachtungen.',
+    lead:'Sprachliche Anweisungen und vortrainierte Vision-Language-Modelle erweitern die Möglichkeiten der Robotersteuerung.',
+    introPoints:['Eine sprachliche Anweisung ergänzt die Beobachtungen.','Manche VLAs nutzen zusätzlich auf Internet-Daten vortrainierte Vision-Language-Modelle als Backbone.'],
     points:[], scene:'shirt-output', label:'ILLUSTRATION · KEINE PHYSIKSIMULATION',
-    notes:'RT-1 verwendet keinen reinen Transformer für die gesamte Verarbeitung und keinen vortrainierten VLM-Backbone: Ein vortrainiertes EfficientNet verarbeitet Bilder mit Sprachkonditionierung durch FiLM; TokenLearner komprimiert die Merkmale. Ein Transformer erzeugt diskretisierte Aktionskomponenten für den aktuellen Schritt. π₀ dagegen baut auf einem vortrainierten Vision-Language Model auf; ein Transformer-basierter Action Expert erzeugt mit Flow Matching kontinuierliche Aktionssequenzen, unter Einbezug des Roboterzustands. Die Pfeile sind schematisch; der Action Expert interagiert über Attention mit dem VLM. Die Roboterszene ist eine Illustration, keine Ausgabe eines trainierten Modells.',
-    sources:[['RT-1 · Brohan et al.','https://robotics-transformer.github.io/'],['π₀ · Black et al.','https://www.physicalintelligence.company/download/pi0.pdf']],
+    notes:'RT-2 baut auf einem auf Internet-Daten vortrainierten Vision-Language Model wie PaLI-X auf. Es wird gemeinsam mit Roboterdaten und Vision-Language-Daten weitertrainiert. Aus einem aktuellen Kamerabild und einer Sprachanweisung erzeugt es diskrete Aktionstokens, die in eine kartesische Endeffektorbewegung, Greiferbefehl und Beenden dekodiert werden. RT-2 sagt einen Aktionsschritt voraus. π₀ erhält zwei oder drei aktuelle Kamerabilder, Sprache und den propriozeptiven Roboterzustand und sagt im Paper 50 Aktionsschritte voraus. Die Aktionsdarstellung hängt bei π₀ vom Roboter und Datensatz ab: Die pi0_base-Konfiguration nutzt beispielsweise Gelenk-Sollwerte und Greiferposition, bei mobilen Robotern zusätzlich Basisaktionen; DROID verwendet Gelenkgeschwindigkeiten. π₀ baut auf einem vortrainierten Vision-Language Model auf; ein Transformer-basierter Action Expert erzeugt mit Flow Matching kontinuierliche Action-Chunks, unter Einbezug des Roboterzustands. Die Pfeile sind schematisch; der Action Expert interagiert über Attention mit dem VLM. Die Roboterszene ist eine Illustration, keine Ausgabe eines trainierten Modells.',
+    sources:[['RT-2 · Brohan et al.','https://robotics-transformer2.github.io/'],['π₀ · Black et al.','https://www.physicalintelligence.company/download/pi0.pdf'],['π₀ · Aktionsräume','https://github.com/Physical-Intelligence/openpi/blob/main/docs/norm_stats.md']],
   },
   {
     layout:'world-survey', section:'Modelltypen', title:'World-Action Models',
     lead:'Zukünftige Weltzustände vorhersagen und für Aktionen nutzen.',
+    introPoints:['Zukünftige Weltzustände vorhersagen.','Vorhersagen für die Aktionsgenerierung nutzen.','Ein verbreiteter Ansatz: visuelle Beobachtungen als Weltzustand nutzen und vortrainierte Video-Modelle einsetzen.'],
     points:[], scene:'shirt-output', label:'ILLUSTRATION · KEINE PHYSIKSIMULATION',
-    notes:'Ein World-Action Model kann Aktionen und zukünftige Weltzustände gemeinsam ausgeben. Alternativ kann die Zukunftsvorhersage intern als Repräsentation für die Aktionsgenerierung dienen. Weltzustände können beispielsweise Bilder oder latente Merkmale sein. Das Beispiel Video Prediction Policy (VPP) verwendet ein Videodiffusionsmodell und lernt eine implizite inverse Dynamik, die auf vorhergesagten zukünftigen Repräsentationen konditioniert ist. Die Darstellung vereinfacht dies zu gegenwärtiger Beobachtung plus Zukunftsrepräsentation → Inverse Dynamics → Aktion; sie behauptet nicht, VPP dekodiere notwendigerweise ein fertiges Video. Es gibt auch gemeinsam generierende World-Action Models ohne diese serielle Architektur.',
-    sources:[['Video Prediction Policy · Hu et al.','https://proceedings.mlr.press/v267/hu25g.html']],
+    notes:'Zwei überlappende Entwurfsmuster, keine abschließende Taxonomie: Video Prediction Policy (VPP) nutzt Zukunftsrepräsentationen eines vortrainierten Videodiffusionsmodells, um eine implizite inverse Dynamik für Aktionen zu lernen. Es muss zur Ausführung kein fertiges Video dekodieren. DreamZero baut auf dem vortrainierten Videomodell Wan 2.1 auf und entrauscht zukünftige Video- und Aktionsrepräsentationen gemeinsam. Es nutzt Bildverlauf, Roboterzustand und Sprachanweisung. Ein im Paper beschriebenes Beispiel verwendet 48 Aktionsschritte bei 30 Hz; Vorhersage und Ausführung werden asynchron überlappt. DreamZero-Flash nutzt abweichende Rauschpläne. Die Diagramme sind vereinfachende Illustrationen, keine Ausgaben trainierter Modelle.',
+    sources:[['Video Prediction Policy · Hu et al.','https://proceedings.mlr.press/v267/hu25g.html'],['DreamZero · Ye et al.','https://dreamzero0.github.io/']],
   },
 
+  {
+    layout:'hierarchy', section:'Modelltypen', title:'Hierarchische Modelle',
+    lead:'Lange Aufgaben erfordern Planung, Ausführung und Rückmeldung.',
+    introPoints:['Lange Aufgaben bleiben schwierig: Fehler erkennen, Fortschritt verfolgen und Teilaufgaben koordinieren.','System 2 plant Teilaufgaben; System 1 setzt sie in Aktionen um.'],
+    points:[], scene:'shirt-output', label:'ILLUSTRATION · KEINE MODELLAUSGABE',
+    notes:'Lange Aufgaben können durch Fehlerakkumulation und fehlende Fortschrittsüberwachung schwierig sein. Das Diagramm ist ein vereinfachtes Entwurfsmuster: Ein VLM plant semantische Teilaufgaben und prüft Beobachtungen; eine ausführende Policy setzt ein Teilziel in Aktionen um. System 1 und System 2 sind anschauliche Rollenbezeichnungen, keine festen Architekturklassen oder Garantien für Zuverlässigkeit. Gemini Robotics-ER 1.5 orchestriert das Gemini Robotics 1.5 VLA über Teilaufgaben und Feedback. Ein World-Action Model kann prinzipiell ebenfalls als Ausführungspolicy eingesetzt werden; dies ist keine Behauptung über Gemini Robotics 1.5. Die Hemd-Teilaufgaben sind illustrativ.',
+    sources:[['Gemini Robotics 1.5 · Bericht','https://arxiv.org/abs/2510.03342']]
+  },
+  {
+    layout:'hierarchy-example', section:'Modelltypen', title:'Hierarchische Planung beim Bügeln',
+    lead:'Ein Planer zerlegt den Auftrag in Teilaufgaben. Die ausführende Policy setzt sie nacheinander um.',
+    points:['System 2: Bügeleisen greifen → Hemd bügeln','System 1: Bewegungen ausführen und Beobachtungen zurückmelden'],
+    scene:'shirt-hierarchy', label:'ILLUSTRATION · KEINE MODELLAUSGABE',
+    notes:'Das Beispiel ist eine choreografierte Illustration, keine Ausgabe von Gemini Robotics und keine Physiksimulation. Der Planer gibt zunächst das Teilziel, das Bügeleisen zu greifen, und anschließend das Teilziel, das Hemd zu bügeln. Die ausführende Policy setzt die Teilziele in Bewegungen um; Beobachtungen können zur Prüfung und Neuplanung zurückgegeben werden. Die Animation zeigt einen idealisierten Ablauf und keine Aussage über die Zuverlässigkeit eines konkreten Modells.',
+    sources:[['Gemini Robotics 1.5 · Bericht','https://arxiv.org/abs/2510.03342']]
+  },
+  {
+    layout:'eval-cards', section:'Evaluation', title:'Wie werden Roboter getestet?', hideLead:true,
+    lead:'Eine Arena ist ein Messverfahren – nicht automatisch eine Erfolgsquote.',
+    cards:[
+      {title:'Arena · reale Roboter',example:'Beispiel: RoboArena',text:'Verteilte A/B-Vergleiche: Menschen bewerten zwei Policies für dieselbe Aufgabe, ohne deren Identität zu kennen.',detail:'Stand 30.05.2026: DreamZero 1732 · π₀.₅-DROID 1555. Relative Wertung, keine Erfolgsquote.'},
+      {title:'Benchmark · Simulation',example:'Beispiel: RoboLab-120',text:'120 Aufgaben mit standardisierten simulierten Szenen und unterschiedlichen Anweisungen.',detail:'Erfolgsquote · Simulation, keine Realweltmessung'},
+      {title:'Originalarbeit · reale Roboter',example:'Beispiel: ACT / ALOHA',text:'Forschende evaluieren eigene Aufgaben, Roboter und Datensätze. Erfolg kann binär oder als Teilfortschritt gemessen werden.',detail:'Ergebnisse nur bei gleichem Protokoll direkt vergleichen'},
+      {title:'Übersicht · mehrere Benchmarks',example:'Beispiel: AllenAI VLA-Leaderboard',text:'Fasst veröffentlichte Ergebnisse aus vielen Papers und Robotik-Benchmarks zusammen.',detail:'Simulationsbenchmarks · Protokolle und Trainingsbedingungen prüfen'}
+    ], points:[], scene:'shirt-output', label:'EVALUATION',
+    notes:'RoboArena verwendet verteilte, paarweise und doppelt verblindete Bewertungen auf realen Robotern. Evaluierende wählen Aufgaben und Umgebungen; das Ranking ist relativ, keine Erfolgsquote. Der Cosmos-3-Bericht dokumentiert den Stand vom 30. Mai 2026: DreamZero 1732 und π₀.₅-DROID 1555. π₀.₅ ist eine spätere Modellversion und nicht das zuvor vorgestellte π₀. Die Arena-Ratings ändern sich laufend und hängen von der Teilnehmermenge ab. RoboLab-120 ist eine Simulation mit 120 Aufgaben und unterschiedlichen Formulierungen; eine Simulationsquote ist kein Realweltergebnis. Das AllenAI VLA-Leaderboard aggregiert publizierte Ergebnisse aus Papers für verschiedene Simulationsbenchmarks; es ist keine systematische Metaanalyse und nicht automatisch eine gemeinsame Neuevaluation. Das separate Evaluation Harness ermöglicht eigene standardisierte Läufe. Benchmarks, Protokolle und Trainingsdaten müssen vor einem Vergleich geprüft werden. Die Präsentation arbeitet offline; die Quellenlinks führen bei Internetverbindung zu den Projekten.',
+    sources:[['RoboArena · Paper','https://arxiv.org/abs/2506.18123'],['RoboArena · Stand 30.05.2026','https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf'],['RoboLab-120 · Benchmark','https://research.nvidia.com/labs/srl/projects/robolab/'],['AllenAI · VLA-Leaderboard','https://allenai.github.io/vla-evaluation-harness/leaderboard/']]
+  },
+  {
+    layout:'eval-cards', section:'Evaluation · reale Roboter', title:'Erfolg hängt vom Test ab', compactCards:true,
+    lead:'Gleicher Test, verschiedene Policies · verschiedene Aufgaben, verschiedene Ergebnisse',
+    cards:[
+      {title:'VPP-Test · bekannte Aufgaben',bars:[['Diffusion Policy',42],['VPP',85]],detail:'Aufgabenkategorien im Training vertreten'},
+      {title:'VPP-Test · neue Objekte / Umgebung',bars:[['Diffusion Policy',25],['VPP',73]],detail:'Neues Objekt oder neuer Hintergrund · z. B. Tennisball'},
+      {title:'ACT · ALOHA',big:'92 % / 20 %',text:'Schuh anziehen / Klettband einfädeln',detail:'Aufgabenspezifische Policies · unterschiedliche Aufgaben'},
+      {title:'RT-2 · PaLI-X 55B',big:'91 % / 35 %',text:'Bekannte Aufgaben / neuer Büroschreibtisch',detail:'Schwere neue Umgebung mit Monitor und Bürozubehör'},
+      {title:'DreamZero · Franka',big:'22,5 %',text:'Vollständiger Erfolg bei unbekannten Aufgaben',detail:'Zero-shot · nicht mit ACT oder RT-2 vergleichbar'},
+      {title:'π₀ · Originalpaper',big:'Teilfortschritt',text:'Auch Teilaufgaben zählen im Bewertungsmaß.',detail:'Keine allgemeine Erfolgsquote daraus ableiten'}
+    ], points:[], scene:'shirt-output', label:'EVALUATION',
+    notes:'Quelle: VPP-Paper, Tabelle 5 und Anhang Tabelle 6. Dies ist ein Vergleich im selben Paper und auf derselben Franka-Panda-Plattform, kein universelles Modellranking. Mittelwerte über Aufgabenkategorien: gerundet 42 % und 85 % für bekannte sowie 25 % und 73 % für neue Objekte oder Hintergründe. Das Paper berichtet über 200 Rollouts für die Panda-Aufgaben; Anhang Tabelle 6 nennt die Anzahl pro Kategorie und erläutert die Aggregation. Neue Aufgaben sind dort durch ein neues Objekt oder eine neue Hintergrundszene definiert; ein Beispiel ist das Greifen eines Tennisballs, der im gesammelten Datensatz nicht vorkam. Das Paper ordnet sie nicht pauschal nur einer Änderung der Objektposition zu. Trainingsdaten und Modellkapazität unterscheiden sich; Werte nicht als isolierten Architektureffekt interpretieren. Diese Zahlen illustrieren Spannweiten, sind aber keine Rangliste. ACT: 92 % Put On Shoe und 20 % Thread Velcro aus dem ALOHA-Paper, verschiedene aufgabenspezifisch trainierte Policies. RT-2-PaLI-X-55B: 91 % bekannte Aufgaben und 35 % schwierige unbekannte Umgebung, Tabelle 6. Letztere ist ein Büroschreibtisch mit Monitor und Zubehör statt des gewohnten Umfelds; Aufgaben und Gegenstände variieren ebenfalls. Das ist nicht derselbe Benchmark wie VPP. DreamZero: 22,5 % vollständiger Erfolg auf unbekannten Aufgaben im DROID-Franka-Setup; Task Progress von 49 % ist eine andere Metrik. π₀-Paper verwendet eine normierte Aufgabenbewertung, die je nach Aufgabe Teilerfolg enthält; 10 Episoden pro Aufgabe und Methode. Shirt folding wird binär beurteilt. Kein π₀-Wert wird als vergleichbare Erfolgsquote ausgegeben. Kleine Stichproben und Setting-Auswahl schränken die Übertragbarkeit ein.',
+    sources:[['VPP · Tabelle 5 und 6','https://arxiv.org/html/2412.14803'],['ACT · Paper','https://arxiv.org/html/2304.13705'],['RT-2 · Tabelle 6','https://arxiv.org/html/2307.15818'],['DreamZero · Paper','https://arxiv.org/html/2602.15922'],['π₀ · Evaluation','https://www.pi.website/download/pi0.pdf']]
+  },
+  {
+    layout:'eval-leaderboard', section:'Evaluation · reale Roboter', title:'Wer führt die RoboArena an?',
+    lead:'DreamZero liegt im gezeigten Stand vorne. Der Score ist eine relative Wertung aus A/B-Vergleichen.',
+    image:'/assets/roboarena-leaderboard-2026-11-21.png',
+    imageAlt:'RoboArena-Rangliste: DreamZero auf Platz 1 mit 1735 Punkten, π₀.₅-DROID auf Platz 2 mit 1608 und π₀-FAST-DROID auf Platz 3 mit 1582.',
+    imageCaption:'Screenshot: 21. November 2026, 23:17 Uhr · Rangliste und Scores ändern sich.',
+    points:[], scene:'shirt-output', label:'EVALUATION',
+    notes:'Vom Nutzer bereitgestellter Screenshot der offiziellen RoboArena-Rangliste mit Zeitstempel 21. November 2026, 23:17:49 Uhr, Zeitzone im Screenshot nicht angegeben. DreamZero 1735 mit SD 42,6 und 190 A/B-Vergleichen; pi05_droid 1608 mit SD 30,7 und 745 Vergleichen; pi0_fast_droid 1582 mit SD 29,6 und 941 Vergleichen. Der offizielle Filter verlangt mindestens 100 A/B-Vergleiche. Scores sind relative Bewertungen, keine Erfolgsquoten; π₀.₅ und π₀-FAST sind Varianten und nicht das zuvor besprochene π₀. Die Werte sind eine Momentaufnahme und können sich ändern.',
+    sources:[['RoboArena · aktuelle Rangliste','https://robo-arena.github.io/leaderboard']]
+  },
+  {
+    layout:'eval-comparison', section:'Evaluation · Simulation', title:'Dieselben Modelle, gleicher Test',
+    lead:'RoboTwin 2.0 · Erfolgsquote über 50 simulierte Aufgaben',
+    columns:['Modell','Standardszenen','Variierte Szenen','Mittel'],
+    rows:[['π₀.₅','54,9 %','27,7 %','41,3 %'],['DreamZero','33,6 %','17,6 %','25,6 %'],['AW-0 · vorgeschlagen','80,8 %','20,6 %','50,7 %']],
+    comparisonNote:'Alle drei für RoboTwin feinjustiert: 50 Demonstrationen pro Aufgabe · gleiches Testprotokoll. Vortraining und Architektur unterscheiden sich.',
+    points:[], scene:'shirt-output', label:'EVALUATION',
+    notes:'Agentic World Action Models, Tabelle 1 und Anhang C: Alle drei gezeigten Modelle wurden nach dem Vortraining für RoboTwin 2.0 weitertrainiert: 50 Demonstrationen pro Aufgabe, insgesamt 2.500 aus 50 simulierten Aufgaben. Für π₀.₅ und DreamZero wird je eine Multi-Task-Policy trainiert. π₀.₅ startet von einem vortrainierten Checkpoint; alle Modellparameter werden feinjustiert und Aktionsprojektionen angepasst. DreamZero startet vom AgiBot-Checkpoint; Diffusion-Transformer sowie Zustands- und Aktionsmodule werden feinjustiert, Text- und Bild-Encoder sowie Video-VAE bleiben eingefroren. AW-0 wird nach dem Vortraining gemeinsam auf Code-, Video- und Aktionszielen weitertrainiert; gezeigt ist die Standardausführung, nicht die gesonderte Hybridvariante. Die Autoren berichten dasselbe Testprotokoll mit 50 Rollouts pro Aufgabe und Bedingung. Standardszenen entsprechen den Trainingsbedingungen; in variierten Szenen ändern sich unter anderem Erscheinungsbild und Störobjekte. Erfolg ist vollständiger Aufgabenerfolg, und der Mittelwert gewichtet beide Bedingungen gleich. Vortraining, Modellaufbau und Trainingsdetails unterscheiden sich; der Abstand belegt keine generelle Überlegenheit einer Architektur. Das lokal gespeicherte Beispielvideo zeigt die simulierte RoboTwin-Aufgabe Stack Blocks Two; es ist keine ausgewiesene Ausführung der verglichenen Modelle. Das Video startet stumm und wiederholt sich; bei reduzierter Bewegung kann es manuell abgespielt werden. RoboArena verwendet reale Roboter, andere Modellversionen und eine relative Paarwertung; das Ranking ist nicht direkt mit dieser Simulation vergleichbar.',
+    sources:[['Agentic World Action Models · Tabelle 1','https://arxiv.org/html/2610.30136'],['RoboTwin 2.0 · Beispielvideo','https://robotwin-platform.github.io/doc/tasks/task_video_clean/stack_blocks_two/aloha-agilex_world.mp4']]
+  },
+  {
+    layout:'eval-cards', section:'Evaluation · Einordnung', title:'Was zeigen die Ergebnisse?',
+    lead:'Fortschritt ist sichtbar – eine allgemeine Gewinnerarchitektur noch nicht.',
+    cards:[
+      {title:'Messbarer Fortschritt',big:'76,5 % → 97,1 %',text:'OpenVLA → OpenVLA-OFT auf LIBERO; optimiertes Fine-Tuning und zusätzliche Eingaben.',detail:'Simulation · vier Aufgabengruppen · RSS 2025'},
+      {title:'VLA oder WAM?',big:'Noch offen',text:'Bei variierten Szenen erreicht π₀.₅ 27,7 %, AW-0 20,6 %. Andere Tests zeigen andere Stärken.',detail:'Architekturen überlappen; Daten und Testbedingungen zählen'},
+      {title:'Zuverlässigkeit',big:'90er % → 99,9 %',text:'In günstigen Tests erreichen manche Modelle Werte in den 90ern. Industrieprozesse können deutlich höhere Zuverlässigkeit verlangen.',detail:'99,9 %: ein Fehler pro 1.000 Vorgänge · Beispielwert'}
+    ], points:[], scene:'shirt-output', label:'EVALUATION',
+    notes:'Die Einordnung ist eine Synthese, kein experimenteller Nachweis einer generellen Rangfolge oder monotoner Verbesserung. Das RSS-2025-Paper OpenVLA-OFT berichtet auf vier simulierten LIBERO-Suiten 76,5 % für OpenVLA und 97,1 % für OpenVLA-OFT. Der optimierte Ansatz verändert Fine-Tuning, Aktionsdarstellung und Eingaben, darunter zusätzliche Kamerabilder und Roboterzustand; dies belegt einen Fortschritt im konkreten Benchmark, keinen isolierten Architektureffekt oder allgemeinen Zeittrend. AW-0 und DreamZero sind unterschiedliche Systeme mit unterschiedlicher Vortrainingshistorie; der gemeinsame RoboTwin-Test vergleicht ihre auf dieselben Aufgaben angepassten Ausprägungen und ist keine isolierte Zeitreihe. AW-0 50,7 % vs. DreamZero 25,6 % im Mittel; bei Randomisierung π₀.₅ 27,7 % und AW-0 20,6 %, jeweils Standardausführung. Eine weitere Robustheitsstudie findet unterschiedliche Gewinner je nach Benchmark: LingBot-VA 74,2 % vs. π₀.₅ 58,6 % auf RoboTwin 2.0-Plus, π₀.₅ 85,7 % vs. Cosmos-Policy 82,2 % auf LIBERO-Plus; dies ist ein Preprint mit unterschiedlichen Checkpoints und nicht mit dem vorherigen AW-0-Experiment identisch. Es gibt keine belegte 90-Prozent-Obergrenze: π₀.₅ erreicht 96,85 % auf Standard-LIBERO, und die CVPR-2026-Arbeit LIBERO-Plus untersucht nachlassende Robustheit unter systematischen Veränderungen. 99,9 % (drei Neunen) ist ein Beispiel für ein anspruchsvolles industrielles Zuverlässigkeitsziel, keine allgemeingültige Norm. CMES berichtet für eine konkrete automatisierte Kommissionierung 99,9 % Pick-Erfolg; dies ist eine Herstellerangabe und nicht direkt mit Erfolgsquoten für andere Benchmark-Aufgaben vergleichbar. Definition, Wiederholungen, Erholung und Betriebskosten müssen jeweils mitbetrachtet werden. Einzelne Benchmarkergebnisse sind kein Beleg für Zuverlässigkeit im Haushalt.',
+    sources:[['OpenVLA-OFT · RSS 2025','https://roboticsproceedings.org/rss21/p017.html'],['AW-0 · RoboTwin-Ergebnisse','https://arxiv.org/html/2610.30136'],['WAM/VLA · Robustheitsstudie','https://arxiv.org/abs/2603.22078'],['LIBERO-Plus · Paper','https://arxiv.org/abs/2510.13626'],['Industrie · Beispiel Pick-Erfolg','https://cmesrobotics.ai/en/resources/story_view?board_id=2&sl=Total']]
+  },
+  {
+    layout:'eval-cards', section:'Evaluation · Zuverlässigkeit', title:'Was bedeuten 90 % im Alltag?',
+    lead:'Gedankenexperiment: zehn Schritte müssen alle gelingen.',
+    cards:[
+      {title:'Ein Schritt',big:'90 %',text:'Erfolgswahrscheinlichkeit pro Schritt',detail:'Annahme, keine gemessene Modellleistung'},
+      {title:'Zehn Schritte',big:'≈ 35 %',text:'Wahrscheinlichkeit für zehn Erfolge in Folge',detail:'0,9¹⁰ ≈ 0,35 · bei unabhängigen Schritten'},
+      {title:'Für den Haushalt zählt',text:'Robustheit bei neuen Objekten, Erkennen von Fehlern und zuverlässige Wiederholung.',detail:'Erholung und Abhängigkeiten verändern die Rechnung'}
+    ], points:[], scene:'shirt-output', label:'EVALUATION',
+    notes:'Rechenbeispiel, keine Behauptung, dass Roboteraktionen unabhängig sind oder eine universelle Erfolgsrate von 90 % haben. Bei zehn unabhängigen notwendigen Schritten mit je 90 % Erfolgswahrscheinlichkeit ist die Wahrscheinlichkeit, dass alle gelingen, 0,9 hoch 10, also etwa 34,9 %. Mit Fehlererkennung, Wiederholungen oder korrelierten Fehlern ändert sich der Wert; auch eine Erfolgsquote für eine gesamte Aufgabe darf nicht als Erfolgsquote für jeden Teilakt verwendet werden. Zur Ausgangsfrage zurück: Haushaltsreife verlangt zuverlässige Ausführung und Erholung über Zeit, Aufgaben und Umgebungen.',
+    sources:[]
+  },
+
+  {
+    layout:'eval-cards', section:'Ausblick', title:'Wie geht es weiter?',
+    lead:'Forschungsrichtungen und spekulative Möglichkeiten für robustere Robotersteuerung',
+    cards:[
+      {title:'Multimodalität',items:['Tastsinn und Kraft: Kontakt und Schlupf erfassen','Mixture of Transformers: spezialisierte Verarbeitung und Zusammenführung']},
+      {title:'Stärkere Backbones',items:['Vision-Language Models für Semantik und Anweisungen','Video-Backbones für zeitliche Veränderungen']},
+      {title:'Bessere Datensätze',items:['Große Videodaten aus dem Internet','Spezialisierte Videos von Manipulationen','Bessere Datenerfassung, z. B. tragbare Greifer']},
+      {title:'Spekulative Entwicklungen',items:['Allgemeine LLMs und VLMs könnten Roboteraufgaben zunehmend direkt lösen','Weight-Space Programming: Modellgewichte gezielt erzeugen oder verändern','Nächstes Beispiel: Astra plant und schreibt Code für einen Roboter']}
+    ], points:[], scene:'shirt-output', label:'AUSBLICK',
+    notes:'Forschungsrichtungen, keine garantierten Lösungen. Taktile und Kraftsensoren ergänzen Bilddaten insbesondere bei Kontakt, verdeckten Oberflächen und Schlupf; die Synchronisierung und die Verfügbarkeit geeigneter Daten bleiben Herausforderungen. Mixture of Transformers bezeichnet eine mögliche Architektur mit spezialisierten Transformer-Komponenten, nicht eine zusätzliche Sensormodalität; solche Komponenten können verschiedene Informationsarten und Aktionsgenerierung verarbeiten. π₀ verbindet einen vortrainierten VLM-Backbone mit einem Action Expert. DreamZero nutzt ein vortrainiertes Videomodell; Video allein liefert jedoch nicht automatisch Roboteraktionen. Große Internet-Videodaten und spezialisierte menschliche oder robotische Manipulationsdaten können unterschiedliche Vorinformationen liefern. UMI sammelt Demonstrationen mit tragbaren Greifern ohne einen Roboter am Aufnahmeort. Spekulativ: Künftige allgemeine Modelle könnten Roboteraufgaben ohne spezialisierte VLA zunehmend direkt bearbeiten. Weight-Space Programming beschreibt das direkte Lesen, Erzeugen oder Verändern von Gewichten durch ein Modell; erste Experimente umfassen kleine simulierte Steuerungsaufgaben, nicht den Nachweis einer allgemein zuverlässigen Robotersteuerung. Übergang zum eigenen Astra-Versuch: Er illustriert die Nutzung eines allgemeinen Modells für eine Roboteraufgabe, wobei Astra Software und einen konkreten Pfad erstellt; er zeigt weder native Echtzeitsteuerung noch Weight-Space Programming.',
+    sources:[['π₀ · VLM und Action Expert','https://www.pi.website/download/pi0.pdf'],['DreamZero · Videomodell','https://arxiv.org/abs/2602.15922'],['UMI · Datenerfassung','https://arxiv.org/abs/2402.10329'],['Taktile Wahrnehmung · ForeTac-VLA','https://arxiv.org/abs/2609.20980'],['Weight-Space Programming · Takehi et al.','https://rikiyat.github.io/blog/weight-space-programming/']]
+  },
   {
     "layout": "local-demo",
     "section": "Ein Gegenversuch",
     "title": "Stimmt das überhaupt?",
-    "lead": "Was passiert, wenn wir ein Modell wie Astra einfach bitten, den Roboter zu steuern?",
+    "lead": "Ein allgemeines Modell für eine Roboteraufgabe: Was passiert, wenn wir Astra darum bitten?",
     "points": [],
     "scene": "arm",
     "label": "EIGENE VERSUCHE / VON GRUND AUF → MIT BASISCODE",

@@ -5,7 +5,7 @@ export const interfaceGroups = [
     {id:'goal', title:'Zielzustand', example:'z.B. Sprachliche Beschreibung des Ziels: „Greife das Bügeleisen.“', words:['Sprache', 'Zielbild', 'Task Demonstrationen']},
   ]},
   {id:'model', title:'Modell', color:'model', words:[]},
-  {id:'output', title:'Ausgabe', color:'output', example:'Nächster Zustand · z. B. nächste Position der Gelenke / Motoren', words:['Aktion', 'Aktionssequenz', 'Nächster Weltzustand']},
+  {id:'output', title:'Ausgabe', color:'output', example:'Nächster Zustand · z. B. nächste Position der Gelenke / Motoren', words:['Aktion', 'Action-Chunk', 'Nächster Weltzustand']},
 ];
 export const cameraViews = [
   {name:'Externe Kamera', position:[-2.7,2.7,2.2], eye:[6,4.4,7.4], target:[0,.3,0], detail:'Überblick über Tisch, Objekt und Roboter. Der Blick bleibt fest, während der Roboter sich bewegt.'},
@@ -31,15 +31,15 @@ export const inputSteps = [
 export const outputSteps = [
   {word:null, detail:'Aktionen steuern den Roboter; ein Modell kann zusätzlich den nächsten Weltzustand vorhersagen.'},
   {section:'Aktion',word:'Einzelne Aktion', mode:'Aktion', detail:'Ein einzelner Steuerbefehl: zum Beispiel eine Poseänderung des Greifers.'},
-  {section:'Aktion',word:'Reihe von Aktionen', mode:'open-loop', detail:'Open Loop · Mehrere Aktionen ausführen, ohne zwischendurch neu zu beobachten.'},
-  {section:'Aktion',word:'Reihe von Aktionen', mode:'closed-loop', detail:'Closed Loop · Kurz handeln, neu beobachten und die nächsten Aktionen anpassen.'},
+  {section:'Aktion',word:'Reihe von Aktionen (Action-Chunk)', mode:'open-loop', detail:'Open Loop · Mehrere Aktionen ausführen, ohne zwischendurch neu zu beobachten.'},
+  {section:'Aktion',word:'Reihe von Aktionen (Action-Chunk)', mode:'closed-loop', detail:'Closed Loop · Kurz handeln, neu beobachten und die nächsten Aktionen anpassen.'},
   {section:'Aktion',word:'Joint Space', mode:'joint-space', detail:'Aktionen beschreiben Gelenkpositionen, Geschwindigkeiten oder Drehmomente.'},
   {section:'Aktion',word:'Cartesian Space + Tool State', mode:'cartesian-space', detail:'Aktionen beschreiben zum Beispiel Position und Orientierung des Greifers und die Öffnung des Grippers.'},
   {section:'Weltzustand',word:'Video', mode:'Nächster Weltzustand', detail:'Ein Modell kann zukünftige Bilder oder Videoframes vorhersagen.'},
   {section:'Weltzustand',word:'Latent Space', mode:'latent', detail:'Alternativ kann es zukünftige Zustände in einer gelernten latenten Repräsentation vorhersagen.'},
 ];
 export const outputSections=[
-  {title:'Aktion',words:['Einzelne Aktion','Reihe von Aktionen','Joint Space','Cartesian Space + Tool State']},
+  {title:'Aktion',words:['Einzelne Aktion','Reihe von Aktionen (Action-Chunk)','Joint Space','Cartesian Space + Tool State']},
   {title:'Weltzustand',words:['Video','Latent Space']},
 ];
 export const interfaceTour = [

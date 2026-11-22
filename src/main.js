@@ -24,7 +24,12 @@ let probabilityStep = 0;
 let variantsStep = 0;
 let policySurveyStep = 0;
 let vlaSurveyStep = 0;
+let vlaIntroPointsVisible = 0;
 let worldSurveyStep = 0;
+let hierarchyStep = 0;
+let classicStackStep = -1;
+let evaluationCardStep = -1;
+let worldIntroPointsVisible = 0;
 let ironingIntroStep = 0;
 let transitioningToModel = false;
 let titleCarousel;
@@ -67,6 +72,10 @@ function render() {
   $('presentation').classList.toggle('probability-slide', slide.layout === 'probability');
   $('presentation').classList.toggle('model-variants-slide', slide.layout === 'model-variants');
   $('presentation').classList.toggle('policy-survey-slide', ['policy-survey','vla-survey','world-survey'].includes(slide.layout));
+  $('presentation').classList.toggle('eval-cards-slide', ['eval-cards','eval-leaderboard','eval-comparison'].includes(slide.layout));
+  $('presentation').classList.toggle('hierarchy-slide', slide.layout==='hierarchy');
+  $('presentation').classList.toggle('hierarchy-example-slide', slide.layout==='hierarchy-example');
+  $('presentation').classList.toggle('classic-stack-slide', slide.layout==='classic-stack');
   $('presentation').classList.toggle('model-slide', slide.title === 'Modell');
   $('presentation').classList.toggle('camera-slide', slide.scene === 'cameras');
   $('visual').querySelector('.camera-labels')?.remove();
@@ -74,6 +83,7 @@ function render() {
   $('visual').querySelector('.input-visual-overlay')?.remove();
   $('visual').querySelector('.output-visual-overlay')?.remove();
   $('visual').querySelector('.latent-matrix')?.remove();
+  $('visual').querySelector('.hierarchy-thought')?.remove();
   const heading = element('h1', slide.layout==='probability' ? 'Modell' : slide.scene === 'ironing-wireframe' ? 'Eingabe' : slide.focusGroup === 'output' ? 'Ausgabe' : slide.title);
   if (isTitle) {
     const [headline, subtitle] = slide.title.split('\n');
@@ -81,7 +91,13 @@ function render() {
   }
   const content = isTitle ? [heading] : [element('p', slide.section, 'eyebrow'), heading];
   let probabilityPanel;
-  if (slide.lead) content.push(element('p', slide.lead, 'lead'));
+  if (slide.layout === 'policy-survey' && policySurveyStep < 2) content.push(element('p', policySurveyStep === 0 ? 'Wir vereinfachen die Eingaben auf ein Minimum.' : slide.lead, 'lead'));
+  else if (slide.lead && !slide.hideLead && !['policy-survey','vla-survey','world-survey','hierarchy'].includes(slide.layout)) content.push(element('p', slide.lead, 'lead'));
+  if ((slide.layout === 'vla-survey' && vlaSurveyStep === 0)||(slide.layout === 'world-survey' && worldSurveyStep === 0)) {
+    const list=element('ul','','vla-intro-points');
+    slide.introPoints.slice(0,slide.layout==='vla-survey'?vlaIntroPointsVisible:worldIntroPointsVisible).forEach(point=>list.append(element('li',point)));
+    content.push(list);
+  }
   if (slide.focusWord || (slide.focusSection && !['state','all'].includes(slide.focusSection))) {
     const palette = slide.focusGroup === 'output' ? 'output' : slide.focusGroup === 'goal' ? 'goal' : 'input';
     const anchor = element('div', slide.focusWord || (slide.focusSection === 'goal' ? 'Ziel' : 'Zustand'), `interface-focus-anchor focus-${palette}`);
@@ -102,33 +118,132 @@ function render() {
     const isVla=slide.layout==='vla-survey';
     const isWorld=slide.layout==='world-survey';
     const step=isWorld?worldSurveyStep:isVla?vlaSurveyStep:policySurveyStep;
+    if (!isWorld && !isVla && step>=2) content.push(element('p',step===2?'Transformer':'Diffusion','policy-subtitle'));
+    if (isVla && step>0) content.push(element('p',step===1?'Transformer':'Diffusion (Flow Matching)','policy-subtitle'));
+    if (isWorld && step>0) content.push(element('p',step===1?'Inverse Dynamics':'Unified','policy-subtitle'));
     const diagram=element('div','','policy-survey-diagram');
     const input=element('section','','survey-column survey-input');input.append(element('h2','Eingabe'));
     const symbols=(container,items)=>{
       const grid=element('div','','survey-symbols');
-      items.forEach(([icon,label])=>{const symbol=element('span',icon,'survey-symbol');symbol.title=label;symbol.setAttribute('aria-label',label);symbol.setAttribute('role','img');grid.append(symbol);});
+      items.forEach(([icon,label])=>{const symbol=element('span',icon,'survey-symbol');if(container===input&&((isVla&&step===1&&label==='Sprache')||(!isVla&&!isWorld&&step>=2&&(label.includes('Handgelenk')||label==='Handgelenkkamera'))))symbol.classList.add('survey-symbol-highlight');if(container===input&&((!isVla&&!isWorld&&step===3&&(label==='Externe Kamera'||label==='Handgelenkkamera')))){symbol.classList.add('survey-camera-stack');symbol.dataset.count='2×';symbol.setAttribute('aria-label',`${label}, zwei Zeitpunkte`);}else symbol.setAttribute('aria-label',label);symbol.title=label;symbol.setAttribute('role','img');grid.append(symbol);});
       container.append(grid);
     };
-    symbols(input,isWorld ? [['📷','Bilder'],['∠','Gelenkpositionen'],['◬','Sprache']] : isVla ? (step===1 ? [['📷','Bilder'],['◬','Sprache']] : [['📷','Bilder'],['∠','Gelenkpositionen'],['◬','Sprache']]) : step===0
+    symbols(input,isWorld ? [['📷','Bilder'],['∠','Gelenkpositionen'],['◬','Sprache']] : isVla ? (step===1 ? [['📷','Kopfkamera'],['◬','Sprache']] : step===2 ? [['📷','Kamerabild 1'],['📷','Kamerabild 2'],['📷','Optionales Kamerabild 3'],['∠','Roboterzustand'],['◬','Sprache']] : [['📷','Bilder'],['∠','Gelenkpositionen'],['◬','Sprache']]) : step===0
       ? [['📷','Bilder'],['∠','Gelenkpositionen'],['⬡','3D-Eingabe'],['↗','Endeffektorposition'],['⌁','Werkzeug-Zustand'],['⊕','Kraft und Drehmoment'],['✋','Tastsinn'],['◷','Verlauf'],['◬','Sprache'],['▧','Zielbild'],['▶','Task Demonstrationen']]
-      : [['📷','Kamera'],['∠','Gelenkpositionen']]);
+      : step===2 ? [['📷','Kamera oben'],['📷','Kamera vorne'],['📷','Kamera linkes Handgelenk'],['📷','Kamera rechtes Handgelenk'],['∠','Gelenkpositionen']] : step===3 ? [['📷','Externe Kamera'],['📷','Handgelenkkamera'],['∠','Roboterzustand']] : [['📷','Kamera'],['∠','Gelenkpositionen']]);
+    if ((isVla && step>0)||(!isVla&&!isWorld&&(step===2||step===3))) input.append(element('p',isVla?(step===1?'Kopfkamera · aktuelles Bild':'2–3 Kamerabilder · aktueller Zeitpunkt'):step===2?'4 Kameras':'2 Kameras × 2 Zeitpunkte','survey-history-caption'));
+    if(isWorld&&step===2)input.append(element('p','Bilder und Verlauf · Roboterzustand · Sprache','survey-history-caption'));
     const model=element('section','','survey-model');
-    const architectures=isWorld ? [null,{name:'World-Action Model',blocks:['▣  Vorhergesagter Weltzustand','Intern für Aktionen genutzt']},{name:'Video Prediction Policy · Beispiel',blocks:['Videomodell: zukünftige Repräsentation ▣','Aktuelle Beobachtung + Zukunft','Inverse Dynamics → Aktionssequenz']}] : isVla ? [null,{name:'RT-1',blocks:['Sprachkonditionierter Bild-Encoder','TokenLearner','Transformer','Diskrete Aktionstokens']},{name:'π₀',blocks:['Vortrainiertes Vision-Language Model','Action Expert · Flow Matching','Kontinuierliche Aktionssequenz']}] : [null,null,{name:'ACT',blocks:['Bild-Encoder (CNN) + Gelenkpositionen','Transformer Encoder–Decoder','Aktionschunk']},{name:'CNN-basierte Diffusion Policy',blocks:['Bild-Encoder + Beobachtungsverlauf','Rauschen → 1D CNN · Entrauschen ↻','Aktionssequenz']}];
+    const architectures=isWorld ? [null,{name:'Video Prediction Policy',blocks:[]},{name:'DreamZero',blocks:[]}] : isVla ? [null,{name:'RT-2',blocks:['Kamerabild + Sprachanweisung','Vortrainiertes VLM · z. B. PaLI-X','Transformer erzeugt Aktionstokens','Dekodierung → Aktion']},{name:'π₀',blocks:['Vortrainiertes Vision-Language Model','Action Expert · Flow Matching','Kontinuierlicher Action-Chunk']}] : [null,null,{name:'ACT',blocks:['Bild-Encoder (CNN) + Gelenkpositionen','Transformer Encoder–Decoder','Action-Chunk']},{name:'Diffusion Policy',blocks:['Bild-Encoder + Beobachtungsverlauf','Rauschen → 1D CNN · Entrauschen ↻','Action-Chunk']}];
     const architecture=architectures[step];
     if(architecture){
       model.append(element('h2',architecture.name));
       const blocks=element('div','','architecture-blocks');
-      architecture.blocks.forEach((label,index)=>{if(index)blocks.append(element('span','↓','architecture-arrow'));const block=element('div',label,'architecture-block');if(isWorld&&step===1&&index===0)block.classList.add('world-arrival');blocks.append(block);});
+      if (isWorld && step===1) {
+        blocks.append(element('div','Videomodell','architecture-block'),element('span','↓','architecture-arrow'),element('div','Zukünftige visuelle Repräsentation','world-feature'),element('span','↓','architecture-arrow'),element('div','Inverse Dynamics → Action-Chunk','architecture-block'),element('div','Zukunftsmerkmale leiten die Aktionsvorhersage','world-caption'));
+      } else if (isWorld && step===2) {
+        const branches=element('div','','world-branches');branches.append(element('div','↓','world-branch-arrow'),element('div','↓','world-branch-arrow'),element('div','Zukünftiges Video','world-feature'),element('div','Action-Chunk','world-action'));
+        blocks.append(element('div','Vortrainiertes Videomodell · Wan 2.1','architecture-block'),element('span','↓','architecture-arrow'),element('div','Video + Aktionen gemeinsam entrauschen ↻','architecture-block'),branches,element('div','Gemeinsame Vorhersage · schematisch','world-caption'));
+      } else if (!isWorld && !isVla && step===2) {
+        const tokenRow=(label,kind,items)=>{const row=element('div','','act-token-row');row.append(element('span',label,'act-token-label'));const tokens=element('div','','act-tokens');items.forEach(item=>tokens.append(element('span',item,`act-token act-token-${kind}`)));row.append(tokens);return row;};
+        blocks.append(element('div','4 Kameras: oben, vorne, 2 × Handgelenk','act-camera-caption'),
+          element('div','Bild-Encoder (CNN) → Bild-Tokens','architecture-block'),
+          tokenRow('Bild','image',['▧','▧','…','▧']),
+          tokenRow('Gelenkpositionen → Projektion','joint',['q']),
+          tokenRow('Stilvariable → Projektion','style',['z']),
+          element('span','↓','architecture-arrow'),
+          element('div','Transformer Encoder → Decoder','architecture-block'),
+          element('span','↓','architecture-arrow'),
+          tokenRow('k Bewegungsschritte','output',['a₁','a₂','…','aₖ']),
+          element('div','Projektion → k × 14 Gelenk-Sollwerte','act-output-caption'));
+      } else if (!isWorld && !isVla && step===3) {
+        const matrix=(title,values)=>{const wrap=element('div','','action-matrix-wrap');wrap.append(element('div',title,'matrix-title'));const table=element('table','','action-matrix');const head=element('tr','');['Zeit','x','y','Greifer'].forEach(value=>head.append(element('th',value)));table.append(head);values.forEach((row,i)=>{const tr=element('tr','');tr.append(element('th',`t${i?`+${i}`:''}`));row.forEach(value=>tr.append(element('td',value)));table.append(tr);});wrap.append(table);return wrap;};
+        const conditioning=element('div','','diffusion-conditioning-flow');
+        const observations=element('div','','diffusion-conditioning');observations.append(element('div','Bildverlauf → Bild-Encoder (CNN)'),element('div','+ Roboterzustand + Diffusionsschritt'),element('strong','FiLM'));
+        conditioning.append(observations,element('span','→','diffusion-side-arrow'),element('div','1D-CNN sagt Rauschen voraus ↻','architecture-block'));
+        blocks.append(element('div','Externe Kamera + Handgelenkkamera','act-camera-caption'),
+          matrix('Rauschen · Matrixausschnitt',[['−0,8','1,2','0,4'],['0,6','−1,1','0,9'],['1,4','0,2','−0,7']]),
+          element('span','↓','architecture-arrow'),
+          conditioning,
+          element('div','Wiederholt entrauschen','diffusion-arrow'),
+          element('span','↓','architecture-arrow'),
+          matrix('Action-Chunk · Matrixausschnitt',[['0,2','0,4','0,0'],['0,3','0,4','0,0'],['0,4','0,5','1,0']]),
+          element('div','Zeilen: Zeit · Spalten: Aktionsgrößen · Beispiel','world-caption'));
+      } else architecture.blocks.forEach((label,index)=>{if(index)blocks.append(element('span','↓','architecture-arrow'));const block=element('div',label,'architecture-block');if(isWorld&&step===1&&index===0)block.classList.add('world-arrival');blocks.append(block);});
       model.append(blocks);
     }else model.append(element('h2','Modell'),element('div','?','survey-question'));
     const output=element('section','','survey-column survey-output');output.append(element('h2','Ausgabe'));
-    symbols(output,isWorld&&step===0?[['⇢','Aktionssequenz'],['▣','Zukünftiger Weltzustand']]:!isWorld&&!isVla&&step===0?[['→','Einzelne Aktion'],['⇢','Aktionssequenz'],['▣','Zukünftiger Weltzustand']]:isVla&&step===1?[['→','Einzelne Aktion']]:[['⇢','Aktionssequenz']]);
+    symbols(output,isWorld&&(step===0||step===2)?[['⇢','Action-Chunk'],['▣','Zukünftiges Video']]:!isWorld&&!isVla&&step===0?[['→','Einzelne Aktion'],['⇢','Action-Chunk'],['▣','Zukünftiger Weltzustand']]:isVla&&step===1?[['→','Einzelne Aktion']]:[['⇢','Action-Chunk']]);
+    const count=isWorld?(step===1?'k Schritte · variabel':step===2?'48 Aktionsschritte · Beispiel':null):isVla?(step===1?'1 Schritt':step===2?'50 Schritte':null):step===2?'k Schritte · z. B. 100':step===3?'16 Schritte · Beispiel':null;
+    if(count){const action=output.querySelector('.survey-symbol');if(action&&!(isVla&&step===1))action.classList.add('survey-output-stack');output.append(element('p',count,'survey-output-caption'));}
+    const modality=isWorld?null:isVla?(step===1?'Cartesian Space + Tool State; Beenden':step===2?'Joint Space + Tool State; ggf. Basis · Beispiel':null):step===2?'Joint Space + Tool State':step===3?'Cartesian Space + Tool State · je nach Aufgabe':null;
+    if(modality)output.append(element('p',modality,'survey-output-modality'));
     diagram.append(input,element('span','→','survey-arrow'),model,element('span','→','survey-arrow'),output);
     content.push(diagram);
   }
   if (slide.layout === 'local-demo') {
     localDemo = mountLocalDemo(slide);
     content.push(localDemo.element);
+  }
+  if (slide.layout === 'classic-stack') {
+    const layout=element('div','','classic-stack-layout');
+    const explanation=element('div','','classic-explanation');const list=element('ul','','classic-points');
+    slide.points.forEach((textValue,index)=>{const item=element('li',textValue);item.hidden=index>classicStackStep;item.classList.toggle('classic-point-active',index===classicStackStep);list.append(item);});explanation.append(list);
+    const diagram=element('section','','classic-stack-diagram');diagram.setAttribute('aria-label','Beispiel einer modularen Robotersteuerung');diagram.append(element('h2','Beispiel: modularer Stack'));
+    const chain=element('div','','classic-stack-chain');slide.stackBlocks.forEach((label,index)=>{if(index)chain.append(element('span','↓','architecture-arrow'));chain.append(element('div',label,'architecture-block'));});
+    diagram.append(chain,element('p',slide.stackFeedback,'classic-stack-feedback'),element('div',slide.stackSafety,'classic-stack-safety'));
+    layout.append(explanation,diagram);content.push(layout);
+  }
+  if (slide.layout === 'eval-cards') {
+    const cards=element('div','',`eval-cards${slide.compactCards?' eval-cards-compact':''}`);
+    let revealOffset=0;
+    slide.cards.forEach((data,index)=>{
+      const start=slide.title==='Wie geht es weiter?'?revealOffset:index;
+      const end=slide.title==='Wie geht es weiter?'?start+(data.items?.length??0):start;
+      if(slide.title==='Wie geht es weiter?')revealOffset=end+1;
+      const card=element('section','','eval-card');if(['Wie werden Roboter getestet?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slide.title)){card.classList.add('eval-card-selectable');card.classList.toggle('eval-card-active',evaluationCardStep>=start&&evaluationCardStep<=end);card.classList.toggle('eval-card-pending',start>evaluationCardStep);}card.append(element('h2',data.title));
+      if(data.example)card.append(element('p',data.example,'eval-example'));
+      if(data.items){const list=element('ul','','eval-subpoints');data.items.forEach((item,itemIndex)=>{const point=element('li',item);if(slide.title==='Wie geht es weiter?')point.hidden=evaluationCardStep<start+itemIndex+1;list.append(point);});card.append(list);}
+      if(data.big)card.append(element('p',data.big,'eval-big'));
+      if(data.text)card.append(element('p',data.text,'eval-text'));
+      if(data.bars){const chart=element('div','','eval-bars');data.bars.forEach(([label,value])=>{const row=element('div','','eval-bar-row');const caption=element('div','','eval-bar-label');caption.append(element('span',label),element('strong',`${value} %`));const track=element('div','','eval-bar-track');const fill=element('div','','eval-bar-fill');fill.style.width=`${value}%`;track.append(fill);row.append(caption,track);chart.append(row);});card.append(chart);}
+      if(data.detail)card.append(element('p',data.detail,'eval-detail'));
+      cards.append(card);
+    });
+    content.push(cards);
+  }
+  if (slide.layout === 'hierarchy') {
+    if(hierarchyStep===1||hierarchyStep===2){const list=element('ul','','vla-intro-points');slide.introPoints.slice(0,hierarchyStep).forEach(point=>list.append(element('li',point)));content.push(list);}
+    const diagram=element('div','','policy-survey-diagram');
+    const input=element('section','','survey-column survey-input');input.append(element('h2','Eingabe'),element('p','📷 Beobachtung','hierarchy-io'),element('p','◬ Auftrag','hierarchy-io'));
+    const model=element('section','','survey-model');
+    if(hierarchyStep<3)model.append(element('h2','Modell'),element('div','?','survey-question'));
+    if(hierarchyStep>=3){
+      model.append(element('h2',hierarchyStep===4?'Gemini Robotics 1.5':'Hierarchisches Modell'));
+      const blocks=element('div','','architecture-blocks');
+      const planner=element('div','','architecture-block');planner.append(element('strong','System 2 · VLM-Planer'),element('div',hierarchyStep===4?'Gemini Robotics-ER 1.5':'Ziel verstehen · Teilaufgaben planen','hierarchy-block-detail'));
+      const bridge=element('div','','hierarchy-bridge');bridge.append(element('span','↓ Teilziel'),element('span','↑ Beobachtung und Ergebnis'));
+      const executor=element('div','','architecture-block');executor.append(element('strong','System 1 · ausführende Policy'),element('div',hierarchyStep===4?'Gemini Robotics 1.5 · VLA':'VLA oder World-Action Model','hierarchy-block-detail'));
+      blocks.append(planner,bridge,executor);model.append(blocks,element('p','Beispiel: Hemd greifen → ausrichten → bügeln','hierarchy-example'));
+    }
+    const output=element('section','','survey-column survey-output');output.append(element('h2','Ausgabe'),element('p','⇢ Aktionen','hierarchy-io'));
+    diagram.append(input,element('span','→','survey-arrow'),model,element('span','→','survey-arrow'),output);
+    content.push(diagram);
+  }
+  if (slide.layout === 'eval-leaderboard') {
+    const figure=element('figure','','eval-leaderboard');
+    const screenshot=document.createElement('img');screenshot.src=slide.image;screenshot.alt=slide.imageAlt;
+    figure.append(screenshot,element('figcaption',slide.imageCaption));content.push(figure);
+  }
+  if (slide.layout === 'eval-comparison') {
+    const wrapper=element('div','','comparison-scroll');const table=element('table','','comparison-table');
+    const head=document.createElement('thead');const headings=document.createElement('tr');slide.columns.forEach(label=>headings.append(element('th',label)));head.append(headings);table.append(head);
+    const body=document.createElement('tbody');slide.rows.forEach(row=>{const tr=document.createElement('tr');row.forEach((value,index)=>tr.append(element(index===0?'th':'td',value)));body.append(tr);});table.append(body);wrapper.append(table);
+    const layout=element('div','','comparison-layout');const results=element('div','','comparison-results');results.append(wrapper,element('p',slide.comparisonNote,'comparison-note'));
+    const example=element('figure','','comparison-example');
+    const video=document.createElement('video');video.src='/assets/robotwin-stack-blocks-two.mp4';video.muted=true;video.loop=true;video.playsInline=true;video.controls=true;video.preload='auto';video.autoplay=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;video.setAttribute('aria-label','RoboTwin-Beispielvideo: Zwei Blöcke stapeln');
+    example.append(video,element('figcaption','RoboTwin 2.0 · ALOHA-AgileX (zwei Arme) · simulierte Beispielaufgabe; steuerndes Modell nicht ausgewiesen','comparison-example-caption'));
+    layout.append(results,example);content.push(layout);
   }
   if (slide.equation && slide.title === 'Modell') {
     const flow = element('div', '', 'equation io-equation');
@@ -227,7 +342,7 @@ function render() {
       } else if (group.words?.length && (slide.focusGroup || slide.focusSection)) addWords(panel, slide.showAllDetails && group.example ? [group.example] : group.words, slide.focusGroup === group.id);
       if (group.id === 'model') {
         const figure=element('figure','','mlp-illustration');
-        figure.setAttribute('aria-label','Schematische Illustration eines vollständig verbundenen neuronalen Netzes mit drei Schichten.');
+        figure.setAttribute('aria-label','Vollständig verbundenes neuronales Netz mit drei Schichten.');
         const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
         svg.setAttribute('viewBox','0 0 240 132'); svg.setAttribute('role','img'); svg.setAttribute('aria-hidden','true');
         const layers=[[35,34,66,98],[120,25,52,79,106],[205,34,66,98]];
@@ -268,7 +383,7 @@ function render() {
     });
     content.push(nav);
   }
-  if (slide.points.length && slide.layout !== 'interface') {
+  if (slide.points.length && !['interface','classic-stack'].includes(slide.layout)) {
     const list=element('ul','');
     slide.points.forEach((p,index)=>{
       let pointText=p;
@@ -290,10 +405,11 @@ function render() {
     slide.sources.forEach(([title,url])=>{const a=element('a',title+' ↗');a.href=url;a.target='_blank';a.rel='noreferrer';sources.append(a);});
     content.push(sources);
   }
+  $('copy').querySelectorAll('video').forEach(video=>video.pause());
   $('copy').replaceChildren(...content);
   if (slide.title === 'Modell') applyIoReveal();
   if(slide.scene==='ironing-wireframe') updateInputStep();
-  if (isTitle) disposeTitleRobots = mountTitleRobots($('presentation'), heading.querySelector('.title-headline')); 
+  if (isTitle) disposeTitleRobots = mountTitleRobots($('presentation'), heading.querySelector('.title-headline'));
   $('visual-label').textContent=slide.label;
   $('position').textContent=`${String(current+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
   $('progress').style.width=`${(current+1)/slides.length*100}%`;
@@ -301,14 +417,20 @@ function render() {
   $('notes').textContent=slide.notes;
   document.title=formatText(uiText.documentTitle, {number:current+1,title:slide.title.replace('\n',' ')});
   [...$('slide-grid').children].forEach((button,i)=>button.setAttribute('aria-current',String(i===current)));
-  if(slide.title==='Anforderungen' && slides[current+1]?.scene) scene?.prepareLaptopPreview(slides[current+1].scene);
+  if(slide.title==='Anforderungen' && slides[current+1]?.layout==='classic-stack') scene?.prepareLaptopPreview('classic-stack',0,slides[current+1]);
   scene?.setSlide(slide.section==='Die Ausgangsfrage'?`shirt-intro-${ironingIntroStep}`:slide.scene);
+  if(slide.layout==='hierarchy-example') {
+    const thought=element('div','','hierarchy-thought');
+    thought.append(element('strong','System 2 · Plan'),element('div','1  Bügeleisen greifen'),element('div','2  Hemd bügeln'));
+    $('visual').append(thought);
+  }
   if(['policy-survey','vla-survey','world-survey'].includes(slide.layout)){
     const isVla=slide.layout==='vla-survey';
     const active=isVla||slide.layout==='world-survey'||policySurveyStep>0;
     const rt1=isVla&&vlaSurveyStep===1;
     scene?.setOutputMode(active?(rt1?'vla-rt1':'survey'):null);
-    if(active){const overlay=element('div',rt1?'Kamera + Sprache → Aktion · schematische Illustration':isVla||slide.layout==='world-survey'?'Kamera + Gelenkwinkel + Sprache → Aktionssequenz · schematische Illustration':'Kamera + Gelenkwinkel → Aktionssequenz · schematische Illustration','output-visual-overlay');$('visual').append(overlay);}
+    scene?.setActCameras(rt1?'rt1':slide.layout==='policy-survey' ? policySurveyStep===2?'act':policySurveyStep===3?'diffusion':null : null);
+    if(active){const overlay=element('div',rt1?'Kamera + Sprache → Aktion':isVla||slide.layout==='world-survey'?'Kamera + Gelenkwinkel + Sprache → Action-Chunk':policySurveyStep===2?'4 Kameras + Gelenkwinkel → Action-Chunk':policySurveyStep===3?'Externe Kamera + Handgelenkkamera → Action-Chunk':'Kamera + Gelenkwinkel → Action-Chunk','output-visual-overlay');$('visual').append(overlay);}
   }
   if(slide.scene==='ironing-wireframe'){
     const overlay=element('div','','input-visual-overlay');overlay.hidden=true;overlay.setAttribute('aria-live','polite');$('visual').append(overlay);
@@ -358,12 +480,29 @@ function advance(direction) {
     if(next>=0&&next<=3){policySurveyStep=next;render();return;}
   }
   if(slides[current].layout==='vla-survey'){
+    if(vlaSurveyStep===0&&direction>0&&vlaIntroPointsVisible<slides[current].introPoints.length){vlaIntroPointsVisible++;render();return;}
+    if(vlaSurveyStep===0&&direction<0&&vlaIntroPointsVisible>0){vlaIntroPointsVisible--;render();return;}
     const next=vlaSurveyStep+direction;
     if(next>=0&&next<=2){vlaSurveyStep=next;render();return;}
   }
   if(slides[current].layout==='world-survey'){
+    if(worldSurveyStep===0&&direction>0&&worldIntroPointsVisible<slides[current].introPoints.length){worldIntroPointsVisible++;render();return;}
+    if(worldSurveyStep===0&&direction<0&&worldIntroPointsVisible>0){worldIntroPointsVisible--;render();return;}
     const next=worldSurveyStep+direction;
     if(next>=0&&next<=2){worldSurveyStep=next;render();return;}
+  }
+  if(slides[current].layout==='hierarchy'){
+    const next=hierarchyStep+direction;
+    if(next>=0&&next<=4){hierarchyStep=next;render();return;}
+  }
+  if(slides[current].layout==='classic-stack'){
+    const next=classicStackStep+direction;
+    if(next>=-1&&next<slides[current].points.length){classicStackStep=next;render();return;}
+  }
+  if(['Wie werden Roboter getestet?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slides[current].title)){
+    const next=evaluationCardStep+direction;
+    const total=slides[current].title==='Wie geht es weiter?'?slides[current].cards.reduce((sum,card)=>sum+1+(card.items?.length??0),0):slides[current].cards.length;
+    if(next>=-1&&next<total){evaluationCardStep=next;render();return;}
   }
   if(slides[current].layout==='model-variants'){
     const next=variantsStep+direction;
@@ -394,9 +533,40 @@ function advance(direction) {
   }
   if (localDemo?.advance(direction)) return;
   if (titleCarousel?.advance(direction)) return;
-  if(direction>0 && slides[current].title==='Anforderungen' && slides[current+1]?.title==='Modell' && scene){
+  if(direction>0 && slides[current].title==='Anforderungen' && slides[current+1]?.layout==='classic-stack' && scene){
     transitioningToModel=true;
     scene.putDownIron(()=>scene.zoomIntoLaptop(()=>{transitioningToModel=false;go(current+1);}));
+    return;
+  }
+  if(direction>0 && slides[current].layout==='classic-stack' && slides[current+1]?.title==='Modell' && scene){
+    transitioningToModel=true;
+    $('presentation').classList.add('transition-bridge');
+    scene.prepareLaptopPreview('classic-stack',0,slides[current]);
+    scene.setSlide('shirt-requirements');scene.putIronDownImmediately();
+    scene.zoomOutOfLaptop(()=>{
+      scene.prepareLaptopPreview('pipeline');scene.setSlide('shirt-requirements');scene.putIronDownImmediately();
+      scene.zoomIntoLaptop(()=>{$('presentation').classList.remove('transition-bridge');transitioningToModel=false;go(current+1);});
+    });
+    return;
+  }
+  if(direction<0 && slides[current].title==='Modell' && slides[current-1]?.layout==='classic-stack' && scene){
+    transitioningToModel=true;
+    $('presentation').classList.add('transition-bridge');
+    const finish=()=>{$('presentation').classList.remove('transition-bridge');transitioningToModel=false;go(current-1);};
+    try {
+      scene.prepareLaptopPreview('pipeline');scene.setSlide('shirt-requirements');scene.putIronDownImmediately();
+      scene.zoomOutOfLaptop(()=>{
+        try {scene.prepareLaptopPreview('classic-stack',0,slides[current-1]);scene.setSlide('shirt-requirements');scene.putIronDownImmediately();scene.zoomIntoLaptop(finish);}
+        catch(error){console.warn('Rückwärtsübergang nicht verfügbar:',error);finish();}
+      });
+    } catch(error){console.warn('Rückwärtsübergang nicht verfügbar:',error);finish();}
+    return;
+  }
+  if(direction<0 && slides[current].layout==='classic-stack' && slides[current-1]?.title==='Anforderungen' && scene){
+    transitioningToModel=true;
+    $('presentation').classList.add('transition-bridge');
+    scene.prepareLaptopPreview('classic-stack',0,slides[current]);scene.setSlide('shirt-requirements');scene.putIronDownImmediately();
+    scene.zoomOutOfLaptop(()=>scene.liftIron(()=>{$('presentation').classList.remove('transition-bridge');transitioningToModel=false;go(current-1);}));
     return;
   }
   const next = advancePresentation(current, titleStep, direction, slides.length);
@@ -412,7 +582,12 @@ function go(index, step = 0, start = false) {
     variantsStep=backwards&&destination.layout==='model-variants'?destination.variants.length:0;
     policySurveyStep=backwards&&destination.layout==='policy-survey'?3:0;
     vlaSurveyStep=backwards&&destination.layout==='vla-survey'?2:0;
+    vlaIntroPointsVisible=backwards&&destination.layout==='vla-survey'?destination.introPoints.length:0;
     worldSurveyStep=backwards&&destination.layout==='world-survey'?2:0;
+    hierarchyStep=backwards&&destination.layout==='hierarchy'?4:0;
+    classicStackStep=backwards&&destination.layout==='classic-stack'?destination.points.length-1:-1;
+    evaluationCardStep=backwards&&['Wie werden Roboter getestet?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(destination.title)?(destination.title==='Wie geht es weiter?'?destination.cards.reduce((sum,card)=>sum+1+(card.items?.length??0),0):destination.cards.length)-1:-1;
+    worldIntroPointsVisible=backwards&&destination.layout==='world-survey'?destination.introPoints.length:0;
     outputStep=backwards&&destination.focusGroup==='output'?outputSteps.length-1:0;
     inputStep=backwards&&destination.scene==='ironing-wireframe'?inputSteps.length-1:0;
     ironingIntroStep=backwards&&destination.section==='Die Ausgangsfrage'?3:0;
@@ -449,7 +624,7 @@ function updateInputStep(){
   const cameras=document.querySelector('.input-camera-words');
   if(cameras){cameras.hidden=stage.word!=='Bilder';cameras.querySelectorAll('span').forEach((node,index)=>node.classList.toggle('active',index===stage.camera));}
   const representations=document.querySelector('.input-3d-words');if(representations){representations.hidden=stage.word!=='3D-Eingabe';representations.querySelectorAll('span').forEach(node=>node.classList.toggle('active',node.textContent===stage.representation));}
-  const overlay=document.querySelector('.input-visual-overlay');if(overlay){overlay.hidden=!(stage.word==='Sprache'||stage.word==='Zielbild'||stage.word==='Task Demonstrationen'||stage.representation);overlay.textContent=stage.word==='Sprache'?'„Greife das Bügeleisen.“':stage.word==='Zielbild'?'Zielbild · schematisch':stage.word==='Task Demonstrationen'?'Erfolgreiches Greifen · illustrative Demonstration':stage.representation==='Strukturierte Szene'?'Objekte: Tisch · Hemd · Bügeleisen · Roboter':stage.representation?`${stage.representation} · schematische Illustration`:'';}
+  const overlay=document.querySelector('.input-visual-overlay');if(overlay){overlay.hidden=!(stage.word==='Sprache'||stage.word==='Zielbild'||stage.word==='Task Demonstrationen'||stage.representation);overlay.textContent=stage.word==='Sprache'?'„Greife das Bügeleisen.“':stage.word==='Zielbild'?'Zielbild · schematisch':stage.word==='Task Demonstrationen'?'Erfolgreiches Greifen · illustrative Demonstration':stage.representation==='Strukturierte Szene'?'Objekte: Tisch · Hemd · Bügeleisen · Roboter':stage.representation?`${stage.representation}`:'';}
   scene?.setInputRepresentation(stage.representation ?? null,stage.word==='Zielbild'?'image':stage.word==='Task Demonstrationen'?'demonstration':null);
   const figure=document.querySelector('.human-camera-reference');if(figure){figure.hidden=stage.camera==null;figure.querySelector('.human-camera-label').textContent=stage.camera==null?'':cameraViews[stage.camera].name;figure.querySelectorAll('[data-location]').forEach(node=>node.classList.toggle('active',stage.camera===4||node.dataset.location===String(stage.camera)));}
   scene?.setInputCamera(stage.camera ?? -1);
