@@ -29,12 +29,13 @@ let worldSurveyStep = 0;
 let hierarchyStep = 0;
 let aboutMeStep = -1;
 let tryItStep = -1;
+let trainingStep = -1;
 let agendaStep = 0;
 const agendaPreviews={
   world:[['Mathe ist leicht.\nBügeln ist schwer?','question'],['Gründe','reasons'],['Anforderungen','requirements']],
   interface:[['Klassische Robotersteuerung','stack'],['Modell','io'],['Eingabe','input']],
   models:[['Einfache Action Policies','policy'],['Vision–Language–Action','vla'],['World-Action Models','world']],
-  evaluation:[['Wie werden Roboter getestet?','tests'],['Erfolg hängt vom Test ab','bars'],['Was bedeuten 90 % im Alltag?','reliability']],
+  evaluation:[['Wie evaluieren wir die Modelle?','tests'],['Erfolg hängt vom Test ab','bars'],['Was bedeuten 90 % im Alltag?','reliability']],
   future:[['Wie geht es weiter?','outlook'],['Back to LLMs','demo'],['Probiert es selbst aus!','try']]
 };
 const agendaPreviewContent={
@@ -95,7 +96,8 @@ function render() {
   $('presentation').classList.toggle('try-it-slide', slide.layout==='try-it');
   $('presentation').classList.toggle('about-me-slide', slide.layout==='about-me');
   $('presentation').classList.toggle('agenda-slide', slide.layout==='agenda');
-  $('presentation').classList.toggle('center-main-content',['Wie werden Roboter getestet?','Erfolg hängt vom Test ab','Wer führt die RoboArena an?','Dieselben Modelle, gleicher Test','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slide.title)||slide.layout==='local-demo');
+  $('presentation').classList.toggle('training-slide', slide.layout==='training-pyramid');
+  $('presentation').classList.toggle('center-main-content',['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Wer führt die RoboArena an?','Dieselben Modelle, gleicher Test','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slide.title)||slide.layout==='local-demo');
   $('presentation').classList.toggle('classic-stack-slide', slide.layout==='classic-stack');
   $('presentation').classList.toggle('model-slide', slide.title === 'Modell');
   $('presentation').classList.toggle('camera-slide', slide.scene === 'cameras');
@@ -226,7 +228,7 @@ function render() {
       const start=slide.title==='Wie geht es weiter?'?revealOffset:index;
       const end=slide.title==='Wie geht es weiter?'?start+(data.items?.length??0):start;
       if(slide.title==='Wie geht es weiter?')revealOffset=end+1;
-      const card=element('section','','eval-card');if(['Wie werden Roboter getestet?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slide.title)){card.classList.add('eval-card-selectable');card.classList.toggle('eval-card-active',evaluationCardStep>=start&&evaluationCardStep<=end);card.classList.toggle('eval-card-pending',start>evaluationCardStep);}card.append(element('h2',data.title));
+      const card=element('section','','eval-card');if(['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slide.title)){card.classList.add('eval-card-selectable');card.classList.toggle('eval-card-active',evaluationCardStep>=start&&evaluationCardStep<=end);card.classList.toggle('eval-card-pending',start>evaluationCardStep);}card.append(element('h2',data.title));
       if(data.example)card.append(element('p',data.example,'eval-example'));
       if(data.items){const list=element('ul','','eval-subpoints');data.items.forEach((item,itemIndex)=>{const point=element('li',item);if(slide.title==='Wie geht es weiter?')point.hidden=evaluationCardStep<start+itemIndex+1;list.append(point);});card.append(list);}
       if(data.big)card.append(element('p',data.big,'eval-big'));
@@ -284,6 +286,21 @@ function render() {
     const nav=element('nav','','carousel-nav agenda-nav');nav.setAttribute('aria-label','Thema auswählen');
     slide.agenda.forEach((item,index)=>{const button=element('button',`${index+1} · ${item.title}`);button.type='button';button.addEventListener('click',()=>setAgendaStep(index));nav.append(button);});
     section.append(stage,nav);content.push(section);
+  }
+  if(slide.layout==='training-pyramid'){
+    const layout=element('div','','training-layout');const descriptions=element('div','','training-stages');const pyramid=element('div','','training-pyramid');pyramid.setAttribute('aria-label','Datenpyramide: von allgemeinen zu spezialisierten Daten');
+    slide.stages.forEach((stage,index)=>{
+      const card=element('section','','training-stage');card.dataset.trainingIndex=String(index);card.append(element('h2',stage.title),element('p',stage.data,'training-data'),element('p',stage.detail,'training-detail'));descriptions.append(card);
+      const tier=element('div',index===2?'Zieldaten':stage.data,`training-tier training-tier-${index+1}`);tier.dataset.trainingIndex=String(index);pyramid.prepend(tier);
+    });
+    const overlay=element('div','','training-cost-overlay');overlay.hidden=true;
+    const warning=element('section','','training-cost-warning');warning.append(element('span','⚠','training-cost-symbol'),element('div','','training-cost-copy'));
+    warning.lastChild.append(element('h2','Auch mit vortrainiertem Backbone kann das Robotik-Training sehr aufwendig sein.'),element('p','π₀: über 10.000 Stunden Roboterdaten; GPU-Stunden im Paper nicht angegeben.'),element('p','OpenVLA: ca. 21.500 A100-Stunden für das Robotik-Training des gesamten Modells.'));
+    const check=element('section','','training-cost-check');check.hidden=true;check.append(element('span','✓','training-cost-symbol'),element('div','','training-cost-copy'));
+    check.lastChild.append(element('h2','Fine-Tuning ist teilweise auf Prosumer-Hardware möglich.'),element('p','Beispiel NVIDIA GR00T: mit angepasster Konfiguration auf einer RTX 4090; z. B. 30 Minuten eigene Demonstrationen als Ausgangspunkt.'));
+    const simple=element('section','','training-cost-simple');simple.hidden=true;simple.append(element('span','✓','training-cost-symbol'),element('div','','training-cost-copy'));
+    simple.lastChild.append(element('h2','Eine einfache Diffusion Policy lässt sich auf Consumer-Hardware trainieren.'),element('p','LeRobot-Richtwert: RTX 4090 / 3090 · etwa 2–4 Stunden für 5 Epochen mit ca. 50 Episoden.'));
+    overlay.append(warning,check,simple);layout.append(descriptions,pyramid,overlay);content.push(layout);
   }
   if (slide.layout === 'eval-leaderboard') {
     const figure=element('figure','','eval-leaderboard');
@@ -464,6 +481,7 @@ function render() {
   $('copy').querySelectorAll('video').forEach(video=>video.pause());
   $('copy').replaceChildren(...content);
   if(slide.layout==='agenda') setAgendaStep(agendaStep);
+  if(slide.layout==='training-pyramid') updateTrainingStep();
   if (slide.title === 'Modell') applyIoReveal();
   if(slide.scene==='ironing-wireframe') updateInputStep();
   if (isTitle) disposeTitleRobots = mountTitleRobots($('presentation'), heading.querySelector('.title-headline'));
@@ -546,8 +564,13 @@ function setAgendaStep(step){
   document.querySelectorAll('.agenda-card').forEach((card,index)=>{card.style.setProperty('--offset',String(index-step));card.classList.toggle('is-active',index===step);card.setAttribute('aria-hidden',String(index!==step));});
   document.querySelectorAll('.agenda-nav button').forEach((button,index)=>button.setAttribute('aria-current',String(index===step)));
 }
+function updateTrainingStep(){document.querySelectorAll('[data-training-index]').forEach(node=>{const index=Number(node.dataset.trainingIndex);node.classList.toggle('training-pending',index>trainingStep);node.classList.toggle('training-active',index===trainingStep);node.classList.toggle('training-dimmed',index<trainingStep);node.setAttribute('aria-hidden',String(index>trainingStep));});const overlay=document.querySelector('.training-cost-overlay');if(overlay){overlay.hidden=trainingStep<3;overlay.querySelector('.training-cost-check').hidden=trainingStep<4;overlay.querySelector('.training-cost-simple').hidden=trainingStep<5;}}
 function advance(direction) {
   if(transitioningToModel) return;
+  if(slides[current].layout==='training-pyramid'){
+    const next=trainingStep+direction;
+    if(next>=-1&&next<=slides[current].stages.length+2){trainingStep=next;updateTrainingStep();return;}
+  }
   if(slides[current].layout==='try-it'){
     const next=tryItStep+direction;
     if(next>=-1&&next<slides[current].points.length){tryItStep=next;document.querySelectorAll('.try-it-point').forEach((point,index)=>{point.style.visibility=index<=next?'visible':'hidden';point.setAttribute('aria-hidden',String(index>next));point.classList.toggle('is-current',index===next);});return;}
@@ -584,7 +607,7 @@ function advance(direction) {
     const next=classicStackStep+direction;
     if(next>=-1&&next<slides[current].points.length){classicStackStep=next;render();return;}
   }
-  if(['Wie werden Roboter getestet?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slides[current].title)){
+  if(['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slides[current].title)){
     const next=evaluationCardStep+direction;
     const total=slides[current].title==='Wie geht es weiter?'?slides[current].cards.reduce((sum,card)=>sum+1+(card.items?.length??0),0):slides[current].cards.length;
     if(next>=-1&&next<total){evaluationCardStep=next;render();return;}
@@ -667,6 +690,7 @@ function go(index, step = 0, start = false) {
   if (index !== current) {
     const backwards=index<current && !start;
     const destination=slides[Math.max(0,Math.min(slides.length-1,index))];
+    trainingStep=backwards&&destination.layout==='training-pyramid'?destination.stages.length+2:-1;
     tryItStep=backwards&&destination.layout==='try-it'?destination.points.length-1:-1;
     agendaStep=backwards&&destination.layout==='agenda'?destination.agenda.length-1:0;
     aboutMeStep=backwards&&destination.layout==='about-me'?destination.introItems.length-1:-1;
@@ -678,7 +702,7 @@ function go(index, step = 0, start = false) {
     worldSurveyStep=backwards&&destination.layout==='world-survey'?2:0;
     hierarchyStep=backwards&&destination.layout==='hierarchy'?4:0;
     classicStackStep=backwards&&destination.layout==='classic-stack'?destination.points.length-1:-1;
-    evaluationCardStep=backwards&&['Wie werden Roboter getestet?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(destination.title)?(destination.title==='Wie geht es weiter?'?destination.cards.reduce((sum,card)=>sum+1+(card.items?.length??0),0):destination.cards.length)-1:-1;
+    evaluationCardStep=backwards&&['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(destination.title)?(destination.title==='Wie geht es weiter?'?destination.cards.reduce((sum,card)=>sum+1+(card.items?.length??0),0):destination.cards.length)-1:-1;
     worldIntroPointsVisible=backwards&&destination.layout==='world-survey'?destination.introPoints.length:0;
     outputStep=backwards&&destination.focusGroup==='output'?outputSteps.length-1:0;
     inputStep=backwards&&destination.scene==='ironing-wireframe'?inputSteps.length-1:0;

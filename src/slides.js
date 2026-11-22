@@ -164,7 +164,7 @@ export const slides = [
     layout:'hierarchy', section:'Modelltypen', title:'Hierarchische Modelle',
     lead:'Lange Aufgaben erfordern Planung, Ausführung und Rückmeldung.',
     introPoints:['Lange Aufgaben bleiben schwierig: Fehler erkennen, Fortschritt verfolgen und Teilaufgaben koordinieren.','System 2 plant Teilaufgaben; System 1 setzt sie in Aktionen um.'],
-    points:[], scene:'shirt-output', label:'ILLUSTRATION · KEINE MODELLAUSGABE',
+    points:[], scene:'arm', label:'ILLUSTRATION · KEINE MODELLAUSGABE',
     notes:'Lange Aufgaben können durch Fehlerakkumulation und fehlende Fortschrittsüberwachung schwierig sein. Das Diagramm ist ein vereinfachtes Entwurfsmuster: Ein VLM plant semantische Teilaufgaben und prüft Beobachtungen; eine ausführende Policy setzt ein Teilziel in Aktionen um. System 1 und System 2 sind anschauliche Rollenbezeichnungen, keine festen Architekturklassen oder Garantien für Zuverlässigkeit. Gemini Robotics-ER 1.5 orchestriert das Gemini Robotics 1.5 VLA über Teilaufgaben und Feedback. Ein World-Action Model kann prinzipiell ebenfalls als Ausführungspolicy eingesetzt werden; dies ist keine Behauptung über Gemini Robotics 1.5. Die Hemd-Teilaufgaben sind illustrativ.',
     sources:[['Gemini Robotics 1.5 · Bericht','https://arxiv.org/abs/2510.03342']]
   },
@@ -177,7 +177,19 @@ export const slides = [
     sources:[['Gemini Robotics 1.5 · Bericht','https://arxiv.org/abs/2510.03342']]
   },
   {
-    layout:'eval-cards', section:'Evaluation', title:'Wie werden Roboter getestet?', hideLead:true,
+    layout:'training-pyramid', section:'Training', title:'Wie trainieren wir die Modelle?',
+    lead:'Üblicherweise Gradient Descent und Self-Supervised Learning. Die Modelle lernen häufig durch Imitation und nutzen vortrainierte Backbones zur Generalisierung.',
+    stages:[
+      {title:'1 · Backbone vortrainieren',data:'Internet-Scale-Daten: Bilder, Sprache oder Videos',detail:'Häufig wird ein bereits vortrainiertes Modell übernommen.'},
+      {title:'2 · Robotik trainieren',data:'Robotik-Datensätze mit Beobachtungen und Aktionen',detail:'Die Gewichte des Backbones werden "gefreezed" und nicht geupdated.'},
+      {title:'3 · Fine-Tuning',data:'Gezielt aufgenommene Daten für Roboter und Aufgabe',detail:'Oft direkt mit dem Zielroboter aufgezeichnet.'}
+    ],
+    points:[], scene:'arm', label:'TRAINING',
+    notes:'Die Pyramide ist ein vereinfachtes Beispiel für ein häufiges Vorgehen, kein Pflichtrezept und keine quantitative Darstellung der Datensatzgrößen. Erstens wird ein VLM- oder Video-Backbone häufig aus bereits auf Internet-Daten vortrainierten Gewichten übernommen, statt ihn selbst erneut vorzutrainieren. Zweitens wird mit Robotik-Demonstrationen eine Policy gelernt, etwa ein Action Expert; je nach Methode werden dabei auch Backbone-Gewichte angepasst. Drittens kann das Modell mit gezielt gesammelten Demonstrationen für eine bestimmte Aufgabe und Roboterplattform feinabgestimmt werden. Daten können vom Zielroboter oder einer passenden Plattform stammen; Fine-Tuning ist nicht bei jedem Ansatz zwingend. π₀ verbindet einen vortrainierten PaliGemma-Backbone mit Robotik-Pretraining und aufgabenspezifischem Post-Training. Das π₀-Paper nennt über 10.000 Stunden Roboterdaten, aber keine GPU-Stunden für das Training. Als dokumentierte Größenordnung nutzt das Overlay daher OpenVLA: 21.500 A100-Stunden für das Robotik-Training des gesamten Modells ausgehend von einem vortrainierten VLM, nicht isoliert für einen Action Head und nicht für π₀. Das Paper nennt 64 A100 für 14 Tage; die Projektseite nennt 15 Tage. NVIDIA nennt eine RTX 4090 als minimale Hardware für Post-Training von GR00T N1 und dokumentiert GR00T N1.5 auf dem SO-101. Bei anderen Versionen kann eine speichersparende Konfiguration nötig sein; das aktuelle Repository empfiehlt für N1.7 mindestens 40 GB VRAM. Eine halbe Stunde eigener Demonstrationen ist ein möglicher Ausgangspunkt nach Angabe des Vortragenden, keine allgemein belegte Mindestmenge oder Erfolgsgarantie. Datenmenge, Qualität, Aufgabe und Modellversion bestimmen den Aufwand; Datendauer ist nicht Trainingsdauer. Der LeRobot-Hardwareleitfaden nennt für Diffusion Policy auf einer RTX 4090 oder 3090 als groben Richtwert 2–4 Stunden für fünf Epochen mit etwa 50 Episoden; die Laufzeit hängt stark von Daten, Modell und Konfiguration ab und garantiert keine bestimmte Erfolgsrate.',
+    sources:[['π₀ · Training und Post-Training','https://www.physicalintelligence.company/download/pi0.pdf'],['OpenVLA · Trainingsaufwand','https://openreview.net/attachment?id=ZMnD6QZAE6&name=pdf'],['NVIDIA · GR00T und RTX 4090','https://developer.nvidia.com/blog/accelerate-generalist-humanoid-robot-development-with-nvidia-isaac-gr00t-n1/'],['NVIDIA · GR00T auf SO-101','https://huggingface.co/blog/nvidia/gr00t-n1-5-so101-tuning'],['LeRobot · GPU-Richtwerte','https://huggingface.co/docs/lerobot/hardware_guide']]
+  },
+  {
+    layout:'eval-cards', section:'Evaluation', title:'Wie evaluieren wir die Modelle?', hideLead:true,
     lead:'Eine Arena ist ein Messverfahren – nicht automatisch eine Erfolgsquote.',
     cards:[
       {title:'Arena · reale Roboter',example:'Beispiel: RoboArena',text:'Verteilte A/B-Vergleiche: Menschen bewerten zwei Policies für dieselbe Aufgabe, ohne deren Identität zu kennen.',detail:'Stand 30.05.2026: DreamZero 1732 · π₀.₅-DROID 1555. Relative Wertung, keine Erfolgsquote.'},
@@ -278,7 +290,7 @@ export const slides = [
           "credit": "Eigener Versuch · 30 Sekunden Video"
         },
         "experiment": {
-          "observation": "Das scheint sogar zu gehen!",
+          "observation": "Das geht sogar!",
           "revealHint": "→ Und der Aufwand dahinter?",
           "caveatTitle": "ABER",
           "metrics": [
