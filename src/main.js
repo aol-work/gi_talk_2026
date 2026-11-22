@@ -75,6 +75,7 @@ function render() {
   $('presentation').classList.toggle('eval-cards-slide', ['eval-cards','eval-leaderboard','eval-comparison'].includes(slide.layout));
   $('presentation').classList.toggle('hierarchy-slide', slide.layout==='hierarchy');
   $('presentation').classList.toggle('hierarchy-example-slide', slide.layout==='hierarchy-example');
+  $('presentation').classList.toggle('try-it-slide', slide.layout==='try-it');
   $('presentation').classList.toggle('classic-stack-slide', slide.layout==='classic-stack');
   $('presentation').classList.toggle('model-slide', slide.title === 'Modell');
   $('presentation').classList.toggle('camera-slide', slide.scene === 'cameras');
@@ -84,6 +85,7 @@ function render() {
   $('visual').querySelector('.output-visual-overlay')?.remove();
   $('visual').querySelector('.latent-matrix')?.remove();
   $('visual').querySelector('.hierarchy-thought')?.remove();
+  const tryItVideo=$('visual').querySelector('.try-it-video');if(tryItVideo){tryItVideo.pause();tryItVideo.remove();}
   const heading = element('h1', slide.layout==='probability' ? 'Modell' : slide.scene === 'ironing-wireframe' ? 'Eingabe' : slide.focusGroup === 'output' ? 'Ausgabe' : slide.title);
   if (isTitle) {
     const [headline, subtitle] = slide.title.split('\n');
@@ -419,6 +421,10 @@ function render() {
   [...$('slide-grid').children].forEach((button,i)=>button.setAttribute('aria-current',String(i===current)));
   if(slide.title==='Anforderungen' && slides[current+1]?.layout==='classic-stack') scene?.prepareLaptopPreview('classic-stack',0,slides[current+1]);
   scene?.setSlide(slide.section==='Die Ausgangsfrage'?`shirt-intro-${ironingIntroStep}`:slide.scene);
+  if(slide.layout==='try-it') {
+    const video=document.createElement('video');video.className='try-it-video';video.src='/assets/finetune_gr00t.mp4';video.controls=true;video.muted=true;video.loop=true;video.playsInline=true;video.preload='auto';video.autoplay=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;video.setAttribute('aria-label','Video zum Fine-Tuning von GR00T');
+    $('visual').append(video);
+  }
   if(slide.layout==='hierarchy-example') {
     const thought=element('div','','hierarchy-thought');
     thought.append(element('strong','System 2 · Plan'),element('div','1  Bügeleisen greifen'),element('div','2  Hemd bügeln'));

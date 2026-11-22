@@ -20,11 +20,13 @@ class Node {
 }
 const find=(node,predicate)=>predicate(node)?node:node.children.map(child=>find(child,predicate)).find(Boolean);
 
-test('Moravec and the gap follow the question; Astra closes the talk before discussion',()=>{
+test('Moravec and the gap follow the question; Astra precedes the closing slides',()=>{
   const question=slides.findIndex(slide=>slide.section==='Die Ausgangsfrage');
-  const demo=slides.at(-2);
+  const demo=slides.find(slide=>slide.layout==='local-demo');
   assert.equal(slides[question+2].section,'Die Lücke');
-  assert.equal(slides.at(-1).section,'Diskussion');
+  assert.equal(slides.at(-1).title,'Danke!');
+  assert.equal(slides.at(-2).title,'Probiert es selbst aus!');
+  assert.equal(slides.at(-2).layout,'try-it');
   assert.equal(demo.layout,'local-demo');
   assert.equal(slides[question+1].title,'Moravecs Paradoxon.');
   assert.equal(demo.attempts.length,2);

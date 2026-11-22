@@ -300,19 +300,29 @@ export const slides = [
       }
     ]
   },
-
-
-
   {
-    "section": "Diskussion",
-    "title": "Von „Was ist wahr?“\nzu „Was passiert dann?“",
-    "lead": "Die gemeinsame Schnittstelle: Beobachtungen rein, Aktionen raus. Die Modellstruktur bestimmt die Verbindung dazwischen.",
+    "layout": "try-it",
+    "section": "Selbst ausprobieren",
+    "title": "Probiert es selbst aus!",
+    "lead": "Mit SO-101 und LeRobot könnt ihr selbst mit lernender Robotersteuerung experimentieren.",
     "points": [
-      "Was müsste ein Roboter können, damit ihr ihm euer Lieblingshemd anvertraut?"
+      "SO-101: offener Roboterarm mit Greifer – zum Bauen und Experimentieren.",
+      "LeRobot: Demonstrationen aufnehmen, Policies trainieren und auf dem Roboter testen.",
+      "Moderne Modelle ausprobieren, zum Beispiel ACT, Diffusion Policy oder SmolVLA."
     ],
     "scene": "arm",
-    "label": "ROBOTERSTEUERUNG / FRAGEN",
-    "notes": "Fragen zu Repräsentationen, Rückkopplung, Daten und Bewertung einladen. Alle 3D-Szenen dieser Präsentation dienen der Veranschaulichung; sie sind weder physikalische Simulationen noch Modellergebnisse."
+    "label": "SO-101 + LEROBOT",
+    "notes": "Der SO-101 ist ein offener, teilweise 3D-gedruckter Roboterarm mit Greifer. Mit einem Leader-Arm lassen sich Demonstrationen für einen Follower-Arm aufzeichnen. LeRobot unterstützt Datenerfassung, Training und Ausführung verschiedener Policies, darunter ACT, Diffusion Policy und SmolVLA. Ein Modell muss zum Roboter, zu den Kameras, zum Aktionsraum und zur Aufgabe passen und gegebenenfalls angepasst oder feintrainiert werden. Rechts läuft das vom Vortragenden bereitgestellte Video zum Fine-Tuning von GR00T. Es startet stumm; der Ton kann über die Videobedienung eingeschaltet werden.",
+    "sources": [["SO-101 · Aufbau und Kalibrierung", "https://huggingface.co/docs/lerobot/so101"], ["LeRobot · Einstieg und Policies", "https://huggingface.co/lerobot"]]
+  },
+  {
+    "section": "Abschluss",
+    "title": "Danke!",
+    "lead": "Vielen Dank für eure Aufmerksamkeit.",
+    "points": [],
+    "scene": "arm",
+    "label": "VIELEN DANK",
+    "notes": "Vielen Dank für die Aufmerksamkeit. Fragen und Austausch willkommen."
   },
 ];
 
