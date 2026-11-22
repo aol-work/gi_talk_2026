@@ -4,16 +4,18 @@ import { advancePresentation, CAROUSEL_STEPS } from './navigation.js';
 import { slides } from './slides.js';
 import { inputSteps } from './interface-tour.js';
 
-test('title is separate; carousel on slide two traverses six stations before slide three', () => {
+test('title and introduction precede the six carousel stations', () => {
   assert.equal(slides[0].layout, 'title');
-  assert.equal(slides[1].layout, 'carousel');
-  let position = {slide: 0, step: 0};
-  const path = [{slide:1,step:0},{slide:1,step:1},{slide:1,step:2},{slide:1,step:3},{slide:1,step:4},{slide:1,step:5},{slide:2,step:0}];
+  assert.equal(slides[1].layout, 'about-me');
+  assert.equal(slides[2].layout, 'agenda');
+  assert.equal(slides[3].layout, 'carousel');
+  let position = {slide: 2, step: 0};
+  const path = [{slide:3,step:0},{slide:3,step:1},{slide:3,step:2},{slide:3,step:3},{slide:3,step:4},{slide:3,step:5},{slide:4,step:0}];
   for (const expected of path) {
     position = advancePresentation(position.slide, position.step, 1, slides.length);
     assert.deepEqual(position, expected);
   }
-  for (const expected of [...path.slice(0,-1).reverse(),{slide:0,step:0}]) {
+  for (const expected of [...path.slice(0,-1).reverse(),{slide:2,step:0}]) {
     position = advancePresentation(position.slide, position.step, -1, slides.length);
     assert.deepEqual(position, expected);
   }

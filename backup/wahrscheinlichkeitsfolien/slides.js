@@ -220,7 +220,7 @@ export const slides = [
   {
     "layout": "local-demo",
     "section": "Ein Gegenversuch",
-    "title": "Stimmt das überhaupt?",
+    "title": "Back to LLMs",
     "lead": "Was passiert, wenn wir ein Modell wie Astra einfach bitten, den Roboter zu steuern?",
     "points": [],
     "scene": "arm",

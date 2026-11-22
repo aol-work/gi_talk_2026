@@ -21,7 +21,7 @@ class Node {
 const find=(node,predicate)=>predicate(node)?node:node.children.map(child=>find(child,predicate)).find(Boolean);
 
 test('Moravec and the gap follow the question; Astra precedes the closing slides',()=>{
-  const question=slides.findIndex(slide=>slide.section==='Die Ausgangsfrage');
+  const question=slides.findIndex(slide=>slide.scene==='shirt');
   const demo=slides.find(slide=>slide.layout==='local-demo');
   assert.equal(slides[question+2].section,'Die Lücke');
   assert.equal(slides.at(-1).title,'Danke!');
@@ -54,6 +54,8 @@ test('demo reveals the caveat on video end or advance, reverses, replays and dis
     assert.equal(demo.advance(-1),false);
     video.currentTime=30;video.ended=true;video.emit('ended');
     assert.equal(caveat.hidden,false);assert.equal(video.currentTime,30);
+    assert.equal(demo.advance(1),true);assert.equal(video.currentTime,0);assert.equal(video.paused,false);
+    video.ended=true;video.emit('ended');assert.equal(demo.advance(1),false);
     demo.controlVideo('togglePlayback');
     assert.equal(video.currentTime,0);assert.equal(caveat.hidden,true);
     demo.controlVideo('stop');assert.equal(video.paused,true);

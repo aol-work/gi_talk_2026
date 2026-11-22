@@ -38,8 +38,10 @@ export function createDemoCard(slide) {
   });
   const points=make('ul');slide.experiment.caveatPoints.forEach(point=>points.append(make('li',point)));
   caveat.append(caveatTitle,metrics,points,make('p',slide.experiment.conclusion,'demo-conclusion'));
-  explanation.append(observation,reveal,caveat);stage.append(figure,explanation);element.append(stage);
+  const replayHint=make('p',localDemoText.arrowReplayHint,'demo-replay-hint');replayHint.hidden=true;
+  explanation.append(observation,reveal,caveat,replayHint);stage.append(figure,explanation);element.append(stage);
   let disposed=false;
+  let arrowReplayUsed=false;
   function showCaveat(visible) {
     caveat.hidden=!visible;reveal.hidden=visible;
     element.classList.toggle('has-caveat',visible);
@@ -48,16 +50,16 @@ export function createDemoCard(slide) {
   function updateLabel() {toggle.textContent=video.ended?localDemoText.replay:video.paused?localDemoText.play:localDemoText.pause;}
   async function togglePlayback() {
     if(!video.paused&&!video.ended) {video.pause();return;}
-    if(video.ended) {video.currentTime=0;showCaveat(false);}
+    if(video.ended) {video.currentTime=0;showCaveat(false);replayHint.hidden=true;}
     status.textContent='';
     try {await video.play();} catch {if(!disposed) status.textContent=localDemoText.playError;}
   }
-  function stopPlayback() {video.pause();video.currentTime=0;showCaveat(false);promptOverlay.hidden=!slide.video.prompt;updateLabel();}
+  function stopPlayback() {video.pause();video.currentTime=0;showCaveat(false);arrowReplayUsed=false;replayHint.hidden=true;promptOverlay.hidden=!slide.video.prompt;updateLabel();}
   video.addEventListener('play',()=>{
     if(document.activeElement===promptOverlay) toggle.focus({preventScroll:true});
     promptOverlay.hidden=true;updateLabel();
   });video.addEventListener('pause',updateLabel);
-  video.addEventListener('ended',()=>{showCaveat(true);updateLabel();});
+  video.addEventListener('ended',()=>{showCaveat(true);replayHint.hidden=arrowReplayUsed;updateLabel();});
   video.addEventListener('error',()=>{if(!disposed)status.textContent=localDemoText.error;});
   promptOverlay.onclick=togglePlayback;
   toggle.onclick=togglePlayback;stop.onclick=stopPlayback;
@@ -65,6 +67,7 @@ export function createDemoCard(slide) {
   return {
     element,
     advance(direction) {
+      if(direction>0&&video.ended&&!arrowReplayUsed){arrowReplayUsed=true;replayHint.hidden=true;video.currentTime=0;video.play().catch(()=>{if(!disposed)status.textContent=localDemoText.playError;});return true;}
       if(direction>0&&caveat.hidden) {video.pause();showCaveat(true);return true;}
       if(direction<0&&!caveat.hidden) {showCaveat(false);return true;}
       return false;

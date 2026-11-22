@@ -1,8 +1,8 @@
 import { carouselOrder } from './texts.js';
 export const CAROUSEL_STEPS = carouselOrder.length;
-export const CAROUSEL_SLIDE = 1;
+export const CAROUSEL_SLIDE = 3;
 
-// Die Karussellstationen auf Folie 2 werden vor dem eigentlichen Folienwechsel durchlaufen.
+// Die Karussellstationen werden vor dem eigentlichen Folienwechsel durchlaufen.
 export function advancePresentation(slide, step, direction, slideCount) {
   if (slide === CAROUSEL_SLIDE && direction > 0 && step < CAROUSEL_STEPS - 1) return { slide, step: step + 1 };
   if (slide === CAROUSEL_SLIDE && direction < 0 && step > 0) return { slide, step: step - 1 };

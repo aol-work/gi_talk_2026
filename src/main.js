@@ -27,6 +27,23 @@ let vlaSurveyStep = 0;
 let vlaIntroPointsVisible = 0;
 let worldSurveyStep = 0;
 let hierarchyStep = 0;
+let aboutMeStep = -1;
+let tryItStep = -1;
+let agendaStep = 0;
+const agendaPreviews={
+  world:[['Mathe ist leicht.\nBügeln ist schwer?','question'],['Gründe','reasons'],['Anforderungen','requirements']],
+  interface:[['Klassische Robotersteuerung','stack'],['Modell','io'],['Eingabe','input']],
+  models:[['Einfache Action Policies','policy'],['Vision–Language–Action','vla'],['World-Action Models','world']],
+  evaluation:[['Wie werden Roboter getestet?','tests'],['Erfolg hängt vom Test ab','bars'],['Was bedeuten 90 % im Alltag?','reliability']],
+  future:[['Wie geht es weiter?','outlook'],['Back to LLMs','demo'],['Probiert es selbst aus!','try']]
+};
+const agendaPreviewContent={
+  question:['Mathe','Bügeln?'],reasons:['Unsicherheit','Kontakt','Feedback'],requirements:['Wahrnehmen','Handeln','Anpassen'],
+  stack:['Wahrnehmung','Aufgabenplanung','Bewegungsplanung'],io:['Eingabe','Modell','Ausgabe'],input:['Ist-Zustand','Zielzustand'],
+  policy:['ACT','Diffusion'],vla:['Bild + Sprache','Aktionen'],world:['Beobachtung','Welt + Aktion'],
+  tests:['Arena','Benchmark','Originalarbeit'],bars:['Diffusion Policy','VPP'],arena:['RoboArena','Policy Leaderboard'],
+  reliability:['90 %','Zehn Schritte'],outlook:['Multimodalität','Backbones','Daten'],demo:['Astra','Roboterarm'],try:['SO-101','LeRobot']
+};
 let classicStackStep = -1;
 let evaluationCardStep = -1;
 let worldIntroPointsVisible = 0;
@@ -76,6 +93,9 @@ function render() {
   $('presentation').classList.toggle('hierarchy-slide', slide.layout==='hierarchy');
   $('presentation').classList.toggle('hierarchy-example-slide', slide.layout==='hierarchy-example');
   $('presentation').classList.toggle('try-it-slide', slide.layout==='try-it');
+  $('presentation').classList.toggle('about-me-slide', slide.layout==='about-me');
+  $('presentation').classList.toggle('agenda-slide', slide.layout==='agenda');
+  $('presentation').classList.toggle('center-main-content',['Wie werden Roboter getestet?','Erfolg hängt vom Test ab','Wer führt die RoboArena an?','Dieselben Modelle, gleicher Test','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slide.title)||slide.layout==='local-demo');
   $('presentation').classList.toggle('classic-stack-slide', slide.layout==='classic-stack');
   $('presentation').classList.toggle('model-slide', slide.title === 'Modell');
   $('presentation').classList.toggle('camera-slide', slide.scene === 'cameras');
@@ -85,7 +105,9 @@ function render() {
   $('visual').querySelector('.output-visual-overlay')?.remove();
   $('visual').querySelector('.latent-matrix')?.remove();
   $('visual').querySelector('.hierarchy-thought')?.remove();
+  $('visual').querySelector('.hierarchy-execution')?.remove();
   const tryItVideo=$('visual').querySelector('.try-it-video');if(tryItVideo){tryItVideo.pause();tryItVideo.remove();}
+  $('visual').querySelector('.about-gallery')?.remove();
   const heading = element('h1', slide.layout==='probability' ? 'Modell' : slide.scene === 'ironing-wireframe' ? 'Eingabe' : slide.focusGroup === 'output' ? 'Ausgabe' : slide.title);
   if (isTitle) {
     const [headline, subtitle] = slide.title.split('\n');
@@ -97,7 +119,8 @@ function render() {
   else if (slide.lead && !slide.hideLead && !['policy-survey','vla-survey','world-survey','hierarchy'].includes(slide.layout)) content.push(element('p', slide.lead, 'lead'));
   if ((slide.layout === 'vla-survey' && vlaSurveyStep === 0)||(slide.layout === 'world-survey' && worldSurveyStep === 0)) {
     const list=element('ul','','vla-intro-points');
-    slide.introPoints.slice(0,slide.layout==='vla-survey'?vlaIntroPointsVisible:worldIntroPointsVisible).forEach(point=>list.append(element('li',point)));
+    const visible=slide.layout==='vla-survey'?vlaIntroPointsVisible:worldIntroPointsVisible;
+    slide.introPoints.forEach((point,index)=>{const item=element('li',point);if(index>=visible){item.style.visibility='hidden';item.setAttribute('aria-hidden','true');}list.append(item);});
     content.push(list);
   }
   if (slide.focusWord || (slide.focusSection && !['state','all'].includes(slide.focusSection))) {
@@ -121,7 +144,7 @@ function render() {
     const isWorld=slide.layout==='world-survey';
     const step=isWorld?worldSurveyStep:isVla?vlaSurveyStep:policySurveyStep;
     if (!isWorld && !isVla && step>=2) content.push(element('p',step===2?'Transformer':'Diffusion','policy-subtitle'));
-    if (isVla && step>0) content.push(element('p',step===1?'Transformer':'Diffusion (Flow Matching)','policy-subtitle'));
+    if (isVla && step>0) content.push(element('p',step===1?'Transformer':'Diffusion (via Flow Matching for speed)','policy-subtitle'));
     if (isWorld && step>0) content.push(element('p',step===1?'Inverse Dynamics':'Unified','policy-subtitle'));
     const diagram=element('div','','policy-survey-diagram');
     const input=element('section','','survey-column survey-input');input.append(element('h2','Eingabe'));
@@ -215,7 +238,7 @@ function render() {
     content.push(cards);
   }
   if (slide.layout === 'hierarchy') {
-    if(hierarchyStep===1||hierarchyStep===2){const list=element('ul','','vla-intro-points');slide.introPoints.slice(0,hierarchyStep).forEach(point=>list.append(element('li',point)));content.push(list);}
+    const list=element('ul','','vla-intro-points');slide.introPoints.forEach((point,index)=>{const item=element('li',point);if(hierarchyStep===0||hierarchyStep>=3||index>=hierarchyStep){item.style.visibility='hidden';item.setAttribute('aria-hidden','true');}list.append(item);});content.push(list);
     const diagram=element('div','','policy-survey-diagram');
     const input=element('section','','survey-column survey-input');input.append(element('h2','Eingabe'),element('p','📷 Beobachtung','hierarchy-io'),element('p','◬ Auftrag','hierarchy-io'));
     const model=element('section','','survey-model');
@@ -231,6 +254,36 @@ function render() {
     const output=element('section','','survey-column survey-output');output.append(element('h2','Ausgabe'),element('p','⇢ Aktionen','hierarchy-io'));
     diagram.append(input,element('span','→','survey-arrow'),model,element('span','→','survey-arrow'),output);
     content.push(diagram);
+  }
+  if(slide.layout==='about-me') {
+    const list=element('div','','about-points');
+    slide.introItems.forEach((item,index)=>{
+      const button=element('button','','about-point');button.type='button';button.hidden=index>aboutMeStep;button.setAttribute('aria-pressed',String(index===aboutMeStep));
+      button.append(element('span',String(index+1).padStart(2,'0'),'about-number'),element('span',item.text));
+      button.addEventListener('click',()=>{aboutMeStep=index;render();});list.append(button);
+    });
+    content.push(list);
+  }
+  if(slide.layout==='agenda') {
+    const section=element('section','','agenda-gallery');section.setAttribute('aria-label','Themen des Vortrags');
+    const stage=element('div','','carousel-stage');
+    slide.agenda.forEach((item,index)=>{
+      const card=element('article','','carousel-card agenda-card');card.dataset.index=String(index);
+      card.append(element('h2',item.title));
+      const picture=element('div','','agenda-picture');const previews=element('div','','agenda-previews');
+      agendaPreviews[item.visual].forEach(([slideTitle,kind],previewIndex)=>{
+        if(previewIndex)previews.append(element('span','→','agenda-preview-arrow'));
+        const referenced=slides.find(candidate=>candidate.title===slideTitle);
+        const mini=element('div','','agenda-mini-slide');mini.append(element('span',referenced?.section??'Vortrag','agenda-mini-section'),element('strong',referenced?.title.replaceAll('\n',' ')??slideTitle,'agenda-mini-title'));
+        const visual=element('div','',`agenda-mini-content agenda-mini-${kind}`);
+        agendaPreviewContent[kind].forEach(label=>visual.append(element('span',label)));
+        mini.append(visual);previews.append(mini);
+      });picture.append(previews);
+      card.append(picture,element('p',item.detail,'agenda-detail'));stage.append(card);
+    });
+    const nav=element('nav','','carousel-nav agenda-nav');nav.setAttribute('aria-label','Thema auswählen');
+    slide.agenda.forEach((item,index)=>{const button=element('button',`${index+1} · ${item.title}`);button.type='button';button.addEventListener('click',()=>setAgendaStep(index));nav.append(button);});
+    section.append(stage,nav);content.push(section);
   }
   if (slide.layout === 'eval-leaderboard') {
     const figure=element('figure','','eval-leaderboard');
@@ -392,6 +445,7 @@ function render() {
       if(probabilityPanel && probabilityStep>=1) pointText=pointText.replace('Rechts: bisheriger Verlauf und Ziel.', 'Rechts: Startzustand und Ziel.');
       if(probabilityPanel && probabilityStep===2) pointText=pointText.replace('g: Ziel', 'l: sprachlich beschriebener Zielzustand');
       const point=element('li',pointText);
+      if(slide.layout==='try-it') {point.classList.add('try-it-point');point.classList.toggle('is-current',index===tryItStep);point.style.visibility=index<=tryItStep?'visible':'hidden';point.setAttribute('aria-hidden',String(index>tryItStep));}
       if(['Gründe','Anforderungen'].includes(slide.title)) {
         point.classList.add('reason-point');
         point.classList.toggle('is-current',index===reasonsStep);
@@ -409,26 +463,33 @@ function render() {
   }
   $('copy').querySelectorAll('video').forEach(video=>video.pause());
   $('copy').replaceChildren(...content);
+  if(slide.layout==='agenda') setAgendaStep(agendaStep);
   if (slide.title === 'Modell') applyIoReveal();
   if(slide.scene==='ironing-wireframe') updateInputStep();
   if (isTitle) disposeTitleRobots = mountTitleRobots($('presentation'), heading.querySelector('.title-headline'));
   $('visual-label').textContent=slide.label;
   $('position').textContent=`${String(current+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
   $('progress').style.width=`${(current+1)/slides.length*100}%`;
-  $('previous').disabled=current===0; $('next').disabled=current===slides.length-1;
+  $('previous').disabled=current===0 && !(slide.layout==='about-me'&&aboutMeStep>0); $('next').disabled=current===slides.length-1;
   $('notes').textContent=slide.notes;
   document.title=formatText(uiText.documentTitle, {number:current+1,title:slide.title.replace('\n',' ')});
   [...$('slide-grid').children].forEach((button,i)=>button.setAttribute('aria-current',String(i===current)));
   if(slide.title==='Anforderungen' && slides[current+1]?.layout==='classic-stack') scene?.prepareLaptopPreview('classic-stack',0,slides[current+1]);
-  scene?.setSlide(slide.section==='Die Ausgangsfrage'?`shirt-intro-${ironingIntroStep}`:slide.scene);
+  scene?.setSlide(slide.scene==='shirt'?`shirt-intro-${ironingIntroStep}`:slide.scene);
+  if(slide.layout==='about-me') {
+    const gallery=element('div','','about-gallery');
+    const card=element('div','','about-photo');const img=document.createElement('img');img.src=slide.photo.src;img.alt=slide.photo.alt;card.append(img);gallery.append(card);
+    $('visual').append(gallery);
+  }
   if(slide.layout==='try-it') {
     const video=document.createElement('video');video.className='try-it-video';video.src='/assets/finetune_gr00t.mp4';video.controls=true;video.muted=true;video.loop=true;video.playsInline=true;video.preload='auto';video.autoplay=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;video.setAttribute('aria-label','Video zum Fine-Tuning von GR00T');
     $('visual').append(video);
   }
   if(slide.layout==='hierarchy-example') {
     const thought=element('div','','hierarchy-thought');
-    thought.append(element('strong','System 2 · Plan'),element('div','1  Bügeleisen greifen'),element('div','2  Hemd bügeln'));
-    $('visual').append(thought);
+    thought.append(element('strong','System 2 · Plan am Computer'),element('div','1  Bügeleisen greifen'),element('div','2  Hemd bügeln'));
+    const execution=element('div','System 1 · VLA führt Schritt 1 aus','hierarchy-execution');
+    $('visual').append(thought,execution);
   }
   if(['policy-survey','vla-survey','world-survey'].includes(slide.layout)){
     const isVla=slide.layout==='vla-survey';
@@ -442,7 +503,8 @@ function render() {
     const overlay=element('div','','input-visual-overlay');overlay.hidden=true;overlay.setAttribute('aria-live','polite');$('visual').append(overlay);
     const reference=element('div','','human-camera-reference');reference.hidden=true;
     reference.innerHTML='<svg viewBox="0 0 140 180" aria-hidden="true"><g fill="none" stroke="#57b88f" stroke-width="2"><circle cx="70" cy="25" r="15"/><path d="M70 40 L70 105 M70 53 L40 78 L26 104 M70 53 L100 78 L114 104 M70 105 L48 151 M70 105 L92 151 M47 58 L93 58 L87 103 L53 103 Z"/></g><g fill="#ffb36c"><circle data-location="0" cx="18" cy="35" r="6"/><circle data-location="1" cx="114" cy="104" r="6"/><circle data-location="2" cx="70" cy="14" r="6"/><circle data-location="3" cx="70" cy="70" r="6"/><circle data-location="4" cx="18" cy="35" r="8"/></g></svg>';
-    const label=element('span','','human-camera-label');reference.append(label);$('visual').append(reference);
+    const label=element('span','','human-camera-label');const preview=document.createElement('canvas');preview.className='camera-view-preview';preview.width=240;preview.height=150;preview.setAttribute('aria-label','Schematische Ansicht der ausgewählten Kamera');
+    const caption=element('small','Kameraansicht · schematisch','camera-view-caption');reference.append(label,preview,caption);$('visual').append(reference);
   }
   if(slide.focusGroup==='output'){
     const matrix=element('div','','latent-matrix');matrix.hidden=true;matrix.setAttribute('aria-label','Schematische Darstellung einer latenten Repräsentation');
@@ -455,7 +517,7 @@ function render() {
     $('visual').append(matrix);
     const overlay=element('div','','output-visual-overlay');overlay.setAttribute('aria-live','polite');$('visual').append(overlay);updateOutputStep();
   }
-  if(slide.title==='Anforderungen') scene?.nodForRequirement();
+  if(slide.title==='Anforderungen') {scene?.setRequirementSmoke((reasonsStep+1)/slide.points.length);scene?.nodForRequirement();}
   if(slide.title==='Gründe') scene?.setReasonsPoint(document.querySelector('.reason-point.is-current'));
   if(slide.title==='Modell') scene?.setIOFocus(ioRevealStep<=4?ioRevealStep:ioRevealStep<=6?4:ioRevealStep-2,ioRevealStep>=6,ioRevealStep===5||ioRevealStep===6);
   if(slide.scene==='ironing-wireframe') {updateInputStep();scene?.setInputCamera(inputSteps[inputStep].camera ?? -1);scene?.setInputKinematics(inputKinematicMode(inputSteps[inputStep].word));}
@@ -479,8 +541,25 @@ function render() {
   }
   updatePresentationMode();
 }
+function setAgendaStep(step){
+  agendaStep=step;
+  document.querySelectorAll('.agenda-card').forEach((card,index)=>{card.style.setProperty('--offset',String(index-step));card.classList.toggle('is-active',index===step);card.setAttribute('aria-hidden',String(index!==step));});
+  document.querySelectorAll('.agenda-nav button').forEach((button,index)=>button.setAttribute('aria-current',String(index===step)));
+}
 function advance(direction) {
   if(transitioningToModel) return;
+  if(slides[current].layout==='try-it'){
+    const next=tryItStep+direction;
+    if(next>=-1&&next<slides[current].points.length){tryItStep=next;document.querySelectorAll('.try-it-point').forEach((point,index)=>{point.style.visibility=index<=next?'visible':'hidden';point.setAttribute('aria-hidden',String(index>next));point.classList.toggle('is-current',index===next);});return;}
+  }
+  if(slides[current].layout==='agenda'){
+    const next=agendaStep+direction;
+    if(next>=0&&next<slides[current].agenda.length){setAgendaStep(next);return;}
+  }
+  if(slides[current].layout==='about-me'){
+    const next=aboutMeStep+direction;
+    if(next>=-1&&next<slides[current].introItems.length){aboutMeStep=next;render();return;}
+  }
   if(slides[current].layout==='policy-survey'){
     const next=policySurveyStep+direction;
     if(next>=0&&next<=3){policySurveyStep=next;render();return;}
@@ -523,7 +602,7 @@ function advance(direction) {
     const next=inputStep+direction;
     if(next>=0&&next<inputSteps.length){inputStep=next;updateInputStep();return;}
   }
-  if(slides[current].section==='Die Ausgangsfrage'){
+  if(slides[current].scene==='shirt'){
     if(direction>0&&ironingIntroStep<3){ironingIntroStep++;scene?.setSlide(`shirt-intro-${ironingIntroStep}`);return;}
     if(direction<0&&ironingIntroStep>0){ironingIntroStep--;scene?.setSlide(`shirt-intro-${ironingIntroStep}`);return;}
   }
@@ -581,9 +660,16 @@ function advance(direction) {
   else go(next.slide, titleStep);
 }
 function go(index, step = 0, start = false) {
+  const target=Math.max(0,Math.min(slides.length-1,index));
+  const fromLayout=slides[current].layout,toLayout=slides[target].layout;
+  const slideBetweenIntroAndCarousel=!start && ((fromLayout==='about-me'&&toLayout==='agenda')||(fromLayout==='agenda'&&toLayout==='about-me'));
+  const animateIntro=slideBetweenIntroAndCarousel && typeof document.startViewTransition==='function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (index !== current) {
     const backwards=index<current && !start;
     const destination=slides[Math.max(0,Math.min(slides.length-1,index))];
+    tryItStep=backwards&&destination.layout==='try-it'?destination.points.length-1:-1;
+    agendaStep=backwards&&destination.layout==='agenda'?destination.agenda.length-1:0;
+    aboutMeStep=backwards&&destination.layout==='about-me'?destination.introItems.length-1:-1;
     probabilityStep=backwards&&destination.layout==='probability'?2:0;
     variantsStep=backwards&&destination.layout==='model-variants'?destination.variants.length:0;
     policySurveyStep=backwards&&destination.layout==='policy-survey'?3:0;
@@ -596,12 +682,18 @@ function go(index, step = 0, start = false) {
     worldIntroPointsVisible=backwards&&destination.layout==='world-survey'?destination.introPoints.length:0;
     outputStep=backwards&&destination.focusGroup==='output'?outputSteps.length-1:0;
     inputStep=backwards&&destination.scene==='ironing-wireframe'?inputSteps.length-1:0;
-    ironingIntroStep=backwards&&destination.section==='Die Ausgangsfrage'?3:0;
+    ironingIntroStep=backwards&&destination.scene==='shirt'?3:0;
     ioRevealStep=backwards&&destination.title==='Modell'?10:0;
     reasonsStep=backwards&&['Gründe','Anforderungen'].includes(destination.title)?destination.points.length-1:0;
   }
   titleStep = step;
-  current=Math.max(0,Math.min(slides.length-1,index));
+  current=target;
+  if(animateIntro){
+    const root=document.documentElement;root.classList.add('intro-slide-transition');root.classList.toggle('intro-slide-reverse',toLayout==='about-me');
+    const transition=document.startViewTransition(()=>{history.pushState(null,'',`#${current+1}`);render();});
+    transition.finished.finally(()=>root.classList.remove('intro-slide-transition','intro-slide-reverse'));
+    return;
+  }
   if(location.hash!==`#${current+1}`) location.hash=String(current+1);
   else render();
 }
@@ -632,7 +724,7 @@ function updateInputStep(){
   const representations=document.querySelector('.input-3d-words');if(representations){representations.hidden=stage.word!=='3D-Eingabe';representations.querySelectorAll('span').forEach(node=>node.classList.toggle('active',node.textContent===stage.representation));}
   const overlay=document.querySelector('.input-visual-overlay');if(overlay){overlay.hidden=!(stage.word==='Sprache'||stage.word==='Zielbild'||stage.word==='Task Demonstrationen'||stage.representation);overlay.textContent=stage.word==='Sprache'?'„Greife das Bügeleisen.“':stage.word==='Zielbild'?'Zielbild · schematisch':stage.word==='Task Demonstrationen'?'Erfolgreiches Greifen · illustrative Demonstration':stage.representation==='Strukturierte Szene'?'Objekte: Tisch · Hemd · Bügeleisen · Roboter':stage.representation?`${stage.representation}`:'';}
   scene?.setInputRepresentation(stage.representation ?? null,stage.word==='Zielbild'?'image':stage.word==='Task Demonstrationen'?'demonstration':null);
-  const figure=document.querySelector('.human-camera-reference');if(figure){figure.hidden=stage.camera==null;figure.querySelector('.human-camera-label').textContent=stage.camera==null?'':cameraViews[stage.camera].name;figure.querySelectorAll('[data-location]').forEach(node=>node.classList.toggle('active',stage.camera===4||node.dataset.location===String(stage.camera)));}
+  const figure=document.querySelector('.human-camera-reference');if(figure){figure.hidden=stage.camera==null;figure.querySelector('.human-camera-label').textContent=stage.camera==null?'':cameraViews[stage.camera].name;figure.querySelector('.camera-view-caption').textContent=stage.camera===4?'Perspektive · keine Tiefenkarte':'Kameraansicht · schematisch';figure.querySelectorAll('[data-location]').forEach(node=>node.classList.toggle('active',node.dataset.location===String(stage.camera)));}
   scene?.setInputCamera(stage.camera ?? -1);
   scene?.setInputKinematics(inputKinematicMode(stage.word));
 }
@@ -643,7 +735,7 @@ function updateReasonsHighlight(direction=1) {
     point.setAttribute('aria-current',String(active));
   });
   scene?.setReasonsPoint(document.querySelector('.reason-point.is-current'));
-  if(slides[current].title==='Anforderungen') scene?.nodForRequirement(direction);
+  if(slides[current].title==='Anforderungen') {scene?.setRequirementSmoke((reasonsStep+1)/slides[current].points.length);scene?.nodForRequirement(direction);}
 }
 
 function applyIoReveal() {

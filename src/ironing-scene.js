@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 // Choreographed slapstick, not a cloth or robot physics simulation.
-export function createIroningScene(root, {smash = false, lookLeft = false, nod = false, hierarchy = false, flow = false, introStage = null, screenTexture = null, pointingTarget = () => null} = {}) {
+export function createIroningScene(root, {smash = false, lookLeft = false, nod = false, hierarchy = false, requirements = false, flow = false, introStage = null, screenTexture = null, pointingTarget = () => null} = {}) {
   const mint=0xa0f0cf, pale=0xd9e5e9, orange=0xff9b69;
   const mesh=(geometry,color,parent=root)=>{
     const object=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color,roughness:.5,metalness:.15}));
@@ -74,11 +74,20 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
     puff.material.transparent=true;puff.material.opacity=.6;return puff;
   });
   smoke.visible=smash;
+  let requirementSmokeLevel=0;
+  const requirementSmoke=requirements?[-3.2,-2.6].flatMap((x,source)=>Array.from({length:8},(_,i)=>{
+    const puff=mesh(new THREE.SphereGeometry(.09,12,8),0xb9c8ca);puff.material.transparent=true;puff.material.depthWrite=false;
+    return {puff,index:i,x,y:source===0?-.48:1.35,z:source===0?1.05:-.6};
+  })):[];
   const spectator=new THREE.Group();root.add(spectator);
   spectator.position.set(2.9,-1.28,-.4);spectator.scale.setScalar(.72);spectator.visible=smash;
   box([.6,.8,.32],0x7b9ab0,[0,1.05,0],spectator);
   for(const x of [-.16,.16]) box([.17,.65,.2],0x455866,[x,.34,0],spectator);
   const head=mesh(new THREE.SphereGeometry(.3,20,14),0xe4b798,spectator);head.position.set(0,1.84,0);
+  const questionCanvas=document.createElement('canvas');questionCanvas.width=128;questionCanvas.height=128;
+  const questionContext=questionCanvas.getContext('2d');questionContext.fillStyle='#ffb58e';questionContext.font='bold 100px sans-serif';questionContext.textAlign='center';questionContext.textBaseline='middle';questionContext.fillText('?',64,65);
+  const questionTexture=new THREE.CanvasTexture(questionCanvas);questionTexture.colorSpace=THREE.SRGBColorSpace;
+  const spectatorQuestion=new THREE.Sprite(new THREE.SpriteMaterial({map:questionTexture,transparent:true,depthWrite:false}));spectatorQuestion.userData.ownedTexture=questionTexture;spectatorQuestion.position.set(0,2.5,0);spectatorQuestion.scale.set(.65,.65,1);spectatorQuestion.visible=false;spectator.add(spectatorQuestion);
   const glasses=new THREE.Group();glasses.position.set(0,1.87,.27);spectator.add(glasses);
   for(const x of [-.13,.13]) {
     const rim=mesh(new THREE.TorusGeometry(.105,.014,8,20),0x1b3038,glasses);rim.position.x=x;
@@ -183,6 +192,10 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
   let liftStarted=null;
   function update(t) {
     laptopError.visible=!smash&&!lookLeft&&!nod&&!hierarchy&&t>=3.2;
+    requirementSmoke.forEach(({puff,index,x,y,z})=>{
+      const phase=(t*.22+index/8)%1;const strength=THREE.MathUtils.clamp(requirementSmokeLevel*8-index,0,1);
+      puff.visible=strength>0;puff.position.set(x+Math.sin(phase*5+index)*.1,y+phase*.85,z);puff.scale.setScalar(.65+phase*1.5);puff.material.opacity=strength*(1-phase)*.38;
+    });
     if(hierarchy) {
       const reach=smooth((t-.4)/1.4), close=smooth((t-1.6)/.6);
       const stroke=t>2.4 ? Math.sin(Math.min(t-2.4,5)*2.1)*.48*smooth((t-2.4)/.6)*(1-smooth((t-6.6)/.8)) : 0;
@@ -221,6 +234,9 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
     }
     if(smash) {
       spectator.visible=true;
+      spectatorQuestion.visible=t>=3.95;
+      const glance=smooth((t-3.7)/.5);
+      glasses.position.set(-.25*glance,1.87,.27-.15*glance);glasses.rotation.y=-1.15*glance;
       spectator.scale.setScalar(.72);
       spectator.rotation.y=-.35;
       const ironX=.6+Math.sin(t*2)*.35;
@@ -304,6 +320,7 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
     root.children.forEach(child=>{child.visible=child===board||child===cloth||laptopParts.includes(child)||(child===robotCable||child===humanoid)&&introStage===1;});
   }
   update.nodAt=(time,direction=1)=>{nodStarted=time;nodDirection=direction;};
+  update.setRequirementSmoke=level=>{requirementSmokeLevel=THREE.MathUtils.clamp(level,0,1);};
   update.putDownAt=time=>{putDownStarted=time;liftStarted=null;};
   update.liftAt=time=>{putDownStarted=0;liftStarted=time;};
   update.setPreviewReach=amount=>{previewReach=amount;};

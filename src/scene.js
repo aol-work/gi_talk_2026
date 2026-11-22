@@ -34,6 +34,8 @@ export function createScene(canvas) {
   let inputCameraPreview;
   let ioCameraFlight, lastIOFocus;
   let inputCameras=[];
+  let inputCameraIndex=-1, inputViewTarget, inputViewLastFrame=0;
+  const inputViewCamera=new THREE.PerspectiveCamera(70,240/150,.04,100);
   let inputKinematicParts=[];
   let kinematicOverlay;
   let inputEndeffectorAxes, inputGripperFingers=[];
@@ -124,6 +126,20 @@ export function createScene(canvas) {
       tick=t=>{pivot.rotation.z=reduced.matches?1.3:1.3+Math.sin(t*2.8)*.45;};
     }
   }
+  function addWavingPerson(){
+    const person=new THREE.Group();person.position.set(2.35,-1.2,-.55);person.scale.setScalar(.85);group.add(person);
+    const part=(geometry,color,position,parent=person)=>{const object=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color,roughness:.6}));object.position.set(...position);parent.add(object);return object;};
+    part(new THREE.BoxGeometry(.6,.8,.32),0x7b9ab0,[0,1.05,0]);
+    for(const x of [-.16,.16])part(new THREE.BoxGeometry(.17,.65,.2),0x455866,[x,.34,0]);
+    part(new THREE.SphereGeometry(.3,20,14),0xe4b798,[0,1.84,0]);
+    for(const x of [-.13,.13])part(new THREE.TorusGeometry(.105,.014,8,20),0x1b3038,[x,1.87,.27]);
+    part(new THREE.BoxGeometry(.08,.025,.02),0x1b3038,[0,1.87,.27]);
+    const lower=part(new THREE.CylinderGeometry(.08,.08,.55,12),0x7b9ab0,[-.43,1.06,0]);lower.rotation.z=-.5;
+    const wavingArm=new THREE.Group();wavingArm.position.set(.32,1.34,0);person.add(wavingArm);
+    part(new THREE.CylinderGeometry(.075,.08,.65,12),0x7b9ab0,[0,.32,0],wavingArm);
+    part(new THREE.SphereGeometry(.1,12,8),0xe4b798,[0,.7,0],wavingArm);
+    const updateRobot=tick;tick=t=>{updateRobot(t);wavingArm.rotation.z=reduced.matches?-.55:-.55+Math.sin(t*2.8+.8)*.35;};
+  }
   function cubeSymbol(kind) {
     const icon=new THREE.Group();
     const material=new THREE.MeshBasicMaterial({color:0x172d32});
@@ -160,6 +176,8 @@ export function createScene(canvas) {
       inputCameraPreview.scene.traverse(object=>{object.geometry?.dispose();if(Array.isArray(object.material))object.material.forEach(m=>m.dispose());else object.material?.dispose();});
       inputCameraPreview.target.dispose();inputCameraPreview.outputTarget.dispose();inputCameraPreview=undefined;
     }
+    if(inputViewTarget){inputViewTarget.dispose();inputViewTarget=undefined;}
+    inputCameraIndex=-1;
     currentKind = kind; showProjection = false;
     camera.fov = kind === 'cameras' ? (camera.aspect < 1.15 ? 70 : 50) : 36;
     camera.updateProjectionMatrix();
@@ -209,6 +227,7 @@ export function createScene(canvas) {
       futureRoot.traverse(object=>{object.geometry?.dispose();if(Array.isArray(object.material))object.material.forEach(m=>m.dispose());else object.material?.dispose();});
       viewPosition.set(7,5,9);viewTarget.set(.2,.2,0);
     } else if (kind === 'ironing-wireframe') {
+      inputViewTarget=new THREE.WebGLRenderTarget(240,150);inputViewTarget.texture.colorSpace=THREE.SRGBColorSpace;
       const robot=createIroningScene(group,{nod:true});robot.putDownAt(0);robot(3);
       inputKinematicParts=robot.kinematicParts;
       inputMotionRobot=robot;
@@ -320,7 +339,7 @@ export function createScene(canvas) {
       viewPosition.set(7,5,9);viewTarget.set(.2,.2,0);
     } else if (kind === 'shirt' || kind === 'shirt-smash' || kind === 'shirt-reasons' || kind === 'shirt-requirements' || kind==='shirt-output' || kind==='shirt-hierarchy' || kind.startsWith('shirt-intro-')) {
       const introStage=kind.startsWith('shirt-intro-')?Number(kind.at(-1)):null;
-      const updateIroning = createIroningScene(group, {introStage,smash: kind === 'shirt-smash', lookLeft:kind==='shirt-reasons', nod:kind==='shirt-requirements'||kind==='shirt-output', hierarchy:kind==='shirt-hierarchy', flow:kind==='shirt-output', screenTexture:(kind==='shirt-requirements'||kind==='shirt-output')?laptopPreview?.target.texture:null, pointingTarget:()=>{
+      const updateIroning = createIroningScene(group, {introStage,smash: kind === 'shirt-smash', lookLeft:kind==='shirt-reasons', nod:kind==='shirt-requirements'||kind==='shirt-output', requirements:kind==='shirt-requirements', hierarchy:kind==='shirt-hierarchy', flow:kind==='shirt-output', screenTexture:(kind==='shirt-requirements'||kind==='shirt-output')?laptopPreview?.target.texture:null, pointingTarget:()=>{
         if (!reasonsPoint) return null;
         const canvasRect=canvas.getBoundingClientRect();
         const pointRect=reasonsPoint.getBoundingClientRect();
@@ -339,7 +358,7 @@ export function createScene(canvas) {
         });
         outputExternalCamera=group.children.find(object=>object.userData.externalCamera);
         const extraCamera=new THREE.Group();extraCamera.position.set(-1.8,2.8,-1.6);extraCamera.lookAt(0,0,.25);group.add(extraCamera);
-        const cameraBody=new THREE.Mesh(new THREE.BoxGeometry(.5,.32,.26),new THREE.MeshStandardMaterial({color:0x425c66}));extraCamera.add(cameraBody);
+        const cameraBody=new THREE.Mesh(new THREE.BoxGeometry(.5,.32,.26),new THREE.MeshStandardMaterial({color:0x6cd4a6,emissive:0x174a35,emissiveIntensity:.5}));extraCamera.add(cameraBody);
         const cameraLens=new THREE.Mesh(new THREE.SphereGeometry(.1,16,10),new THREE.MeshStandardMaterial({color:0x6cd4a6,emissive:0x225d45}));cameraLens.position.z=.17;extraCamera.add(cameraLens);
         const cameraStand=new THREE.Group();group.add(cameraStand);
         const standMaterial=new THREE.MeshStandardMaterial({color:0xb8cbd0});
@@ -422,11 +441,20 @@ export function createScene(canvas) {
             const positions=future.robot.jointPositions();positions.push(future.robot.gripper.position.clone());
             outputFutureJoints.children.forEach((marker,i)=>{marker.position.copy(positions[i]);marker.children[0].quaternion.copy(camera.quaternion);});
           }
-        } else updateIroning(reduced.matches ? 0 : kind === 'shirt-requirements' ? t : kind === 'shirt-smash' ? Math.min(t - started, 7) : (t - started) % (kind==='shirt-hierarchy'?8:5.5));
+        } else {
+          const phase=reduced.matches ? 0 : kind === 'shirt-requirements' ? t : kind === 'shirt-smash' ? Math.min(t - started, 7) : (t - started) % (kind==='shirt-hierarchy'?8:5.5);
+          updateIroning(phase);
+          if(kind==='shirt-hierarchy'){
+            const thought=canvas.parentElement?.querySelector('.hierarchy-thought');const execution=canvas.parentElement?.querySelector('.hierarchy-execution');
+            if(thought){const p=new THREE.Vector3(-3.2,-.6,1.04).project(camera);thought.style.left=`${THREE.MathUtils.clamp((p.x*.5+.5)*100,18,82)}%`;thought.style.top=`${THREE.MathUtils.clamp((-p.y*.5+.5)*100,30,85)}%`;}
+            if(execution){const step=phase<2.4?1:2;execution.textContent=`System 1 · VLA führt Schritt ${step} aus: ${step===1?'Greifen':'Bügeln'}`;}
+          }
+        }
       };
       viewPosition.set(7,5,9); viewTarget.set(.2,.2,0);
     } else if (kind === 'arm' || kind === 'arm-wave') {
       arm(kind==='arm-wave');
+      if(kind==='arm-wave')addWavingPerson();
       box([0,-1,0.7],[5,0.15,3.1],0x2f4953);
       const shape = new THREE.Shape();
       const outline = [[-0.6,-1],[-0.6,0.35],[-1.2,0],[-1.55,0.65],[-0.55,1.15],[-0.28,0.9],[0.28,0.9],[0.55,1.15],[1.55,0.65],[1.2,0],[0.6,0.35],[0.6,-1]];
@@ -477,7 +505,7 @@ export function createScene(canvas) {
             const questionCanvas=document.createElement('canvas');questionCanvas.width=128;questionCanvas.height=128;
             const ctx=questionCanvas.getContext('2d');ctx.fillStyle='#172d32';ctx.font='bold 105px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',64,67);
             const texture=new THREE.CanvasTexture(questionCanvas);texture.colorSpace=THREE.SRGBColorSpace;
-            question=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true}));question.userData.ownedTexture=texture;question.scale.set(.65,.65,1);question.position.z=.46;cube.add(question);
+            question=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false,depthWrite:false}));question.renderOrder=10;question.userData.ownedTexture=texture;question.scale.set(.65,.65,1);question.position.z=.46;cube.add(question);
           }
           ioBoxes.push({cube,symbol,question,baseY,color:i===0?mint:i===1?0xc5a0ff:orange,group:['input','model','output'][i]});
         }
@@ -635,6 +663,21 @@ export function createScene(canvas) {
     const size = renderer.getSize(new THREE.Vector2());
     renderer.setViewport(0,0,size.x,size.y);
     renderer.render(scene,camera);
+    if(currentKind==='ironing-wireframe'&&inputCameraIndex>=0&&inputViewTarget&&ms-inputViewLastFrame>120){
+      const preview=canvas.parentElement?.querySelector('.camera-view-preview');
+      const reference=canvas.parentElement?.querySelector('.human-camera-reference');
+      const objects=inputCameras[inputCameraIndex===4?0:inputCameraIndex];const cameraObject=objects?.[0];
+      if(preview&&reference&&!reference.hidden&&cameraObject){
+        inputViewLastFrame=ms;cameraObject.getWorldPosition(inputViewCamera.position);
+        const target=inputCameraIndex===1?new THREE.Vector3(-.1,.05,.2):new THREE.Vector3(0,.05,.25);
+        const direction=target.clone().sub(inputViewCamera.position).normalize();inputViewCamera.position.addScaledVector(direction,.2);inputViewCamera.lookAt(target);inputViewCamera.updateProjectionMatrix();
+        const hidden=[];inputCameras.slice(0,4).flat().forEach(object=>{if(object&&!hidden.some(entry=>entry.object===object)){hidden.push({object,visible:object.visible});object.visible=false;}});
+        renderer.setRenderTarget(inputViewTarget);renderer.setClearColor(0x10251f,1);renderer.clear();renderer.render(scene,inputViewCamera);
+        const pixels=new Uint8Array(240*150*4);renderer.readRenderTargetPixels(inputViewTarget,0,0,240,150,pixels);renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);
+        hidden.forEach(({object,visible})=>{object.visible=visible;});
+        const context=preview.getContext('2d');if(context){const frame=context.createImageData(240,150);for(let y=0;y<150;y++)frame.data.set(pixels.subarray((149-y)*240*4,(150-y)*240*4),y*240*4);context.putImageData(frame,0,0);}
+      }
+    }
     if (showProjection) {
       const insetWidth = size.x * .48, insetHeight = size.y * .4;
       sensorCamera.aspect = insetWidth / insetHeight; sensorCamera.updateProjectionMatrix();
@@ -725,6 +768,7 @@ export function createScene(canvas) {
     if(outputFutureJoints)outputFutureJoints.visible=mode==='joint-space';
   }
   function setInputCamera(index){
+    inputCameraIndex=index;inputViewLastFrame=0;
     const active=index===4?0:index;
     inputCameras.slice(0,4).forEach((objects,i)=>objects.forEach(object=>object?.traverse(part=>{
       if(!part.isMesh)return;
@@ -801,6 +845,7 @@ export function createScene(canvas) {
     laptopPreview.target.texture.colorSpace=THREE.SRGBColorSpace;
   }
   function nodForRequirement(direction=1) { if(!reduced.matches) nodRobot?.nodAt(performance.now()/1000,direction); }
+  function setRequirementSmoke(level) { nodRobot?.setRequirementSmoke(level); }
   function putDownIron(done) {
     if(reduced.matches||!nodRobot){done();return;}
     const start=performance.now();nodRobot.putDownAt(start/1000);putDownTransition={start,done};
@@ -817,5 +862,5 @@ export function createScene(canvas) {
   function putIronDownImmediately(){nodRobot?.putDownAt(0);}
   function liftIron(done){if(reduced.matches||!nodRobot){done();return;}const start=performance.now();nodRobot.liftAt(start/1000);putDownTransition={start,done};}
   function setActCameras(mode){actCameras.forEach((item,index)=>item.visible=(mode==='act'&&index<3)||(mode==='diffusion'&&index===2)||(mode==='rt1'&&index===3));}
-  return {setSlide, setCameraFocus, setIOFocus, setReasonsPoint, setInputCamera, setInputKinematics, setInputRepresentation, setOutputMode, setActCameras, nodForRequirement, putDownIron, putIronDownImmediately, liftIron, zoomIntoLaptop, zoomOutOfLaptop, prepareLaptopPreview};
+  return {setSlide, setCameraFocus, setIOFocus, setReasonsPoint, setInputCamera, setInputKinematics, setInputRepresentation, setOutputMode, setActCameras, nodForRequirement, setRequirementSmoke, putDownIron, putIronDownImmediately, liftIron, zoomIntoLaptop, zoomOutOfLaptop, prepareLaptopPreview};
 }

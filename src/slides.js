@@ -11,22 +11,47 @@ export const slides = [
     "points": [],
     "scene": "arm",
     "label": "Titel",
-    "notes": "Titelfolie mit drei kleinen stilisierten Figuren: Ein Roboterhund läuft unten entlang, ein Humanoid springt mit kurzen Gliedmaßen von Buchstabe zu Buchstabe, und eine Drohne schwebt über dem Titel. Dekorative Animation, keine Robotersimulation. Anschließend beginnt das Karussell auf Folie 2."
+    "notes": "Titelfolie mit drei kleinen stilisierten Figuren: Ein Roboterhund läuft unten entlang, ein Humanoid springt mit kurzen Gliedmaßen von Buchstabe zu Buchstabe, und eine Drohne schwebt über dem Titel. Dekorative Animation, keine Robotersimulation. Anschließend folgen die persönliche Vorstellung und der Überblick."
+  },
+  {
+    layout:'about-me', section:'Vorstellung', title:'Über mich',
+    lead:'Software engineer turned vibe-roboticist',
+    introItems:[
+      {text:'Softwareentwickler, z.B. "Linux on ChromeOS"'},
+      {text:'Seit 2023 Entwicklung eines multimodalen MoCap Suits an der TUM, Pivot in die Robotik vor 2 Jahren'},
+      {text:'CAIO bei FORMOVE, gegründet Februar 2026'}
+    ],
+    photo:{src:'/assets/alex-formove.JPG', alt:'Alex bei FORMOVE'},
+    points:[], scene:'arm', label:'VORSTELLUNG',
+    notes:'Die Texte lassen sich in den introItems dieser Folie in src/slides.js bearbeiten. Das Foto bleibt bei allen Vorstellungspunkten sichtbar. Die Pfeiltasten wechseln durch die Punkte; danach folgt der Überblick.'
+  },
+  {
+    layout:'agenda', section:'Überblick', title:'Was erwartet euch?',
+    lead:'Fünf Fragen führen uns durch den Vortrag.',
+    agenda:[
+      {title:'Warum ist Robotik anders?',detail:'Warum entwickeln sich KI-Systeme für Roboter anders als zum Beispiel LLMs?',visual:'world'},
+      {title:'KI in der Robotersteuerung',detail:'Wie modellieren wir den Einsatz von KI in der Steuerung von Robotern?',visual:'interface'},
+      {title:'Modellvarianten',detail:'Welche groben Varianten von Robotermodellen gibt es?',visual:'models'},
+      {title:'Leistung heute',detail:'Wie gut funktionieren diese Modelle heute?',visual:'evaluation'},
+      {title:'Wie geht es weiter?',detail:'Welche Ideen könnten die Robotik weiterbringen?',visual:'future'}
+    ],
+    points:[], scene:'arm', label:'ÜBERBLICK',
+    notes:'Die Agenda führt durch fünf Fragen: den Unterschied zwischen symbolischer KI und physischer Interaktion, die Eingabe-Ausgabe-Schnittstelle und Regelung, Modellvarianten, Evaluation und Ausblick. Die verbundenen Miniaturen stellen Folien der jeweiligen Abschnitte vereinfacht dar. Mit den Pfeilen oder den nummerierten Knöpfen durch die Themen wechseln.'
   },
 
   {
     "layout": "carousel",
-    "section": "Erwartung und Wirklichkeit",
-    "title": "Von Beweisen zu Robotern.",
+    "section": "Motivation",
+    "title": "Erwartung und Wirklichkeit",
     "lead": "",
     "points": [],
     "scene": "arm",
     "label": "Robotersteuerung",
-    "notes": "Einstieg mit Vibe Coding: eine Idee in Alltagssprache beschreiben, den generierten Code ausprobieren und per Feedback ändern. Die Collage zeigt stilisierte Symbole von Claude Code, Codex, Cursor, Pi, Hermes und Grok Bot. Danach zeigt die Artikel-Collage sechs Forschungsberichte zu Wissenschaft und Ingenieurswesen von OpenAI und Anthropic aus Oktober/November 2026 (Stand: 19. November 2026). Das Zeitungslayout ist gestaltet; die deutschen Schlagzeilen sind Zusammenfassungen der verlinkten Primärquellen, keine Zitate aus unabhängiger Presse. OpenAI veröffentlichte am 6. Oktober neue Mathematikresultate eines internen Frontier-Modells mit vielen Lean-Formalisierungen. Die Veröffentlichung ist nicht mit einer abgeschlossenen unabhängigen Begutachtung aller Resultate gleichzusetzen. Am 26. Oktober meldete OpenAI eine Widerlegung der Exponential Time Hypothesis, mit Lean-Formalisierung und einer externen Gruppe zur Prüfung und Einordnung. Das ist keine Lösung von P versus NP und bedeutet nicht automatisch praktisch schnelle Algorithmen. Anthropic berichtete am 4. November über die erste 3D-Struktur eines in prokaryotischen Zellen vorkommenden Vault-Partikels: Die detailliert untersuchte Hülle ist phagenkodiert. Claude unterstützte Datenbanksuche, Versuchsplanung und Kryo-EM-Auswertung; Menschen führten die Laborarbeit aus und korrigierten Fehler. Die biologische Funktion ist weiter unklar. Am 17. November berichtete Anthropic über zwei mit Claude gelöste Probleme zum Hawking-Page-Übergang und zum modularen Bootstrap. Es geht um idealisierte theoretische Modelle, nicht um eine vollständige Theorie der Quantengravitation oder direkte Beobachtungen unseres Universums. Das Karussell durchläuft sechs Stationen: Vibe Coding mit einer Tool-Collage, Forschungsschlagzeilen, eine Artikel-Collage zur Frage nach Hard Takeoff in Coding und Engineering, eine KI-illustrierte Haushaltsutopie, der kurze Optimus-Demo-Clip aus Miami (Dezember 2025, Cybernews-Short) und zum Abschluss eine Artikel-Collage über verbleibende Arbeit in Deutschland. Destatis: 41 Minuten täglich für Mahlzeitenzubereitung und Küchenarbeit im Durchschnitt aller Personen ab 10 Jahren, einschließlich Personen ohne diese Tätigkeit am Erhebungstag. Erhebungsjahr 2022, revidiert Juni 2025. Das misst menschlichen Zeitaufwand trotz vorhandener Hilfsmittel, keine Automatisierungsquote. Bundesagentur für Arbeit: 3,36 Millionen sozialversicherungspflichtig Beschäftigte in Handwerksberufen im Juni 2025, nicht alle Beschäftigten in Handwerksunternehmen. Die 242 Tage beziehen sich auf die durchschnittliche Vakanzzeit gemeldeter Arbeitsstellen im Jahresdurchschnitt 2025. Beschäftigtenzahlen sind kein Maß für rein manuelle oder technisch nicht automatisierbare Tätigkeiten. Das Mittelstand-Digital Zentrum Chemnitz dokumentiert bei Bretschneider Verpackungen manuelles Einlegen und Entnehmen von Pappbögen an Stanzen, Bestücken von Klebemaschinen und das einzelne Einlegen jeder Schachtelecke in eine Heftmaschine. Das ist ein konkretes industrielles Praxisbeispiel, keine repräsentative Statistik und keine Aussage über den heutigen Umsetzungsstand des Betriebs; der Bericht nennt kein Veröffentlichungsdatum. Als Hintergrund ist ein Fraunhofer-IEM-Interview vom 27. August 2026 verlinkt: Bei kleinen Losgrößen und wechselnden Produkten können Anpassung, Programmierung und Tests den wirtschaftlichen Nutzen der Automatisierung aufzehren. Einfache Handgriffe bedeuten deshalb nicht automatisch einfache oder wirtschaftliche Automatisierung. Diese Beispiele begründen den Bedarf an zuverlässiger Robotik, ohne zu behaupten, dass bestehende Automatisierung fehlt. Zur Singularität: Der schematische Graph bleibt neben zwei Berichten aus 2026 über Coding und Forschungsbeschleunigung sichtbar. Die Kurve ist ein Gedankenmodell ohne Messdaten oder vorhergesagtes Datum. Die beiden Berichte zu Hardware-Entwurf stehen in der vorherigen Wissenschafts- und Engineering-Collage. Hard Takeoff bezeichnet hier die Hypothese einer sehr schnellen, sich selbst verstärkenden Fähigkeitssteigerung: bessere KI schreibt bessere Werkzeuge und unterstützt die Entwicklung noch besserer KI. Die Artikel dokumentieren Teilprozesse, keinen Nachweis eines abgeschlossenen Hard Takeoff. Anthropics Bericht (mit Update vom 18. September) nennt über 80 Prozent Claude-Anteil am übernommenen Code im Mai; Codeumfang ist kein direktes Maß für Produktivität oder Qualität. OpenAIs Bericht vom 6. September untersucht Agentennutzung im eigenen Forschungsalltag; Nutzung und Selbstauskünfte sind keine isolierte kausale Messung des gesamten Forschungsfortschritts. Im November zeigen beide Anbieter Fortschritte bei CAD, Platinen und Firmware. Bei Anthropic bauten und testeten Diode-Ingenieure die drei Prototypen; Claude war nicht an Fertigungsmaschinen oder Messgeräte angeschlossen. Geräteentwurf und zuverlässige physische Ausführung im Haushalt bleiben unterschiedliche Anforderungen. Vorwärts/zurück wechselt zunächst die Station, erst danach die Folie. Videos starten per Klick oder Leertaste/K; dieselbe Taste pausiert. S stoppt, M schaltet den Ton. Der Optimus-Clip zeigt eine kopfnahe Handbewegung und einen Sturz. Die Deutung als Abnehmen eines VR-Headsets durch einen Teleoperator ist eine Hypothese, keine bestätigte Ursache; der Operator ist nicht im Bild. Wiedergabe auf höchstens 20 Sekunden begrenzt. Video benötigt Internet; beim Folienwechsel wird es beendet. Anschließend zur Frage nach mathematischen Beweisen und dem Bügeln überleiten."
+    "notes": "Einstieg mit Vibe Coding: eine Idee in Alltagssprache beschreiben, den generierten Code ausprobieren und per Feedback ändern. Die Collage zeigt stilisierte Symbole von Claude Code, Codex, Cursor, Pi, Hermes und Grok Bot. Danach zeigt die Artikel-Collage sieben Forschungsberichte zu Wissenschaft und Ingenieurswesen aus Oktober/November 2026 (Stand: 22. November 2026). Das Zeitungslayout ist gestaltet; die deutschen Schlagzeilen sind Zusammenfassungen der verlinkten Primärquellen, keine Zitate aus unabhängiger Presse. Am 20. November veröffentlichte Levent Alpöge einen mit Claude erarbeiteten Lean-Beweis der Riemann-Vermutung. Am 21. November bestätigten die Lean- und Mathlib-Community die Korrektheit des formalisierten Beweises und der Aussage. Das Clay Mathematics Institute führt die Vermutung weiterhin als ungelöst; seine formelle Anerkennung und die mathematische Einordnung sind getrennte Fragen. OpenAI veröffentlichte am 6. Oktober neue Mathematikresultate eines internen Frontier-Modells mit vielen Lean-Formalisierungen. Die Veröffentlichung ist nicht mit einer abgeschlossenen unabhängigen Begutachtung aller Resultate gleichzusetzen. Am 26. Oktober meldete OpenAI eine Widerlegung der Exponential Time Hypothesis, mit Lean-Formalisierung und einer externen Gruppe zur Prüfung und Einordnung. Das ist keine Lösung von P versus NP und bedeutet nicht automatisch praktisch schnelle Algorithmen. Anthropic berichtete am 4. November über die erste 3D-Struktur eines in prokaryotischen Zellen vorkommenden Vault-Partikels: Die detailliert untersuchte Hülle ist phagenkodiert. Claude unterstützte Datenbanksuche, Versuchsplanung und Kryo-EM-Auswertung; Menschen führten die Laborarbeit aus und korrigierten Fehler. Die biologische Funktion ist weiter unklar. Am 17. November berichtete Anthropic über zwei mit Claude gelöste Probleme zum Hawking-Page-Übergang und zum modularen Bootstrap. Es geht um idealisierte theoretische Modelle, nicht um eine vollständige Theorie der Quantengravitation oder direkte Beobachtungen unseres Universums. Das Karussell durchläuft sechs Stationen: Vibe Coding mit einer Tool-Collage, Forschungsschlagzeilen, eine Artikel-Collage zur Frage nach Hard Takeoff in Coding und Engineering, eine KI-illustrierte Haushaltsutopie, der kurze Optimus-Demo-Clip aus Miami (Dezember 2025, Cybernews-Short) und zum Abschluss eine Artikel-Collage über verbleibende Arbeit in Deutschland. Destatis: 41 Minuten täglich für Mahlzeitenzubereitung und Küchenarbeit im Durchschnitt aller Personen ab 10 Jahren, einschließlich Personen ohne diese Tätigkeit am Erhebungstag. Erhebungsjahr 2022, revidiert Juni 2025. Das misst menschlichen Zeitaufwand trotz vorhandener Hilfsmittel, keine Automatisierungsquote. Bundesagentur für Arbeit: 3,36 Millionen sozialversicherungspflichtig Beschäftigte in Handwerksberufen im Juni 2025, nicht alle Beschäftigten in Handwerksunternehmen. Die 242 Tage beziehen sich auf die durchschnittliche Vakanzzeit gemeldeter Arbeitsstellen im Jahresdurchschnitt 2025. Beschäftigtenzahlen sind kein Maß für rein manuelle oder technisch nicht automatisierbare Tätigkeiten. Das Mittelstand-Digital Zentrum Chemnitz dokumentiert bei Bretschneider Verpackungen manuelles Einlegen und Entnehmen von Pappbögen an Stanzen, Bestücken von Klebemaschinen und das einzelne Einlegen jeder Schachtelecke in eine Heftmaschine. Das ist ein konkretes industrielles Praxisbeispiel, keine repräsentative Statistik und keine Aussage über den heutigen Umsetzungsstand des Betriebs; der Bericht nennt kein Veröffentlichungsdatum. Als Hintergrund ist ein Fraunhofer-IEM-Interview vom 27. August 2026 verlinkt: Bei kleinen Losgrößen und wechselnden Produkten können Anpassung, Programmierung und Tests den wirtschaftlichen Nutzen der Automatisierung aufzehren. Einfache Handgriffe bedeuten deshalb nicht automatisch einfache oder wirtschaftliche Automatisierung. Diese Beispiele begründen den Bedarf an zuverlässiger Robotik, ohne zu behaupten, dass bestehende Automatisierung fehlt. Zur Singularität: Der schematische Graph bleibt neben zwei Berichten aus 2026 über Coding und Forschungsbeschleunigung sichtbar. Die Kurve ist ein Gedankenmodell ohne Messdaten oder vorhergesagtes Datum. Die beiden Berichte zu Hardware-Entwurf stehen in der vorherigen Wissenschafts- und Engineering-Collage. Hard Takeoff bezeichnet hier die Hypothese einer sehr schnellen, sich selbst verstärkenden Fähigkeitssteigerung: bessere KI schreibt bessere Werkzeuge und unterstützt die Entwicklung noch besserer KI. Die Artikel dokumentieren Teilprozesse, keinen Nachweis eines abgeschlossenen Hard Takeoff. Anthropics Bericht (mit Update vom 18. September) nennt über 80 Prozent Claude-Anteil am übernommenen Code im Mai; Codeumfang ist kein direktes Maß für Produktivität oder Qualität. OpenAIs Bericht vom 6. September untersucht Agentennutzung im eigenen Forschungsalltag; Nutzung und Selbstauskünfte sind keine isolierte kausale Messung des gesamten Forschungsfortschritts. Im November zeigen beide Anbieter Fortschritte bei CAD, Platinen und Firmware. Bei Anthropic bauten und testeten Diode-Ingenieure die drei Prototypen; Claude war nicht an Fertigungsmaschinen oder Messgeräte angeschlossen. Geräteentwurf und zuverlässige physische Ausführung im Haushalt bleiben unterschiedliche Anforderungen. Vorwärts/zurück wechselt zunächst die Station, erst danach die Folie. Videos starten per Klick oder Leertaste/K; dieselbe Taste pausiert. S stoppt, M schaltet den Ton. Der Optimus-Clip zeigt eine kopfnahe Handbewegung und einen Sturz. Die Deutung als Abnehmen eines VR-Headsets durch einen Teleoperator ist eine Hypothese, keine bestätigte Ursache; der Operator ist nicht im Bild. Wiedergabe auf höchstens 20 Sekunden begrenzt. Video benötigt Internet; beim Folienwechsel wird es beendet. Anschließend zur Frage nach mathematischen Beweisen und dem Bügeln überleiten."
   },
 
   {
-    "section": "Die Ausgangsfrage",
+    "section": "Motivation",
     "title": "Mathe ist leicht.\nBügeln ist schwer?",
     "lead": "Warum kann KI neue mathematische Sätze beweisen, aber noch kein Roboter bei uns zu Hause die Hemden bügeln? Und warum werden auch in Deutschland noch so viele Maschinen von Hand bestückt?",
     "points": [],
@@ -69,7 +94,7 @@ export const slides = [
   },
 
   {
-    "section": "Von der Lücke zum Modell",
+    "section": "Anforderungen extrahieren",
     "title": "Anforderungen",
     "lead": "Welche Fähigkeiten muss ein Modell für verlässliche Robotersteuerung verbinden?",
     "points": [
@@ -214,7 +239,8 @@ export const slides = [
     cards:[
       {title:'Ein Schritt',big:'90 %',text:'Erfolgswahrscheinlichkeit pro Schritt',detail:'Annahme, keine gemessene Modellleistung'},
       {title:'Zehn Schritte',big:'≈ 35 %',text:'Wahrscheinlichkeit für zehn Erfolge in Folge',detail:'0,9¹⁰ ≈ 0,35 · bei unabhängigen Schritten'},
-      {title:'Für den Haushalt zählt',text:'Robustheit bei neuen Objekten, Erkennen von Fehlern und zuverlässige Wiederholung.',detail:'Erholung und Abhängigkeiten verändern die Rechnung'}
+      {title:'Für den Haushalt zählt',text:'Robustheit bei neuen Objekten, Erkennen von Fehlern und zuverlässige Wiederholung.',detail:'Erholung und Abhängigkeiten verändern die Rechnung'},
+      {title:'Für die Industrie zählt',text:'Zuverlässige Prozesse, geringe Ausschuss- und Stillstandszeiten sowie planbare Wartung.',detail:'Die erforderliche Zuverlässigkeit hängt vom Prozess und seinen Folgen ab'}
     ], points:[], scene:'shirt-output', label:'EVALUATION',
     notes:'Rechenbeispiel, keine Behauptung, dass Roboteraktionen unabhängig sind oder eine universelle Erfolgsrate von 90 % haben. Bei zehn unabhängigen notwendigen Schritten mit je 90 % Erfolgswahrscheinlichkeit ist die Wahrscheinlichkeit, dass alle gelingen, 0,9 hoch 10, also etwa 34,9 %. Mit Fehlererkennung, Wiederholungen oder korrelierten Fehlern ändert sich der Wert; auch eine Erfolgsquote für eine gesamte Aufgabe darf nicht als Erfolgsquote für jeden Teilakt verwendet werden. Zur Ausgangsfrage zurück: Haushaltsreife verlangt zuverlässige Ausführung und Erholung über Zeit, Aufgaben und Umgebungen.',
     sources:[]
@@ -235,7 +261,7 @@ export const slides = [
   {
     "layout": "local-demo",
     "section": "Ein Gegenversuch",
-    "title": "Stimmt das überhaupt?",
+    "title": "Back to LLMs",
     "lead": "Ein allgemeines Modell für eine Roboteraufgabe: Was passiert, wenn wir Astra darum bitten?",
     "points": [],
     "scene": "arm",
@@ -308,7 +334,9 @@ export const slides = [
     "points": [
       "SO-101: offener Roboterarm mit Greifer – zum Bauen und Experimentieren.",
       "LeRobot: Demonstrationen aufnehmen, Policies trainieren und auf dem Roboter testen.",
-      "Moderne Modelle ausprobieren, zum Beispiel ACT, Diffusion Policy oder SmolVLA."
+      "Moderne Modelle ausprobieren, zum Beispiel ACT, Diffusion Policy oder SmolVLA.",
+      "Eine Kamera aufstellen und Astra bitten, den Roboter zu steuern.",
+      "Gerne Rückmeldung geben wie es gelaufen ist."
     ],
     "scene": "arm",
     "label": "SO-101 + LEROBOT",
@@ -317,7 +345,7 @@ export const slides = [
   },
   {
     "section": "Abschluss",
-    "title": "Danke!",
+    "title": "Zeit für Fragen!",
     "lead": "Vielen Dank für eure Aufmerksamkeit.",
     "points": [],
     "scene": "arm-wave",

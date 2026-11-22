@@ -60,6 +60,13 @@ export const carouselText = {
     researchLabel: 'Forschungsquelle ↗',
     articles: [
       {
+        field: 'Mathematik', outlet: 'Alpöge & Claude', date: '20.11.2026',
+        headline: 'Riemann-Vermutung: Beweis mit Claude',
+        detail: 'Lean- und Mathlib-Community bestätigt den formalen Beweis.',
+        url: 'https://alpo.ge/remark.pdf',
+        research: 'https://leanprover-community.github.io/blog/posts/riemann-hypothesis/',
+      },
+      {
         field: 'Mathematik', outlet: 'OpenAI', date: '06.10.2026',
         headline: 'Ein Frontier-Modell liefert neue mathematische Resultate',
         detail: 'OpenAI veröffentlicht Beweise; viele sind in Lean formalisiert.',
@@ -218,6 +225,7 @@ export const localDemoText = {
   carouselRole: 'Karussell',
   attemptPicker: 'Versuch auswählen',
   attemptStatus: '{number} / {total} · {label}',
+  arrowReplayHint: '→ Video wiederholen · danach weiter',
   promptLabel: 'Prompt',
   play: 'Abspielen · Leertaste / K',
   pause: 'Pause · Leertaste / K',
