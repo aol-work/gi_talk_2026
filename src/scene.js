@@ -106,17 +106,23 @@ export function createScene(canvas) {
     const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points.map(p => new THREE.Vector3(...p))), new THREE.LineBasicMaterial({ color }));
     group.add(l); return l;
   }
-  function arm() {
+  function arm(wave=false) {
     mesh(new THREE.CylinderGeometry(0.65, 0.8, 0.24, 32), pale, [-1.8, -1.15, 0]);
     const joints = [[-1.8,-0.95,0],[-1.8,0.9,0],[-0.25,1.7,0],[1.05,0.8,0]];
-    joints.forEach(p => sphere(p, 0.23, mint));
-    joints.slice(1).forEach((p,i) => {
+    const jointMeshes=joints.map(p => sphere(p, 0.23, mint));
+    const links=joints.slice(1).map((p,i) => {
       const a = new THREE.Vector3(...joints[i]), b = new THREE.Vector3(...p);
       const m = mesh(new THREE.CylinderGeometry(0.13, 0.18, a.distanceTo(b), 24), pale, a.clone().add(b).multiplyScalar(0.5).toArray());
       m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), b.sub(a).normalize());
+      return m;
     });
-    box([1.05,0.52,0],[0.55,0.2,0.35],orange);
-    [-0.2,0.2].forEach(x=>box([1.05+x,0.3,0],[0.08,0.4,0.3],pale));
+    const palm=box([1.05,0.52,0],[0.55,0.2,0.35],orange);
+    const fingers=[-0.2,0.2].map(x=>box([1.05+x,0.3,0],[0.08,0.4,0.3],pale));
+    if(wave){
+      const pivot=new THREE.Group();pivot.position.set(...joints[2]);group.add(pivot);group.updateMatrixWorld(true);
+      [jointMeshes[3],links[2],palm,...fingers].forEach(part=>pivot.attach(part));
+      tick=t=>{pivot.rotation.z=reduced.matches?1.3:1.3+Math.sin(t*2.8)*.45;};
+    }
   }
   function cubeSymbol(kind) {
     const icon=new THREE.Group();
@@ -419,8 +425,8 @@ export function createScene(canvas) {
         } else updateIroning(reduced.matches ? 0 : kind === 'shirt-requirements' ? t : kind === 'shirt-smash' ? Math.min(t - started, 7) : (t - started) % (kind==='shirt-hierarchy'?8:5.5));
       };
       viewPosition.set(7,5,9); viewTarget.set(.2,.2,0);
-    } else if (kind === 'arm') {
-      arm();
+    } else if (kind === 'arm' || kind === 'arm-wave') {
+      arm(kind==='arm-wave');
       box([0,-1,0.7],[5,0.15,3.1],0x2f4953);
       const shape = new THREE.Shape();
       const outline = [[-0.6,-1],[-0.6,0.35],[-1.2,0],[-1.55,0.65],[-0.55,1.15],[-0.28,0.9],[0.28,0.9],[0.55,1.15],[1.55,0.65],[1.2,0],[0.6,0.35],[0.6,-1]];

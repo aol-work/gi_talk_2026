@@ -320,9 +320,9 @@ export const slides = [
     "title": "Danke!",
     "lead": "Vielen Dank für eure Aufmerksamkeit.",
     "points": [],
-    "scene": "arm",
+    "scene": "arm-wave",
     "label": "VIELEN DANK",
-    "notes": "Vielen Dank für die Aufmerksamkeit. Fragen und Austausch willkommen."
+    "notes": "Vielen Dank für die Aufmerksamkeit. Fragen und Austausch willkommen. Der winkende Roboter ist eine Animation."
   },
 ];
 

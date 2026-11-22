@@ -7,7 +7,7 @@ test('deep links select slides and handle invalid or out-of-range hashes', () =>
   for(const hash of ['', '#0', '#-2', '#foo', '#2.5', '#3garbage']) assert.equal(indexFromHash(hash,12),0);
 });
 test('draft slides have complete presentation content and known scenes',()=>{
-  const scenes=new Set(['shirt','shirt-smash','shirt-reasons','shirt-requirements','shirt-output','shirt-hierarchy','shirt-probability','ironing-wireframe','pipeline','arm','loop','diffusion','vla','world','cameras']);
+  const scenes=new Set(['shirt','shirt-smash','shirt-reasons','shirt-requirements','shirt-output','shirt-hierarchy','shirt-probability','ironing-wireframe','pipeline','arm','arm-wave','loop','diffusion','vla','world','cameras']);
   for(const slide of slides) {
     for(const key of ['title','section','notes','label']) assert.ok(slide[key]?.trim());
     assert.ok(Array.isArray(slide.points));
