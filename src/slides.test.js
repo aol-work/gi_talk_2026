@@ -11,7 +11,7 @@ test('draft slides have complete presentation content and known scenes',()=>{
   for(const slide of slides) {
     for(const key of ['title','section','notes','label']) assert.ok(slide[key]?.trim());
     assert.ok(Array.isArray(slide.points));
-    if (!['title', 'carousel', 'agenda'].includes(slide.layout)) assert.ok(slide.lead?.trim()); assert.ok(scenes.has(slide.scene));
+    if (!['title', 'carousel', 'agenda', 'about-me'].includes(slide.layout)) assert.ok(slide.lead?.trim()); assert.ok(scenes.has(slide.scene));
     for(const [,url] of slide.sources ?? []) assert.equal(new URL(url).protocol,'https:');
   }
 });

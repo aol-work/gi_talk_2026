@@ -15,13 +15,13 @@ export const slides = [
   },
   {
     layout:'about-me', section:'Vorstellung', title:'Über mich',
-    lead:'Alex - Software engineer turned vibe-roboticist',
+    lead:'',
     introItems:[
-      {text:'Softwareentwickler, z.B. "Linux on ChromeOS"'},
+      {text:'Ehemaliger Softwareentwickler, z.B. "Linux on ChromeOS"'},
       {text:'Seit 2023 Entwicklung eines multimodalen MoCap Suits an der TUM, Pivot in die Robotik vor 2 Jahren'},
       {text:'CAIO bei FORMOVE, gegründet Februar 2026'}
     ],
-    photo:{src:'/assets/alex-formove.JPG', alt:'Alex bei FORMOVE'},
+    photo:{src:'/assets/alex-formove.JPG', alt:'Alex bei FORMOVE', caption:'Alex – Software engineer turned vibe-roboticist'},
     points:[], scene:'arm', label:'VORSTELLUNG',
     notes:'Die Texte lassen sich in den introItems dieser Folie in src/slides.js bearbeiten. Das Foto bleibt bei allen Vorstellungspunkten sichtbar. Die Pfeiltasten wechseln durch die Punkte; danach folgt der Überblick.'
   },
@@ -31,9 +31,9 @@ export const slides = [
     agenda:[
       {title:'Warum ist Robotik anders?',detail:'Warum entwickeln sich KI-Systeme für Roboter anders als zum Beispiel LLMs?',visual:'world'},
       {title:'KI in der Robotersteuerung',detail:'Wie modellieren wir den Einsatz von KI in der Steuerung von Robotern?',visual:'interface'},
-      {title:'Modellvarianten',detail:'Welche groben Varianten von Robotermodellen gibt es?',visual:'models'},
+      {title:'Modellvarianten',detail:'Welche groben Varianten von KI-Modellen gibt es für die Robotersteuerung?',visual:'models'},
       {title:'Leistung heute',detail:'Wie gut funktionieren diese Modelle heute?',visual:'evaluation'},
-      {title:'Wie geht es weiter?',detail:'Welche Ideen könnten die Robotik weiterbringen?',visual:'future'}
+      {title:'Wie geht es weiter?',detail:'Welche Ideen könnten die KI in der Robotik weiterbringen?',visual:'future'}
     ],
     points:[], scene:'arm', label:'ÜBERBLICK',
     notes:'Die Agenda führt durch fünf Fragen: den Unterschied zwischen symbolischer KI und physischer Interaktion, die Eingabe-Ausgabe-Schnittstelle und Regelung, Modellvarianten, Evaluation und Ausblick. Die verbundenen Miniaturen stellen Folien der jeweiligen Abschnitte vereinfacht dar. Mit den Pfeilen oder den nummerierten Knöpfen durch die Themen wechseln.'

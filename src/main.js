@@ -499,7 +499,7 @@ function render() {
   scene?.setSlide(slide.scene==='shirt'?`shirt-intro-${ironingIntroStep}`:slide.scene);
   if(slide.layout==='about-me') {
     const gallery=element('div','','about-gallery');
-    const card=element('div','','about-photo');const img=document.createElement('img');img.src=slide.photo.src;img.alt=slide.photo.alt;card.append(img);gallery.append(card);
+    const card=element('div','','about-photo');const img=document.createElement('img');img.src=slide.photo.src;img.alt=slide.photo.alt;card.append(img);gallery.append(card,element('p',slide.photo.caption,'about-photo-caption'));
     $('visual').append(gallery);
   }
   if(slide.layout==='try-it') {
