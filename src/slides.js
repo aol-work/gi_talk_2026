@@ -366,6 +366,20 @@ export const slides = [
   },
 ];
 
+// Rückblick verwendet dieselben Fragen wie der Überblick.
+slides.splice(slides.findIndex(slide => slide.layout === 'try-it'), 0, {
+  layout:'agenda-recap', section:'Rückblick', title:'Fünf Fragen', lead:'', points:[], scene:'arm', label:'RÜCKBLICK',
+  agenda:slides[2].agenda,
+  answers:[
+    'Roboter müssen mit Unsicherheit, Kontakt und laufender Rückkopplung umgehen.',
+    'Ein Modell erhält Beobachtungen und Ziele und erzeugt Aktionen für einen Regelkreis.',
+    'Policies, Diffusion, VLA und World-Action Models beschreiben sich überlappende Ansätze.',
+    'Die Leistung hängt von Aufgabe und Test ab; Haushaltszuverlässigkeit bleibt eine Herausforderung.',
+    'Bessere Daten, Modelle und praktische Experimente können die Robotik weiterbringen.'
+  ],
+  notes:'Rückblick auf die fünf Fragen. Beim ersten Schritt wird „Fragen“ in der Überschrift durchgestrichen und „Antworten“ ergänzt; alle Kreise werden rot. Danach ersetzt jeder Schritt eine Frage durch ihre Antwort und färbt den zugehörigen Kreis grün. Die Antworten sind eine kurze Synthese des Vortrags.'
+});
+
 export function indexFromHash(hash, count) {
   const value = /^#([1-9]\d*)$/.exec(hash);
   return value ? Math.min(Number(value[1]) - 1, count - 1) : 0;

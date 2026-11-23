@@ -135,7 +135,7 @@ export const carouselText = {
     imageAlt: 'Ein freundlicher Roboter bügelt ein blaues Hemd in einem sonnigen Zuhause.',
     credit: 'Utopie · KI-generierte Illustration, keine Robotik-Demonstration',
   },
-  optimus: { nav: 'Tesla', label: 'Optimus', heading: 'Realität: Tesla' },
+  optimus: { nav: 'Tesla', label: 'Optimus', heading: 'Realität: Tesla (Beispiel)' },
   work: {
     nav: 'Echte Arbeit',
     label: 'Manuelle Arbeit in Deutschland',

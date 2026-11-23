@@ -31,6 +31,7 @@ let aboutMeStep = -1;
 let tryItStep = -1;
 let trainingStep = -1;
 let agendaStep = 0;
+let recapStep = 0;
 let classicStackStep = -1;
 let evaluationCardStep = -1;
 let worldIntroPointsVisible = 0;
@@ -81,7 +82,7 @@ function render() {
   $('presentation').classList.toggle('hierarchy-example-slide', slide.layout==='hierarchy-example');
   $('presentation').classList.toggle('try-it-slide', slide.layout==='try-it');
   $('presentation').classList.toggle('about-me-slide', slide.layout==='about-me');
-  $('presentation').classList.toggle('agenda-slide', slide.layout==='agenda');
+  $('presentation').classList.toggle('agenda-slide', ['agenda','agenda-recap'].includes(slide.layout));
   $('presentation').classList.toggle('training-slide', slide.layout==='training-pyramid');
   $('presentation').classList.toggle('center-main-content',['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Wer führt die RoboArena an?','Dieselben Modelle, gleicher Test','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slide.title)||slide.layout==='local-demo');
   $('presentation').classList.toggle('classic-stack-slide', slide.layout==='classic-stack');
@@ -97,6 +98,7 @@ function render() {
   const tryItVideo=$('visual').querySelector('.try-it-video');if(tryItVideo){tryItVideo.pause();tryItVideo.remove();}
   $('visual').querySelector('.about-gallery')?.remove();
   const heading = element('h1', slide.layout==='probability' ? 'Modell' : slide.scene === 'ironing-wireframe' ? 'Eingabe' : slide.focusGroup === 'output' ? 'Ausgabe' : slide.title);
+  if(slide.layout==='agenda-recap' && recapStep>0) heading.replaceChildren(document.createTextNode('Fünf '),element('span','Fragen','recap-struck'),document.createTextNode(' Antworten'));
   if (isTitle) {
     const [headline, subtitle] = slide.title.split('\n');
     heading.replaceChildren(element('span', headline, 'title-headline'), document.createTextNode(' '), element('span', subtitle, 'title-subtitle'));
@@ -252,10 +254,10 @@ function render() {
     });
     content.push(list);
   }
-  if(slide.layout==='agenda') {
+  if(['agenda','agenda-recap'].includes(slide.layout)) {
     const list=element('ul','','agenda-points');
     slide.agenda.forEach((item,index)=>{
-      const point=element('li','','agenda-point');point.append(element('span',String(index+1).padStart(2,'0'),'agenda-number'),element('span',item.detail));point.hidden=index>agendaStep;list.append(point);
+      const point=element('li','','agenda-point');const answered=slide.layout==='agenda-recap' && recapStep>index+1;const text=element('span',answered?slide.answers[index]:item.detail);const number=element('span',String(index+1).padStart(2,'0'),'agenda-number');if(slide.layout==='agenda-recap'&&recapStep>0)number.classList.add(answered?'recap-answered':'recap-unanswered');point.append(number,text);point.hidden=slide.layout==='agenda' && index>agendaStep;list.append(point);
     });
     content.push(list);
   }
@@ -540,6 +542,10 @@ function setAgendaStep(step){
 }
 function updateTrainingStep(){document.querySelectorAll('[data-training-index]').forEach(node=>{const index=Number(node.dataset.trainingIndex);node.classList.toggle('training-pending',index>trainingStep);node.classList.toggle('training-active',index===trainingStep);node.classList.toggle('training-dimmed',index<trainingStep);node.setAttribute('aria-hidden',String(index>trainingStep));});const overlay=document.querySelector('.training-cost-overlay');if(overlay){overlay.hidden=trainingStep<3;overlay.querySelector('.training-cost-check').hidden=trainingStep<4;overlay.querySelector('.training-cost-simple').hidden=trainingStep<5;}}
 function advance(direction) {
+  if(slides[current].layout==='agenda-recap'){
+    const next=recapStep+direction;
+    if(next>=0&&next<=slides[current].agenda.length+1){recapStep=next;render();return;}
+  }
   if(transitioningToModel) return;
   if(slides[current].layout==='training-pyramid'){
     const next=trainingStep+direction;
@@ -668,6 +674,7 @@ function go(index, step = 0, start = false) {
     trainingStep=backwards&&destination.layout==='training-pyramid'?destination.stages.length+2:-1;
     tryItStep=backwards&&destination.layout==='try-it'?destination.points.length-1:-1;
     agendaStep=backwards&&destination.layout==='agenda'?destination.agenda.length-1:0;
+    recapStep=backwards&&destination.layout==='agenda-recap'?destination.agenda.length+1:0;
     aboutMeStep=backwards&&destination.layout==='about-me'?destination.introItems.length-1:-1;
     probabilityStep=backwards&&destination.layout==='probability'?2:0;
     variantsStep=backwards&&destination.layout==='model-variants'?destination.variants.length:0;
