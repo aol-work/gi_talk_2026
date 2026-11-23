@@ -21,12 +21,11 @@ export function createDemoCard(slide) {
     make('span', localDemoText.play, 'demo-prompt-play'),
   );
   mediaFrame.append(video, promptOverlay);
-  const credit = make('figcaption', slide.video.credit);
   const buttons = make('div', '', 'video-controls');
   const toggle = make('button', localDemoText.play), stop = make('button', localDemoText.stop);
   const status = make('span'); status.setAttribute('role','status');
   const source = make('a', localDemoText.openVideo); source.href=slide.video.src;source.target='_blank';source.rel='noreferrer';
-  buttons.append(toggle,stop,status); figure.append(mediaFrame,credit,buttons,source);
+  buttons.append(toggle,stop,status); figure.append(mediaFrame,buttons,source);
   const explanation = make('div', '', 'demo-explanation');
   const observation = make('h2', slide.experiment.observation, 'demo-observation');
   const reveal = make('button', slide.experiment.revealHint, 'demo-reveal');

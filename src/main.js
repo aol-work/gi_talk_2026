@@ -115,7 +115,7 @@ function render() {
     const [headline, subtitle] = slide.title.split('\n');
     heading.replaceChildren(element('span', headline, 'title-headline'), document.createTextNode(' '), element('span', subtitle, 'title-subtitle'));
   }
-  const content = isTitle ? [heading] : [element('p', slide.section, 'eyebrow'), heading];
+  const content = [heading];
   let probabilityPanel;
   if (slide.layout === 'policy-survey' && policySurveyStep < 2) content.push(element('p', policySurveyStep === 0 ? 'Wir vereinfachen die Eingaben auf ein Minimum.' : slide.lead, 'lead'));
   else if (slide.lead && !slide.hideLead && !['policy-survey','vla-survey','world-survey','hierarchy'].includes(slide.layout)) content.push(element('p', slide.lead, 'lead'));
@@ -258,11 +258,11 @@ function render() {
     content.push(diagram);
   }
   if(slide.layout==='about-me') {
-    const list=element('div','','about-points');
+    const list=element('ul','','about-points');
     slide.introItems.forEach((item,index)=>{
-      const button=element('button','','about-point');button.type='button';button.hidden=index>aboutMeStep;button.setAttribute('aria-pressed',String(index===aboutMeStep));
-      button.append(element('span',String(index+1).padStart(2,'0'),'about-number'),element('span',item.text));
-      button.addEventListener('click',()=>{aboutMeStep=index;render();});list.append(button);
+      const point=element('li','');point.hidden=index>aboutMeStep;
+      const button=element('button',item.text,'about-point');button.type='button';button.setAttribute('aria-pressed',String(index===aboutMeStep));
+      button.addEventListener('click',()=>{aboutMeStep=index;render();});point.append(button);list.append(point);
     });
     content.push(list);
   }
@@ -271,24 +271,24 @@ function render() {
     const stage=element('div','','carousel-stage');
     slide.agenda.forEach((item,index)=>{
       const card=element('article','','carousel-card agenda-card');card.dataset.index=String(index);
-      card.append(element('h2',item.title));
+      card.append(element('h2',item.detail));
       const picture=element('div','','agenda-picture');const previews=element('div','','agenda-previews');
       agendaPreviews[item.visual].forEach(([slideTitle,kind],previewIndex)=>{
         if(previewIndex)previews.append(element('span','→','agenda-preview-arrow'));
         const referenced=slides.find(candidate=>candidate.title===slideTitle);
-        const mini=element('div','','agenda-mini-slide');mini.append(element('span',referenced?.section??'Vortrag','agenda-mini-section'),element('strong',referenced?.title.replaceAll('\n',' ')??slideTitle,'agenda-mini-title'));
+        const mini=element('div','','agenda-mini-slide');mini.append(element('strong',referenced?.title.replaceAll('\n',' ')??slideTitle,'agenda-mini-title'));
         const visual=element('div','',`agenda-mini-content agenda-mini-${kind}`);
         agendaPreviewContent[kind].forEach(label=>visual.append(element('span',label)));
         mini.append(visual);previews.append(mini);
       });picture.append(previews);
-      card.append(picture,element('p',item.detail,'agenda-detail'));stage.append(card);
+      card.append(picture);stage.append(card);
     });
     const nav=element('nav','','carousel-nav agenda-nav');nav.setAttribute('aria-label','Thema auswählen');
-    slide.agenda.forEach((item,index)=>{const button=element('button',`${index+1} · ${item.title}`);button.type='button';button.addEventListener('click',()=>setAgendaStep(index));nav.append(button);});
+    slide.agenda.forEach((item,index)=>{const button=element('button','','agenda-progress-step');button.type='button';button.setAttribute('aria-label',`${index+1} · ${item.title}`);button.addEventListener('click',()=>setAgendaStep(index));nav.append(button);});
     section.append(stage,nav);content.push(section);
   }
   if(slide.layout==='training-pyramid'){
-    const layout=element('div','','training-layout');const descriptions=element('div','','training-stages');const pyramid=element('div','','training-pyramid');pyramid.setAttribute('aria-label','Datenpyramide: von allgemeinen zu spezialisierten Daten');
+    const layout=element('div','','training-layout');const descriptions=element('div','','training-stages');const pyramidWrap=element('div','','training-pyramid-wrap');const pyramid=element('div','','training-pyramid');pyramid.setAttribute('aria-label','Datenpyramide: von allgemeinen zu spezialisierten Daten');
     slide.stages.forEach((stage,index)=>{
       const card=element('section','','training-stage');card.dataset.trainingIndex=String(index);card.append(element('h2',stage.title),element('p',stage.data,'training-data'),element('p',stage.detail,'training-detail'));descriptions.append(card);
       const tier=element('div',index===2?'Zieldaten':stage.data,`training-tier training-tier-${index+1}`);tier.dataset.trainingIndex=String(index);pyramid.prepend(tier);
@@ -300,12 +300,14 @@ function render() {
     check.lastChild.append(element('h2','Fine-Tuning ist teilweise auf Prosumer-Hardware möglich.'),element('p','Beispiel NVIDIA GR00T: mit angepasster Konfiguration auf einer RTX 4090; z. B. 30 Minuten eigene Demonstrationen als Ausgangspunkt.'));
     const simple=element('section','','training-cost-simple');simple.hidden=true;simple.append(element('span','✓','training-cost-symbol'),element('div','','training-cost-copy'));
     simple.lastChild.append(element('h2','Eine einfache Diffusion Policy lässt sich auf Consumer-Hardware trainieren.'),element('p','LeRobot-Richtwert: RTX 4090 / 3090 · etwa 2–4 Stunden für 5 Epochen mit ca. 50 Episoden.'));
-    overlay.append(warning,check,simple);layout.append(descriptions,pyramid,overlay);content.push(layout);
+    const quality=element('div','','training-axis training-axis-quality');quality.append(element('span','↑','training-axis-arrow'),element('span','Mehr Gewicht auf Qualität'));
+    const quantity=element('div','','training-axis training-axis-quantity');quantity.append(element('span','Mehr Gewicht auf Menge'),element('span','↓','training-axis-arrow'));
+    pyramidWrap.append(quality,pyramid,quantity);overlay.append(warning,check,simple);layout.append(descriptions,pyramidWrap,overlay);content.push(layout);
   }
   if (slide.layout === 'eval-leaderboard') {
     const figure=element('figure','','eval-leaderboard');
     const screenshot=document.createElement('img');screenshot.src=slide.image;screenshot.alt=slide.imageAlt;
-    figure.append(screenshot,element('figcaption',slide.imageCaption));content.push(figure);
+    figure.append(screenshot);content.push(figure);
   }
   if (slide.layout === 'eval-comparison') {
     const wrapper=element('div','','comparison-scroll');const table=element('table','','comparison-table');
@@ -314,7 +316,7 @@ function render() {
     const layout=element('div','','comparison-layout');const results=element('div','','comparison-results');results.append(wrapper,element('p',slide.comparisonNote,'comparison-note'));
     const example=element('figure','','comparison-example');
     const video=document.createElement('video');video.src='/assets/robotwin-stack-blocks-two.mp4';video.muted=true;video.loop=true;video.playsInline=true;video.controls=true;video.preload='auto';video.autoplay=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;video.setAttribute('aria-label','RoboTwin-Beispielvideo: Zwei Blöcke stapeln');
-    example.append(video,element('figcaption','RoboTwin 2.0 · ALOHA-AgileX (zwei Arme) · simulierte Beispielaufgabe; steuerndes Modell nicht ausgewiesen','comparison-example-caption'));
+    example.append(video);
     layout.append(results,example);content.push(layout);
   }
   if (slide.equation && slide.title === 'Modell') {
@@ -427,7 +429,7 @@ function render() {
           node.setAttribute('cx',layer[0]);node.setAttribute('cy',y);node.setAttribute('r','7');
           node.setAttribute('class',index===1?'mlp-node-hidden':'mlp-node-visible');svg.append(node);
         }));
-        figure.append(svg,element('figcaption','Schematisches MLP · drei Schichten'));
+        figure.append(svg);
         panel.append(figure);
         if(slide.title==='Modell')panel.append(element('div','?','io-question'));
       }
@@ -466,6 +468,8 @@ function render() {
       if(['Gründe','Anforderungen'].includes(slide.title)) {
         point.classList.add('reason-point');
         point.classList.toggle('is-current',index===reasonsStep);
+        point.style.visibility=index<=reasonsStep?'visible':'hidden';
+        point.setAttribute('aria-hidden',String(index>reasonsStep));
         point.setAttribute('aria-current',String(index===reasonsStep));
       }
       list.append(point);
@@ -485,7 +489,6 @@ function render() {
   if (slide.title === 'Modell') applyIoReveal();
   if(slide.scene==='ironing-wireframe') updateInputStep();
   if (isTitle) disposeTitleRobots = mountTitleRobots($('presentation'), heading.querySelector('.title-headline'));
-  $('visual-label').textContent=slide.label;
   $('position').textContent=`${String(current+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
   $('progress').style.width=`${(current+1)/slides.length*100}%`;
   $('previous').disabled=current===0 && !(slide.layout==='about-me'&&aboutMeStep>0); $('next').disabled=current===slides.length-1;
@@ -522,7 +525,7 @@ function render() {
     const reference=element('div','','human-camera-reference');reference.hidden=true;
     reference.innerHTML='<svg viewBox="0 0 140 180" aria-hidden="true"><g fill="none" stroke="#57b88f" stroke-width="2"><circle cx="70" cy="25" r="15"/><path d="M70 40 L70 105 M70 53 L40 78 L26 104 M70 53 L100 78 L114 104 M70 105 L48 151 M70 105 L92 151 M47 58 L93 58 L87 103 L53 103 Z"/></g><g fill="#ffb36c"><circle data-location="0" cx="18" cy="35" r="6"/><circle data-location="1" cx="114" cy="104" r="6"/><circle data-location="2" cx="70" cy="14" r="6"/><circle data-location="3" cx="70" cy="70" r="6"/><circle data-location="4" cx="18" cy="35" r="8"/></g></svg>';
     const label=element('span','','human-camera-label');const preview=document.createElement('canvas');preview.className='camera-view-preview';preview.width=240;preview.height=150;preview.setAttribute('aria-label','Schematische Ansicht der ausgewählten Kamera');
-    const caption=element('small','Kameraansicht · schematisch','camera-view-caption');reference.append(label,preview,caption);$('visual').append(reference);
+    reference.append(label,preview);$('visual').append(reference);
   }
   if(slide.focusGroup==='output'){
     const matrix=element('div','','latent-matrix');matrix.hidden=true;matrix.setAttribute('aria-label','Schematische Darstellung einer latenten Repräsentation');
@@ -748,13 +751,15 @@ function updateInputStep(){
   const representations=document.querySelector('.input-3d-words');if(representations){representations.hidden=stage.word!=='3D-Eingabe';representations.querySelectorAll('span').forEach(node=>node.classList.toggle('active',node.textContent===stage.representation));}
   const overlay=document.querySelector('.input-visual-overlay');if(overlay){overlay.hidden=!(stage.word==='Sprache'||stage.word==='Zielbild'||stage.word==='Task Demonstrationen'||stage.representation);overlay.textContent=stage.word==='Sprache'?'„Greife das Bügeleisen.“':stage.word==='Zielbild'?'Zielbild · schematisch':stage.word==='Task Demonstrationen'?'Erfolgreiches Greifen · illustrative Demonstration':stage.representation==='Strukturierte Szene'?'Objekte: Tisch · Hemd · Bügeleisen · Roboter':stage.representation?`${stage.representation}`:'';}
   scene?.setInputRepresentation(stage.representation ?? null,stage.word==='Zielbild'?'image':stage.word==='Task Demonstrationen'?'demonstration':null);
-  const figure=document.querySelector('.human-camera-reference');if(figure){figure.hidden=stage.camera==null;figure.querySelector('.human-camera-label').textContent=stage.camera==null?'':cameraViews[stage.camera].name;figure.querySelector('.camera-view-caption').textContent=stage.camera===4?'Perspektive · keine Tiefenkarte':'Kameraansicht · schematisch';figure.querySelectorAll('[data-location]').forEach(node=>node.classList.toggle('active',node.dataset.location===String(stage.camera)));}
+  const figure=document.querySelector('.human-camera-reference');if(figure){figure.hidden=stage.camera==null;figure.querySelector('.human-camera-label').textContent=stage.camera==null?'':cameraViews[stage.camera].name;figure.querySelectorAll('[data-location]').forEach(node=>node.classList.toggle('active',node.dataset.location===String(stage.camera)));}
   scene?.setInputCamera(stage.camera ?? -1);
   scene?.setInputKinematics(inputKinematicMode(stage.word));
 }
 function updateReasonsHighlight(direction=1) {
   document.querySelectorAll('.reason-point').forEach((point,index)=>{
     const active=index===reasonsStep;
+    point.style.visibility=index<=reasonsStep?'visible':'hidden';
+    point.setAttribute('aria-hidden',String(index>reasonsStep));
     point.classList.toggle('is-current',active);
     point.setAttribute('aria-current',String(active));
   });
@@ -806,7 +811,7 @@ function alignInputMiddleware(){
 }
 window.addEventListener('resize',alignInputMiddleware);
 slides.forEach((slide,i)=>{
-  const button=element('button',''); button.append(element('span',String(i+1).padStart(2,'0')),element('strong',slide.title.replace('\n',' ')),element('small',slide.section));
+  const button=element('button',''); button.append(element('span',String(i+1).padStart(2,'0')),element('strong',slide.title.replace('\n',' ')));
   button.addEventListener('click',()=>{go(i);picker.close();}); $('slide-grid').append(button);
 });
 function toggleOverview() { if(picker.open) picker.close(); else {picker.showModal();$('slide-grid').children[current].focus();} }

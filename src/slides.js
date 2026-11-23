@@ -15,7 +15,7 @@ export const slides = [
   },
   {
     layout:'about-me', section:'Vorstellung', title:'Über mich',
-    lead:'Software engineer turned vibe-roboticist',
+    lead:'Alex - Software engineer turned vibe-roboticist',
     introItems:[
       {text:'Softwareentwickler, z.B. "Linux on ChromeOS"'},
       {text:'Seit 2023 Entwicklung eines multimodalen MoCap Suits an der TUM, Pivot in die Robotik vor 2 Jahren'},
@@ -26,8 +26,8 @@ export const slides = [
     notes:'Die Texte lassen sich in den introItems dieser Folie in src/slides.js bearbeiten. Das Foto bleibt bei allen Vorstellungspunkten sichtbar. Die Pfeiltasten wechseln durch die Punkte; danach folgt der Überblick.'
   },
   {
-    layout:'agenda', section:'Überblick', title:'Was erwartet euch?',
-    lead:'Fünf Fragen führen uns durch den Vortrag.',
+    layout:'agenda', section:'Überblick', title:'Fünf Fragen',
+    lead:'',
     agenda:[
       {title:'Warum ist Robotik anders?',detail:'Warum entwickeln sich KI-Systeme für Roboter anders als zum Beispiel LLMs?',visual:'world'},
       {title:'KI in der Robotersteuerung',detail:'Wie modellieren wir den Einsatz von KI in der Steuerung von Robotern?',visual:'interface'},
@@ -180,9 +180,9 @@ export const slides = [
     layout:'training-pyramid', section:'Training', title:'Wie trainieren wir die Modelle?',
     lead:'Üblicherweise Gradient Descent und Self-Supervised Learning. Die Modelle lernen häufig durch Imitation und nutzen vortrainierte Backbones zur Generalisierung.',
     stages:[
-      {title:'1 · Backbone vortrainieren',data:'Internet-Scale-Daten: Bilder, Sprache oder Videos',detail:'Häufig wird ein bereits vortrainiertes Modell übernommen.'},
+      {title:'1 · Backbone vortrainieren',data:'Internet-Scale-Daten: Bilder, Sprache oder Videos',detail:'Meist wird ein bereits vortrainiertes Modell übernommen und nur noch gefinetuned.'},
       {title:'2 · Robotik trainieren',data:'Robotik-Datensätze mit Beobachtungen und Aktionen',detail:'Die Gewichte des Backbones werden "gefreezed" und nicht geupdated.'},
-      {title:'3 · Fine-Tuning',data:'Gezielt aufgenommene Daten für Roboter und Aufgabe',detail:'Oft direkt mit dem Zielroboter aufgezeichnet.'}
+      {title:'3 · Fine-Tuning',data:'Gezielt aufgenommene Daten für Roboter und Aufgabe',detail:'Oft direkt mit dem Zielroboter aufgezeichnet, backbone freeze oder LoRA training.'}
     ],
     points:[], scene:'arm', label:'TRAINING',
     notes:'Die Pyramide ist ein vereinfachtes Beispiel für ein häufiges Vorgehen, kein Pflichtrezept und keine quantitative Darstellung der Datensatzgrößen. Erstens wird ein VLM- oder Video-Backbone häufig aus bereits auf Internet-Daten vortrainierten Gewichten übernommen, statt ihn selbst erneut vorzutrainieren. Zweitens wird mit Robotik-Demonstrationen eine Policy gelernt, etwa ein Action Expert; je nach Methode werden dabei auch Backbone-Gewichte angepasst. Drittens kann das Modell mit gezielt gesammelten Demonstrationen für eine bestimmte Aufgabe und Roboterplattform feinabgestimmt werden. Daten können vom Zielroboter oder einer passenden Plattform stammen; Fine-Tuning ist nicht bei jedem Ansatz zwingend. π₀ verbindet einen vortrainierten PaliGemma-Backbone mit Robotik-Pretraining und aufgabenspezifischem Post-Training. Das π₀-Paper nennt über 10.000 Stunden Roboterdaten, aber keine GPU-Stunden für das Training. Als dokumentierte Größenordnung nutzt das Overlay daher OpenVLA: 21.500 A100-Stunden für das Robotik-Training des gesamten Modells ausgehend von einem vortrainierten VLM, nicht isoliert für einen Action Head und nicht für π₀. Das Paper nennt 64 A100 für 14 Tage; die Projektseite nennt 15 Tage. NVIDIA nennt eine RTX 4090 als minimale Hardware für Post-Training von GR00T N1 und dokumentiert GR00T N1.5 auf dem SO-101. Bei anderen Versionen kann eine speichersparende Konfiguration nötig sein; das aktuelle Repository empfiehlt für N1.7 mindestens 40 GB VRAM. Eine halbe Stunde eigener Demonstrationen ist ein möglicher Ausgangspunkt nach Angabe des Vortragenden, keine allgemein belegte Mindestmenge oder Erfolgsgarantie. Datenmenge, Qualität, Aufgabe und Modellversion bestimmen den Aufwand; Datendauer ist nicht Trainingsdauer. Der LeRobot-Hardwareleitfaden nennt für Diffusion Policy auf einer RTX 4090 oder 3090 als groben Richtwert 2–4 Stunden für fünf Epochen mit etwa 50 Episoden; die Laufzeit hängt stark von Daten, Modell und Konfiguration ab und garantiert keine bestimmte Erfolgsrate.',

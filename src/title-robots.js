@@ -162,7 +162,8 @@ export function mountTitleRobots(container, heading) {
       const front = i % 2;
       const phase = stride + (front ^ (i > 1) ? Math.PI : 0);
       const hip = { x: front ? 16 : -18, y: -25 };
-      const footX = hip.x + Math.cos(phase) * 10;
+      // Während der Standphase (sin ≤ 0) bewegt sich der Fuß relativ zum Körper nach hinten.
+      const footX = hip.x - Math.cos(phase) * 10;
       const foot = { x: footX, y: (groundY(dogX + footX * scale * facing) - dogY) / scale - 1.75 - Math.max(0, Math.sin(phase)) * 8 };
       limb(leg, hip, foot, front ? -7 : 7);
     });

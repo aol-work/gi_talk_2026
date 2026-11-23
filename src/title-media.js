@@ -13,11 +13,11 @@ export function createTitleMedia({ initialStep = 0, onChange = () => {}, onVideo
   section.setAttribute('aria-roledescription', carouselText.role);
   // Markup describes layout only. All editable copy is in texts.js.
   const layouts = {
-    vibe: `<div class="title-media-frame coding-collage" data-label="vibe.imageAlt"></div><p class="coding-caption" data-text="vibe.tag"></p>`,
-    proof: `<div class="title-media-frame research-collage science-collage" data-label="proof.imageAlt"></div><p class="media-credit" data-text="proof.credit"></p>`,
-    singularity: `<div class="title-media-frame research-collage takeoff-collage" data-label="singularity.imageAlt"><figure class="takeoff-graph"><img data-image="singularity" data-alt="singularity.graphAlt"></figure></div><p class="media-credit" data-text="singularity.credit"></p>`,
-    work: `<div class="title-media-frame research-collage work-collage" data-label="work.imageAlt"></div><p class="media-credit" data-text="work.credit"></p>`,
-    utopia: `<div class="title-media-frame"><img class="utopia-image" src="/assets/robot-utopia.png" data-alt="utopia.imageAlt"></div><p class="media-credit" data-text="utopia.credit"></p>`,
+    vibe: `<div class="title-media-frame coding-collage" data-label="vibe.imageAlt"></div>`,
+    proof: `<div class="title-media-frame research-collage science-collage" data-label="proof.imageAlt"></div>`,
+    singularity: `<div class="title-media-frame research-collage takeoff-collage" data-label="singularity.imageAlt"><figure class="takeoff-graph"><img data-image="singularity" data-alt="singularity.graphAlt"></figure></div>`,
+    work: `<div class="title-media-frame research-collage work-collage" data-label="work.imageAlt"></div>`,
+    utopia: `<div class="title-media-frame"><img class="utopia-image" src="/assets/robot-utopia.png" data-alt="utopia.imageAlt"></div>`,
   };
   section.innerHTML = `<div class="proof-atmosphere" aria-hidden="true"></div><div class="carousel-stage"></div><nav class="carousel-nav" data-label="picker"></nav><p class="carousel-status" aria-live="polite" aria-atomic="true"></p>`;
   carouselText.formulas.forEach(formula => {
@@ -29,7 +29,7 @@ export function createTitleMedia({ initialStep = 0, onChange = () => {}, onVideo
     card.className = `carousel-card ${videoMedia[id] ? 'reality' : id === 'utopia' ? 'utopia' : `${id}-card`}`;
     card.setAttribute('aria-label', formatText(carouselText.cardLabel, {number:i+1,total:carouselOrder.length,title:carouselText[id].label}));
     const heading = document.createElement('h2'); heading.textContent = carouselText[id].heading;
-    card.innerHTML = layouts[id] ?? `<div class="title-media-frame video-frame" data-video="${id}"></div><p class="media-credit"></p>`;
+    card.innerHTML = layouts[id] ?? `<div class="title-media-frame video-frame" data-video="${id}"></div>`;
     card.prepend(heading); section.querySelector('.carousel-stage').append(card);
   });
   carouselText.vibe.tools.forEach(tool => {
@@ -74,11 +74,6 @@ export function createTitleMedia({ initialStep = 0, onChange = () => {}, onVideo
   const videos = new Map();
   section.querySelectorAll('[data-video]').forEach(frame => {
     const media = titleMedia[frame.dataset.video];
-    const link = document.createElement('a');
-    link.href = `https://www.youtube.com/watch?v=${media.id}`;
-    link.textContent = `${media.credit} ↗`;
-    link.target = '_blank'; link.rel = 'noreferrer';
-    frame.nextElementSibling.append(link);
     videos.set(frame, mountVideoControls(frame, media, (...args) => {
       if (cards[step].contains(frame) && media.fallScope !== 'none') onVideoTime(...args);
     }));

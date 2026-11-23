@@ -628,6 +628,7 @@ main#presentation.center-main-content.local-demo-slide > #copy{max-width:none}.c
 .training-layout{position:relative}.training-cost-overlay{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:clamp(14px,2vw,28px);border:1px solid #6f7469;border-radius:12px;background:#101b22f5;box-shadow:0 18px 60px #0008}.training-cost-warning,.training-cost-check{display:flex;align-items:flex-start;gap:clamp(12px,1.5vw,24px);padding:clamp(12px,1.4vw,22px);border:1px solid;border-radius:8px}.training-cost-warning{border-color:#db8b65;background:#302019;color:#ffb58e}.training-cost-check{border-color:#6cc998;background:#172f28;color:#a0f0cf}.training-cost-symbol{font-size:clamp(28px,3vw,46px);line-height:1}.training-cost-copy h2{font-size:clamp(16px,1.5vw,23px);font-weight:600;line-height:1.25}.training-cost-copy p{font-size:clamp(13px,1.1vw,17px);line-height:1.3;margin:8px 0 0;color:#e8eeed}@media(max-width:800px){.training-cost-overlay{inset:0;padding:12px}.training-cost-warning,.training-cost-check{padding:10px}.training-cost-copy h2{font-size:16px}.training-cost-copy p{font-size:13px}}
 .training-tier-3{width:46%;clip-path:polygon(50% 0,100% 100%,0 100%);align-items:end;padding:32px 10% 12px;font-size:clamp(10px,.85vw,14px)}
 .training-cost-overlay{gap:8px;padding:clamp(10px,1.2vw,18px)}.training-cost-warning,.training-cost-check,.training-cost-simple{display:flex;align-items:flex-start;gap:clamp(10px,1.2vw,18px);padding:clamp(8px,1vw,15px);border:1px solid;border-radius:8px}.training-cost-check{border-color:#dfc56e;background:#38311a;color:#f2dc82}.training-cost-simple{border-color:#6cc998;background:#172f28;color:#a0f0cf}.training-cost-copy p{margin-top:5px}.training-cost-symbol{font-size:clamp(24px,2.5vw,36px)}
+.training-pyramid-wrap{display:grid;grid-template-columns:clamp(55px,6vw,100px) minmax(0,1fr) clamp(55px,6vw,100px);gap:clamp(4px,.6vw,10px);align-items:stretch;width:100%;max-width:720px;margin:auto}.training-axis{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:clamp(11px,.9vw,15px);line-height:1.25;color:#a7b9b6}.training-axis-arrow{font-size:clamp(42px,5vw,70px);line-height:1;color:#a0f0cf}.training-axis-quality .training-axis-arrow{color:#ffb58e}@media(max-width:800px){.training-pyramid-wrap{max-width:600px}.training-axis{font-size:11px}}
 .world-arrival{animation:world-arrive .55s ease-out both}
 @keyframes world-arrive{from{transform:translateX(35%);opacity:0}to{transform:translateX(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.world-arrival{animation:none}}
@@ -637,3 +638,26 @@ main#presentation.center-main-content.local-demo-slide > #copy{max-width:none}.c
 .latent-column{width:1.2em;word-break:break-all;color:#80ffc1;text-shadow:0 0 9px #47ff9b;font:clamp(11px,1.05vw,17px)/1.35 monospace;opacity:.65;animation:latent-fall calc(3.5s + var(--column)*.12s) linear infinite;animation-delay:calc(var(--column)*-.31s)}
 @keyframes latent-fall{from{transform:translateY(-45%)}to{transform:translateY(100%)}}
 @media(prefers-reduced-motion:reduce){.latent-column{animation:none;opacity:.45}}
+
+.reasons-points .reason-point,.try-it-point,.classic-points li,.training-dimmed{opacity:1;color:#e8eeed}
+.about-points{display:block;max-width:650px}.about-point,.about-point[aria-pressed=true]{display:inline;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:left}.about-point:hover{background:none;color:inherit}
+main#presentation li{font-size:clamp(18px,1.5vw,26px)}
+.agenda-nav{display:flex;justify-content:center;gap:8px;margin:18px auto 0}.agenda-nav .agenda-progress-step{width:clamp(36px,6vw,78px);height:8px;min-height:8px;padding:0;border:0;border-radius:999px;background:#35534b;transition:background .25s,box-shadow .25s}.agenda-nav .agenda-progress-step[aria-current=true]{background:#a0f0cf;box-shadow:0 0 8px #80eebc,0 0 20px #52cc9277}.agenda-nav .agenda-progress-step:hover{background:#80dcb2}
+.agenda-slide h1{margin-bottom:28px}
+/* Einheitliche Größe für die Hauptüberschriften aller Folien. */
+main#presentation > #copy > h1{font-size:clamp(36px,4.4vw,78px)}
+main#presentation > #copy > h1 .title-headline,main#presentation > #copy > h1 .title-subtitle{font-size:inherit}
+@media(max-width:800px){main#presentation > #copy > h1{font-size:clamp(36px,7vw,58px)}}
+@media(min-width:801px){
+  .about-me-slide #visual{height:clamp(340px,68vh,900px)}
+  .about-me-slide .about-gallery{inset:0 3%}
+  .about-me-slide .about-photo{width:88%;height:94%}
+  .agenda-gallery .carousel-stage{height:clamp(360px,55vh,720px)}
+  .agenda-picture{height:clamp(220px,43vh,560px)}
+}
+@media(max-width:800px){
+  .about-me-slide #visual{height:clamp(310px,50vh,600px)}
+  .about-me-slide .about-photo{height:95%;width:85%}
+  .agenda-gallery .carousel-stage{height:clamp(360px,48vh,560px)}
+  .agenda-picture{height:clamp(235px,34vh,420px)}
+}
