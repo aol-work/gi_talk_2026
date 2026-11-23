@@ -660,7 +660,7 @@ function go(index, step = 0, start = false) {
   const target=Math.max(0,Math.min(slides.length-1,index));
   const fromLayout=slides[current].layout,toLayout=slides[target].layout;
   const reverseTransition=target<current;
-  const slideBetweenIntroAndCarousel=!start && ((fromLayout==='about-me'&&toLayout==='agenda')||(fromLayout==='agenda'&&toLayout==='about-me')||(fromLayout==='agenda'&&toLayout==='carousel')||(fromLayout==='carousel'&&toLayout==='agenda'));
+  const slideBetweenIntroAndCarousel=!start && ((fromLayout==='about-me'&&toLayout==='agenda')||(fromLayout==='agenda'&&toLayout==='about-me')||(fromLayout==='agenda'&&toLayout==='carousel')||(fromLayout==='carousel'&&toLayout==='agenda')||(current===3&&target===4)||(current===4&&target===3));
   const animateIntro=slideBetweenIntroAndCarousel && typeof document.startViewTransition==='function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (index !== current) {
     const backwards=index<current && !start;
