@@ -31,20 +31,6 @@ let aboutMeStep = -1;
 let tryItStep = -1;
 let trainingStep = -1;
 let agendaStep = 0;
-const agendaPreviews={
-  world:[['Mathe ist leicht.\nBügeln ist schwer?','question'],['Gründe','reasons'],['Anforderungen','requirements']],
-  interface:[['Klassische Robotersteuerung','stack'],['Modell','io'],['Eingabe','input']],
-  models:[['Einfache Action Policies','policy'],['Vision–Language–Action','vla'],['World-Action Models','world']],
-  evaluation:[['Wie evaluieren wir die Modelle?','tests'],['Erfolg hängt vom Test ab','bars'],['Was bedeuten 90 % im Alltag?','reliability']],
-  future:[['Wie geht es weiter?','outlook'],['Back to LLMs','demo'],['Probiert es selbst aus!','try']]
-};
-const agendaPreviewContent={
-  question:['Mathe','Bügeln?'],reasons:['Unsicherheit','Kontakt','Feedback'],requirements:['Wahrnehmen','Handeln','Anpassen'],
-  stack:['Wahrnehmung','Aufgabenplanung','Bewegungsplanung'],io:['Eingabe','Modell','Ausgabe'],input:['Ist-Zustand','Zielzustand'],
-  policy:['ACT','Diffusion'],vla:['Bild + Sprache','Aktionen'],world:['Beobachtung','Welt + Aktion'],
-  tests:['Arena','Benchmark','Originalarbeit'],bars:['Diffusion Policy','VPP'],arena:['RoboArena','Policy Leaderboard'],
-  reliability:['90 %','Zehn Schritte'],outlook:['Multimodalität','Backbones','Daten'],demo:['Astra','Roboterarm'],try:['SO-101','LeRobot']
-};
 let classicStackStep = -1;
 let evaluationCardStep = -1;
 let worldIntroPointsVisible = 0;
@@ -267,25 +253,11 @@ function render() {
     content.push(list);
   }
   if(slide.layout==='agenda') {
-    const section=element('section','','agenda-gallery');section.setAttribute('aria-label','Themen des Vortrags');
-    const stage=element('div','','carousel-stage');
+    const list=element('ul','','agenda-points');
     slide.agenda.forEach((item,index)=>{
-      const card=element('article','','carousel-card agenda-card');card.dataset.index=String(index);
-      card.append(element('h2',item.detail));
-      const picture=element('div','','agenda-picture');const previews=element('div','','agenda-previews');
-      agendaPreviews[item.visual].forEach(([slideTitle,kind],previewIndex)=>{
-        if(previewIndex)previews.append(element('span','→','agenda-preview-arrow'));
-        const referenced=slides.find(candidate=>candidate.title===slideTitle);
-        const mini=element('div','','agenda-mini-slide');mini.append(element('strong',referenced?.title.replaceAll('\n',' ')??slideTitle,'agenda-mini-title'));
-        const visual=element('div','',`agenda-mini-content agenda-mini-${kind}`);
-        agendaPreviewContent[kind].forEach(label=>visual.append(element('span',label)));
-        mini.append(visual);previews.append(mini);
-      });picture.append(previews);
-      card.append(picture);stage.append(card);
+      const point=element('li','','agenda-point');point.append(element('span',String(index+1).padStart(2,'0'),'agenda-number'),element('span',item.detail));point.hidden=index>agendaStep;list.append(point);
     });
-    const nav=element('nav','','carousel-nav agenda-nav');nav.setAttribute('aria-label','Thema auswählen');
-    slide.agenda.forEach((item,index)=>{const button=element('button','','agenda-progress-step');button.type='button';button.setAttribute('aria-label',`${index+1} · ${item.title}`);button.addEventListener('click',()=>setAgendaStep(index));nav.append(button);});
-    section.append(stage,nav);content.push(section);
+    content.push(list);
   }
   if(slide.layout==='training-pyramid'){
     const layout=element('div','','training-layout');const descriptions=element('div','','training-stages');const pyramidWrap=element('div','','training-pyramid-wrap');const pyramid=element('div','','training-pyramid');pyramid.setAttribute('aria-label','Datenpyramide: von allgemeinen zu spezialisierten Daten');
@@ -564,8 +536,7 @@ function render() {
 }
 function setAgendaStep(step){
   agendaStep=step;
-  document.querySelectorAll('.agenda-card').forEach((card,index)=>{card.style.setProperty('--offset',String(index-step));card.classList.toggle('is-active',index===step);card.setAttribute('aria-hidden',String(index!==step));});
-  document.querySelectorAll('.agenda-nav button').forEach((button,index)=>button.setAttribute('aria-current',String(index===step)));
+  document.querySelectorAll('.agenda-point').forEach((point,index)=>{point.hidden=index>step;});
 }
 function updateTrainingStep(){document.querySelectorAll('[data-training-index]').forEach(node=>{const index=Number(node.dataset.trainingIndex);node.classList.toggle('training-pending',index>trainingStep);node.classList.toggle('training-active',index===trainingStep);node.classList.toggle('training-dimmed',index<trainingStep);node.setAttribute('aria-hidden',String(index>trainingStep));});const overlay=document.querySelector('.training-cost-overlay');if(overlay){overlay.hidden=trainingStep<3;overlay.querySelector('.training-cost-check').hidden=trainingStep<4;overlay.querySelector('.training-cost-simple').hidden=trainingStep<5;}}
 function advance(direction) {
@@ -688,7 +659,8 @@ function advance(direction) {
 function go(index, step = 0, start = false) {
   const target=Math.max(0,Math.min(slides.length-1,index));
   const fromLayout=slides[current].layout,toLayout=slides[target].layout;
-  const slideBetweenIntroAndCarousel=!start && ((fromLayout==='about-me'&&toLayout==='agenda')||(fromLayout==='agenda'&&toLayout==='about-me'));
+  const reverseTransition=target<current;
+  const slideBetweenIntroAndCarousel=!start && ((fromLayout==='about-me'&&toLayout==='agenda')||(fromLayout==='agenda'&&toLayout==='about-me')||(fromLayout==='agenda'&&toLayout==='carousel')||(fromLayout==='carousel'&&toLayout==='agenda'));
   const animateIntro=slideBetweenIntroAndCarousel && typeof document.startViewTransition==='function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (index !== current) {
     const backwards=index<current && !start;
@@ -716,7 +688,7 @@ function go(index, step = 0, start = false) {
   titleStep = step;
   current=target;
   if(animateIntro){
-    const root=document.documentElement;root.classList.add('intro-slide-transition');root.classList.toggle('intro-slide-reverse',toLayout==='about-me');
+    const root=document.documentElement;root.classList.add('intro-slide-transition');root.classList.toggle('intro-slide-reverse',reverseTransition);
     const transition=document.startViewTransition(()=>{history.pushState(null,'',`#${current+1}`);render();});
     transition.finished.finally(()=>root.classList.remove('intro-slide-transition','intro-slide-reverse'));
     return;

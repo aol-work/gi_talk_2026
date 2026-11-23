@@ -91,7 +91,7 @@ export function mountLocalDemo(slide) {
   const status=document.createElement('p');status.className='carousel-status';status.setAttribute('aria-live','polite');
   const cards=slide.attempts.map(attempt=>createDemoCard(attempt));
   const buttons=slide.attempts.map((attempt,i)=>{
-    const button=document.createElement('button');button.textContent=attempt.label;
+    const button=document.createElement('button');button.className='carousel-progress-step';button.setAttribute('aria-label',attempt.label);
     button.onclick=()=>select(i);nav.append(button);return button;
   });
   cards.forEach(card=>viewport.append(card.element));element.append(viewport,nav,status);

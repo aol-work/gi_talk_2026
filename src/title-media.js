@@ -66,7 +66,8 @@ export function createTitleMedia({ initialStep = 0, onChange = () => {}, onVideo
 
   const buttons = labels.map((label, i) => {
     const button = document.createElement('button');
-    button.textContent = `${String(i + 1).padStart(2, '0')} / ${label}`;
+    button.className = 'carousel-progress-step';
+    button.setAttribute('aria-label', `${i + 1} · ${label}`);
     button.addEventListener('click', () => setStep(i));
     nav.append(button);
     return button;
