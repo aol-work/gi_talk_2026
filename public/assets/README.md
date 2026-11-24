@@ -76,4 +76,6 @@ Die Angaben **90 Minuten** und **30 Euro** sowie Software zur Abstandsschätzung
 ## Zweiter Astra-Versuch
 `astra-robot-demo-v2.mp4` wurde vom Nutzer im Projekt bereitgestellt und als zweite Station des Versuchskarussells eingebunden. Metadaten: H.264, 1920 × 1080, 21 Sekunden, keine Tonspur. `astra-robot-demo-v2-poster.jpg` ist ein verkleinerter Frame aus Sekunde 2. Beide Videos wurden vollständig mit FFmpeg dekodiert; Browserwiedergabe wurde nicht verifiziert.
 
+`tesla-optimus-miami.mp4` ist der lokal gespeicherte Cybernews-Clip (Quelle: https://www.youtube.com/watch?v=ZKHJH2QW9yQ). Die heruntergeladene Datei dauert rund 8,3 Sekunden; `tesla-optimus-miami.jpg` ist ein daraus extrahiertes Vorschaubild.
+
 Aussage des Vortragenden: Der zweite Versuch ging **5-mal schneller**, weil der Basiscode bereits vorhanden war. Der Faktor bezieht sich auf den Versuch, nicht auf eine beschleunigte Videowiedergabe. Keine Kosten für Versuch 2 genannt oder abgeleitet. Der Prompt von Versuch 2 ergänzt „Nutze den Code vom letzten Mal.“ Laut Vortragendem zeigt Astra in diesem Durchlauf Korrekturverhalten, nachdem der Würfel einmal herunterfällt; das steht nur in den Notizen und wurde hier nicht anhand des Videos geprüft. Texte und Dateipfade: `src/slides.js` → `attempts`.

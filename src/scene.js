@@ -123,11 +123,17 @@ export function createScene(canvas) {
     if(wave){
       const pivot=new THREE.Group();pivot.position.set(...joints[2]);group.add(pivot);group.updateMatrixWorld(true);
       [jointMeshes[3],links[2],palm,...fingers].forEach(part=>pivot.attach(part));
-      tick=t=>{pivot.rotation.z=reduced.matches?1.3:1.3+Math.sin(t*2.8)*.45;};
+      const upright=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),1.3);
+      const facing=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-Math.PI/2);
+      const sideways=new THREE.Quaternion();
+      tick=t=>{
+        sideways.setFromAxisAngle(new THREE.Vector3(0,0,1),reduced.matches?0:Math.sin(t*2.8)*.45);
+        pivot.quaternion.copy(sideways).multiply(facing).multiply(upright);
+      };
     }
   }
   function addWavingPerson(){
-    const person=new THREE.Group();person.position.set(2.35,-1.2,-.55);person.scale.setScalar(.85);group.add(person);
+    const person=new THREE.Group();person.position.set(1.3,-1.9,2.8);person.scale.setScalar(.85);group.add(person);
     const part=(geometry,color,position,parent=person)=>{const object=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color,roughness:.6}));object.position.set(...position);parent.add(object);return object;};
     part(new THREE.BoxGeometry(.6,.8,.32),0x7b9ab0,[0,1.05,0]);
     for(const x of [-.16,.16])part(new THREE.BoxGeometry(.17,.65,.2),0x455866,[x,.34,0]);
@@ -139,6 +145,90 @@ export function createScene(canvas) {
     part(new THREE.CylinderGeometry(.075,.08,.65,12),0x7b9ab0,[0,.32,0],wavingArm);
     part(new THREE.SphereGeometry(.1,12,8),0xe4b798,[0,.7,0],wavingArm);
     const updateRobot=tick;tick=t=>{updateRobot(t);wavingArm.rotation.z=reduced.matches?-.55:-.55+Math.sin(t*2.8+.8)*.35;};
+  }
+  function classicConveyor(){
+    const belt=new THREE.Group();belt.rotation.y=Math.PI/4;group.add(belt);
+    const part=(parent,geometry,color,pos)=>{const m=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color,roughness:.55,metalness:.15}));m.position.set(...pos);parent.add(m);return m;};
+    const block=(parent,size,color,pos)=>part(parent,new THREE.BoxGeometry(...size),color,pos);
+    block(belt,[30,.25,2.2],0x2f4953,[0,-.2,0]);
+    for(const z of [-1.12,1.12])block(belt,[30,.13,.1],pale,[0,-.02,z]);
+    for(const x of [-2.4,2.4]) for(const z of [-.8,.8]) block(belt,[.13,1.025,.13],pale,[x,-.8375,z]);
+    const outline=[[-.52,-.72],[-.52,.22],[-.9,0],[-1.1,.42],[-.48,.8],[-.22,.62],[.22,.62],[.48,.8],[1.1,.42],[.9,0],[.52,.22],[.52,-.72]];
+    const shape=new THREE.Shape();outline.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
+    const shirts=[];
+    for(let i=-4;i<=4;i++){
+      const holder=new THREE.Group();belt.add(holder);
+      const shirt=part(holder,new THREE.ShapeGeometry(shape),mint,[0,.025,0]);shirt.rotation.x=-Math.PI/2;shirt.scale.setScalar(.62);shirt.material.side=THREE.DoubleSide;
+      for(const angle of [-Math.PI/4,Math.PI/4]){const mark=block(holder,[.4,.025,.045],orange,[0,.055,0]);mark.rotation.y=angle;}
+      for(const z of [-.43,.43]){
+        block(holder,[.14,.16,.12],pale,[0,.08,z]);
+        block(holder,[.22,.06,.12],pale,[.06,.16,z]);
+      }
+      shirts.push({holder,index:i});
+    }
+    const base=new THREE.Vector3(-1.6,-1.2,-2.2), shoulder=new THREE.Vector3(-1.6,1,-2.2), elbow=new THREE.Vector3(-.8,1.65,-1.1);
+    part(group,new THREE.CylinderGeometry(.4,.5,.22,24),pale,base.toArray());
+    // Schaltschrank mit abstrahiertem Industrie-PC und SPS.
+    block(group,[1.15,1.8,.65],0x56717a,[-3.2,-.35,-2.4]);
+    block(group,[.95,1.5,.06],0x263d46,[-3.2,-.32,-2.04]);
+    block(group,[.65,.38,.05],0x142b31,[-3.2,.12,-2]);
+    block(group,[.52,.25,.02],0x86c9be,[-3.2,.12,-1.96]);
+    block(group,[.62,.3,.06],0xd9e5e9,[-3.2,-.46,-2]);
+    for(let i=0;i<5;i++)block(group,[.055,.13,.025],0x425c66,[-3.43+i*.115,-.46,-1.96]);
+    for(let i=0;i<3;i++)part(group,new THREE.SphereGeometry(.035,10,8),i===0?0xa0f0cf:0xffb36c,[-3.45+i*.12,-.72,-1.96]);
+    for(let i=0;i<2;i++){
+      const cablePath=new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-2.66,-.95,-2.4+i*.13),new THREE.Vector3(-2.5,-1.27,-2.4+i*.13),
+        new THREE.Vector3(-1.95,-1.27,-2.4+i*.13),new THREE.Vector3(-1.65,-1.13,-2.2+i*.13)
+      ]);
+      part(group,new THREE.TubeGeometry(cablePath,32,.035,8,false),i===0?0xff9b69:0x7899a0,[0,0,0]);
+    }
+    // Der Zaun liegt zwischen Anlage und Beobachter; die Figur steht dahinter.
+    const fence=new THREE.Group();fence.rotation.y=Math.PI/4;fence.position.set(2.6,.2,2.6);fence.scale.y=1.2;group.add(fence);
+    for(const x of [-3.8,-1.9,0,1.9,3.8])block(fence,[.08,2.2,.08],pale,[x,-.25,0]);
+    for(const y of [-1.3,.8])block(fence,[7.6,.07,.08],pale,[0,y,0]);
+    const fenceMaterial=new THREE.LineBasicMaterial({color:0x6f9993,transparent:true,opacity:.48});
+    const fencePoints=[];
+    for(let x=-3.8;x<=3.8;x+=.25)fencePoints.push(x,-1.25,0,x,.75,0);
+    for(let y=-1.25;y<=.75;y+=.25)fencePoints.push(-3.8,y,0,3.8,y,0);
+    const fenceGeometry=new THREE.BufferGeometry();fenceGeometry.setAttribute('position',new THREE.Float32BufferAttribute(fencePoints,3));fence.add(new THREE.LineSegments(fenceGeometry,fenceMaterial));
+    const person=new THREE.Group();person.position.set(2.8,-1.35,4);person.scale.setScalar(.75);group.add(person);
+    block(person,[.6,.8,.32],0x7b9ab0,[0,1.05,0]);
+    for(const x of [-.16,.16])block(person,[.17,.65,.2],0x455866,[x,.34,0]);
+    part(person,new THREE.SphereGeometry(.3,20,14),0xe4b798,[0,1.84,0]);
+    for(const x of [-.13,.13])part(person,new THREE.TorusGeometry(.105,.014,8,20),0x1b3038,[x,1.87,.27]);
+    for(const x of [-.42,.42])block(person,[.15,.65,.18],0x7b9ab0,[x,1.05,0]);
+    const joints=[base.clone().add(new THREE.Vector3(0,.18,0)),shoulder,elbow,new THREE.Vector3()];
+    const nodes=joints.map(p=>part(group,new THREE.SphereGeometry(.18,16,12),mint,p.toArray()));
+    const links=Array.from({length:3},()=>part(group,new THREE.CylinderGeometry(.1,.14,1,16),pale,[0,0,0]));
+    const iron=new THREE.Group();group.add(iron);
+    block(iron,[.65,.12,.42],pale,[0,0,0]);block(iron,[.43,.2,.3],orange,[0,.15,0]);block(iron,[.3,.06,.07],pale,[0,.34,0]);
+    block(group,[.35,.22,.35],0x425c66,[0,2.5,0]);
+    const laser=part(group,new THREE.CylinderGeometry(.012,.012,2.4,10),0xff504b,[0,1.28,0]);
+    laser.material.emissive.setHex(0xff3028);laser.material.emissiveIntensity=2;
+    const laserPoint=part(group,new THREE.SphereGeometry(.055,12,8),0xff504b,[0,.08,0]);laserPoint.material.emissive.setHex(0xff3028);laserPoint.material.emissiveIntensity=2;
+    const axis=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),Math.PI/4);
+    const messages=['Hemd angekommen','Laser: Markierung prüfen','Position geprüft · Ziel X 0 / Z 0','Zielposition anfahren','Bügelstrich ausführen','Förderband weiterfahren'];
+    let lastLogStage=-1;
+    tick=t=>{
+      const phase=reduced.matches?0:t%6;
+      const advance=phase<3.5?0:phase<5.5?(phase-3.5)/2:1;
+      shirts.forEach(({holder,index})=>{holder.position.x=((index*3.5+advance*3.5+15.75)%31.5+31.5)%31.5-15.75;});
+      const stroke=phase<1.8?-.38:phase<3.3?-.38+(phase-1.8)/1.5*.76:.38;
+      const height=phase<1.2?.55:phase<1.8?.55-(phase-1.2)/.6*.4:phase<3.3?.15:.55;
+      iron.position.copy(axis).multiplyScalar(stroke);iron.position.y=height;iron.rotation.y=Math.PI/4;
+      laser.visible=laserPoint.visible=phase<1.2;
+      const stage=phase<.35?0:phase<.85?1:phase<1.2?2:phase<1.8?3:phase<3.5?4:5;
+      const log=canvas.parentElement?.querySelector('.conveyor-log-lines');
+      if(log && (stage!==lastLogStage || !log.childElementCount)){
+        log.replaceChildren(...messages.slice(0,stage+1).map(message=>{const row=document.createElement('div');row.textContent=`› ${message}`;return row;}));
+        lastLogStage=stage;
+      }
+      joints[3].copy(iron.position).add(new THREE.Vector3(0,.4,0));
+      nodes.forEach((node,i)=>node.position.copy(joints[i]));
+      links.forEach((link,i)=>{const d=joints[i+1].clone().sub(joints[i]);link.position.copy(joints[i]).add(joints[i+1]).multiplyScalar(.5);link.scale.y=d.length();link.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());});
+    };
+    viewPosition.set(6,7,9);viewTarget.set(0,0,0);
   }
   function cubeSymbol(kind) {
     const icon=new THREE.Group();
@@ -170,6 +260,7 @@ export function createScene(canvas) {
     icon.visible=false;return icon;
   }
   function setSlide(kind) {
+    grid.position.y = kind === 'arm-wave' ? -2.05 : -1.35;
     if (kind === 'cameras' && currentKind === kind) return;
     outputMaterials.forEach(({object,original,wire})=>{object.material=original;wire.dispose();});outputMaterials=[];outputExternalCamera=undefined;actCameras=[];
     if(inputCameraPreview){
@@ -195,7 +286,9 @@ export function createScene(canvas) {
       group.remove(child);
     }
     group.rotation.set(0, 0, 0);
-    if (kind === 'cameras') {
+    if (kind === 'classic-conveyor') {
+      classicConveyor();
+    } else if (kind === 'cameras') {
       cameraScene();
     } else if(kind==='shirt-probability'){
       const current=createIroningScene(group,{nod:true});current.putDownAt(0);current(3);
@@ -442,8 +535,9 @@ export function createScene(canvas) {
             outputFutureJoints.children.forEach((marker,i)=>{marker.position.copy(positions[i]);marker.children[0].quaternion.copy(camera.quaternion);});
           }
         } else {
-          const phase=reduced.matches ? 0 : kind === 'shirt-requirements' ? t : kind === 'shirt-smash' ? Math.min(t - started, 7) : (t - started) % (kind==='shirt-hierarchy'?8:5.5);
+          const phase=reduced.matches ? 0 : kind === 'shirt-requirements' ? t : kind === 'shirt-smash' ? Math.min(t - started, 7) : introStage!==null ? Math.min(t - started, 5.5) : (t - started) % (kind==='shirt-hierarchy'?8:5.5);
           updateIroning(phase);
+          if(introStage!==null) updateIroning.setIronSmokeTime(reduced.matches ? 0 : t-started);
           if(kind==='shirt-hierarchy'){
             const thought=canvas.parentElement?.querySelector('.hierarchy-thought');const execution=canvas.parentElement?.querySelector('.hierarchy-execution');
             if(thought){const p=new THREE.Vector3(-3.2,-.6,1.04).project(camera);thought.style.left=`${THREE.MathUtils.clamp((p.x*.5+.5)*100,18,82)}%`;thought.style.top=`${THREE.MathUtils.clamp((-p.y*.5+.5)*100,30,85)}%`;}
@@ -454,8 +548,12 @@ export function createScene(canvas) {
       viewPosition.set(7,5,9); viewTarget.set(.2,.2,0);
     } else if (kind === 'arm' || kind === 'arm-wave') {
       arm(kind==='arm-wave');
-      if(kind==='arm-wave')addWavingPerson();
+      if(kind==='arm-wave'){
+        addWavingPerson();
+        viewPosition.set(0,2.2,10); viewTarget.set(0,.1,0);
+      }
       box([0,-1,0.7],[5,0.15,3.1],0x2f4953);
+      if(kind==='arm-wave') for(const x of [-2.2,2.2]) for(const z of [-.55,1.95]) box([x,-1.56,z],[.15,.97,.15],pale);
       const shape = new THREE.Shape();
       const outline = [[-0.6,-1],[-0.6,0.35],[-1.2,0],[-1.55,0.65],[-0.55,1.15],[-0.28,0.9],[0.28,0.9],[0.55,1.15],[1.55,0.65],[1.2,0],[0.6,0.35],[0.6,-1]];
       outline.forEach(([x,y],i)=>i ? shape.lineTo(x,y) : shape.moveTo(x,y)); shape.closePath();

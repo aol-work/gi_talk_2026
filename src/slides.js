@@ -29,7 +29,7 @@ export const slides = [
     layout:'agenda', section:'Überblick', title:'Fünf Fragen',
     lead:'',
     agenda:[
-      {title:'Warum ist Robotik anders?',detail:'Warum entwickeln sich KI-Systeme für Roboter anders als zum Beispiel LLMs?',visual:'world'},
+      {title:'Warum ist Robotik anders?',detail:'Warum ist die KI in der Robotik noch nicht so weit wie bei LLMs?',visual:'world'},
       {title:'KI in der Robotersteuerung',detail:'Wie modellieren wir den Einsatz von KI in der Steuerung von Robotern?',visual:'interface'},
       {title:'Modellvarianten',detail:'Welche groben Varianten von KI-Modellen gibt es für die Robotersteuerung?',visual:'models'},
       {title:'Leistung heute',detail:'Wie gut funktionieren diese Modelle heute?',visual:'evaluation'},
@@ -53,11 +53,11 @@ export const slides = [
   {
     "section": "Motivation",
     "title": "Mathe ist leicht.\nBügeln ist schwer?",
-    "lead": "Warum kann KI neue mathematische Sätze beweisen, aber noch kein Roboter bei uns zu Hause die Hemden bügeln? Und warum werden auch in Deutschland noch so viele Maschinen von Hand bestückt?",
+    "lead": "Warum ist die KI in der Robotik noch nicht so weit wie bei LLMs?",
     "points": [],
     "scene": "shirt",
     "label": "Illustrative Animation · keine Physiksimulation",
-    "notes": "Die Folie beginnt mit Tisch und Hemd. Beim ersten Weiter erscheint ein Humanoider; beim zweiten wird er durch einen einfacheren Roboterarm ersetzt. Erst dann startet die kurze, choreografierte Bügelanimation: ungeschicktes Anheben, hartes Aufsetzen, hektische Bügelbewegungen und schließlich ein vom Brett geschobenes Hemd. Die schiefe Bügelbewegung dauert weniger als eine Sekunde; die gesamte Sequenz wiederholt sich automatisch alle 5,5 Sekunden. Bei reduzierter Bewegung ist sie statisch. Keine trainierte Policy oder Physiksimulation. Den Einstieg als Provokation verwenden, nicht als wörtliche Behauptung, es gebe keine bügelnden Roboter. Forschungsdemonstrationen von zuverlässiger, bezahlbarer Autonomie im Haushalt unterscheiden. An die Forschungsschlagzeilen anknüpfen: klar definierte wissenschaftliche Teilprobleme gegenüber zuverlässigem Handeln in einer offenen Alltagsumgebung."
+    "notes": "Die Folie beginnt mit Tisch und Hemd. Beim ersten Weiter erscheint ein Humanoider; beim zweiten wird er durch einen einfacheren Roboterarm ersetzt. Erst dann startet die kurze, choreografierte Bügelanimation: ungeschicktes Anheben, hartes Aufsetzen, hektische Bügelbewegungen und schließlich ein vom Brett geschobenes Hemd. Die Sequenz endet mit dem Hemd am Boden. Bei reduzierter Bewegung ist sie statisch. Keine trainierte Policy oder Physiksimulation. Den Einstieg als Provokation verwenden, nicht als wörtliche Behauptung, es gebe keine bügelnden Roboter. Forschungsdemonstrationen von zuverlässiger, bezahlbarer Autonomie im Haushalt unterscheiden. An die Forschungsschlagzeilen anknüpfen: klar definierte wissenschaftliche Teilprobleme gegenüber zuverlässigem Handeln in einer offenen Alltagsumgebung."
   },
 
   {
@@ -80,13 +80,14 @@ export const slides = [
   {
     "section": "Die Lücke",
     "title": "Gründe",
-    "lead": "Die physische Welt passt nicht in eine überschaubare Liste von Zuständen und Regeln.",
+    "lead": "Warum ist die Außenwelt für Maschinen besonders herausfordernd?",
     "points": [
+      "Keine fertigen Spielzüge · Die Umgebung, Positionen, Kräfte und Bewegungen verändern sich kontinuierlich",
       "Komplexität · Unzählige Dinge wirken gleichzeitig zusammen: Material, Kontakt, Reibung und Verformung.",
       "Informationsdichte · Sehen, Hören und Tasten liefern reichhaltige, vielschichtige Signale – was davon ist gerade relevant?",
       "Implizite Fähigkeiten · Wir können greifen, balancieren und bügeln, ohne jeden Handgriff als Regel formulieren zu können.",
       "Fehlende Daten · Es gibt kein Internet des Handelns",
-      "Keine fertigen Spielzüge · Positionen, Kräfte und Bewegungen verändern sich kontinuierlich; eine Diskretisierung müssen wir selbst wählen."
+
     ],
     "scene": "shirt-reasons",
     "label": "KOMPLEXITÄT · SINNE · IMPLIZITES KÖNNEN · KONTINUIERLICHE WELT",
@@ -98,11 +99,11 @@ export const slides = [
     "title": "Anforderungen",
     "lead": "Welche Fähigkeiten muss ein Modell für verlässliche Robotersteuerung verbinden?",
     "points": [
-      "Echtzeitfähigkeit · schnell genug reagieren, während die Welt sich weiter verändert.",
       "Reaktion auf Veränderungen · Abweichungen erkennen und den nächsten Schritt anpassen.",
-      "Integration verschiedener Modalitäten · Kamerabilder, Sprache, Gelenkzustand und Kontakt zusammenführen.",
+      "Echtzeitfähigkeit · schnell genug reagieren, während die Welt sich weiter verändert.",
       "Vorausschauendes Handeln · Aktionen erzeugen und mögliche Folgen berücksichtigen.",
-      "Ziele über mehrere Schritte verfolgen · Fortschritt prüfen und nach Fehlern weiterarbeiten."
+      "Integration verschiedener Modalitäten · Kamerabilder, Sprache, Gelenkzustand und Kontakt zusammenführen.",
+      "Trotz Generalisierung präzise und sicher · Unmittelbarer Impact auf Menschen.",
     ],
     "scene": "shirt-requirements",
     "label": "ZEIT · RÜCKKOPPLUNG · MODALITÄTEN · VORHERSAGE",
@@ -110,13 +111,19 @@ export const slides = [
   },
 
   {
-    layout:'classic-stack', section:'Von Anforderungen zur Steuerung', title:'Klassische Robotersteuerung',
+    layout:'classic-stack', section:'Ein geregelter Prozess', title:'Klassische Robotersteuerung',
     lead:'Ein modularer Stack zerlegt die Aufgabe in spezialisierte Bausteine.',
     stackBlocks:['Kamera → Wahrnehmung','Aufgabenplanung','Bewegungsplanung + IK','Regler → Roboter'],
     stackFeedback:'↺ Sensorfeedback und erneute Planung',
     stackSafety:'Schutzeinrichtung → Schutzstopp bei Person im Schutzfeld',
-    points:['Einzelne Module übernehmen Wahrnehmung, Planung und Regelung.','Stärken: gezielt prüfbar, anpassbar und in bekannten Prozessen bewährt.','Neue Objekte oder Aufgaben erfordern oft neue Modelle, Regeln und Abstimmung.','Kontakt, Verformung und unvorhergesehene Situationen sind schwer vollständig zu modellieren.','Anpassung über viele Aufgaben hinweg bleibt aufwendig.'],
-    scene:'pipeline', label:'SCHEMATISCHER BEISPIEL-STACK',
+    points: [
+      'Fest Trajektorien werden (Sub-)millimetergenau eingehalten und wiederholt.',
+      'Getrennte Module übernehmen evtl. Wahrnehmung, Planung und Regelung.',
+      'Spezialisierte Werkzeuge passen genau zum Ablauf.',
+      'Der Arbeitsbereich wird von möglichen Störungen abgetrennt und gegen Risiken abgesichert.',
+      'Wird einmal programmiert und läuft dann zuverlässig 24/7.',
+    ],
+    scene:'classic-conveyor', label:'Illustrative Animation · keine Physiksimulation',
     notes:'Der Ablauf ist ein illustratives Beispiel, keine universelle Architektur. Kameras und Zustandschätzung speisen die Aufgabenplanung; Bewegungsplanung und inverse Kinematik berechnen erreichbare, kollisionsarme Trajektorien; ein Regler setzt Sollwerte um und nutzt Sensorfeedback. Eine separate Schutzeinrichtung kann eine Schutzfunktion auslösen, etwa einen Schutzstopp bei erkannter Person. Eine normale Kamera oder ein beliebiges Personenerkennungsmodell ist nicht automatisch eine sicherheitsgerichtete Schutzeinrichtung; ein Not-Halt ist normalerweise eine bewusst betätigte Funktion, keine pauschale Bezeichnung für automatische Personenerkennung. Klassische Verfahren können Closed Loop, replanning und adaptive Regelung beinhalten; die Schwierigkeit ist der Entwicklungs- und Integrationsaufwand für wechselnde Situationen, nicht eine grundsätzliche Unfähigkeit. Gelernte Modelle ersetzen weder immer die Module noch notwendige Schutzfunktionen; hybride Systeme sind häufig.',
     sources:[['Integrated Task and Motion Planning · Garrett et al.','https://doi.org/10.1146/annurev-control-091420-084139']]
   },
@@ -344,11 +351,11 @@ export const slides = [
     "title": "Probiert es selbst aus!",
     "lead": "Mit SO-101 und LeRobot könnt ihr selbst mit lernender Robotersteuerung experimentieren.",
     "points": [
-      "SO-101: offener Roboterarm mit Greifer – zum Bauen und Experimentieren.",
-      "LeRobot: Demonstrationen aufnehmen, Policies trainieren und auf dem Roboter testen.",
-      "Moderne Modelle ausprobieren, zum Beispiel ACT, Diffusion Policy oder SmolVLA.",
-      "Eine Kamera aufstellen und Astra bitten, den Roboter zu steuern.",
-      "Gerne Rückmeldung geben wie es gelaufen ist."
+      "SO-101: offener Follower- und Leaderarm mit Greifer.",
+      "Demonstrationen aufnehmen, Policies trainieren und auf dem Roboter testen.",
+      "Viele KI-Modelle funktionieren out of the box: z.B. ACT, Diffusion Policy, and π₀.",
+      "... oder einfach eine Kamera aufstellen und Astra bitten, den Roboter zu steuern.",
+      "Gerne Rückmeldung geben wie es gelaufen ist (Kontakt auf letzter Slide)."
     ],
     "scene": "arm",
     "label": "SO-101 + LEROBOT",
@@ -359,6 +366,7 @@ export const slides = [
     "section": "Abschluss",
     "title": "Zeit für Fragen!",
     "lead": "Vielen Dank für eure Aufmerksamkeit.",
+    "linkedinQr": "/assets/qr_code_alex_linkedin.png",
     "points": [],
     "scene": "arm-wave",
     "label": "VIELEN DANK",
@@ -366,16 +374,22 @@ export const slides = [
   },
 ];
 
+// Das feste Fließbandbeispiel folgt direkt auf Moravecs Paradoxon.
+const classicIndex = slides.findIndex(slide => slide.layout === 'classic-stack');
+const [classicSlide] = slides.splice(classicIndex, 1);
+slides.splice(slides.findIndex(slide => slide.title === 'Moravecs Paradoxon.') + 1, 0, classicSlide);
+classicSlide.notes += ' Das Fließband, die Lasermessung, das Prozessprotokoll und der Bügelvorgang sind eine illustrative Animation, keine Physiksimulation, echten Messwerte oder Ausgabe eines trainierten Modells. Die Hemden sind an markierten Positionen fixiert; das Band hält für einen Bügelstrich an. Schaltschrank mit Industrie-PC und SPS sowie Schutzzaun und Person veranschaulichen die industrielle Umgebung; die Darstellung ist kein Sicherheitskonzept.';
+
 // Rückblick verwendet dieselben Fragen wie der Überblick.
 slides.splice(slides.findIndex(slide => slide.layout === 'try-it'), 0, {
   layout:'agenda-recap', section:'Rückblick', title:'Fünf Fragen', lead:'', points:[], scene:'arm', label:'RÜCKBLICK',
   agenda:slides[2].agenda,
   answers:[
-    'Roboter müssen mit Unsicherheit, Kontakt und laufender Rückkopplung umgehen.',
-    'Ein Modell erhält Beobachtungen und Ziele und erzeugt Aktionen für einen Regelkreis.',
-    'Policies, Diffusion, VLA und World-Action Models beschreiben sich überlappende Ansätze.',
-    'Die Leistung hängt von Aufgabe und Test ab; Haushaltszuverlässigkeit bleibt eine Herausforderung.',
-    'Bessere Daten, Modelle und praktische Experimente können die Robotik weiterbringen.'
+    'Roboter müssen unter einer Flut von Sinneseindrücken flexibel, schnell und physikalisch plausibel reagieren und dabei präzise bleiben. Für eine umfassende Lösung fehlen noch die Modelle und Daten.',
+    'Ein Modell erhält Beobachtungen und Ziele und erzeugt Aktionen für einen Regelkreis. Weitere Layer können für lange Tasks hinzugezogen werden.',
+    'NTP, Diffusion, und World Models beschreiben sich überlappende Ansätze.',
+    'Die Leistung hängt stark von Aufgabe und Testart ab. Für den echten Einsatz in Industrie und Haushalt sind die Modelle heute noch nicht gut genug.',
+    'Bessere Daten, Multimodalität und bessere LLM/VLM Backbones werden die KI-basierte Steuerung von Robotern schnell voran bringen.'
   ],
   notes:'Rückblick auf die fünf Fragen. Beim ersten Schritt wird „Fragen“ in der Überschrift durchgestrichen und „Antworten“ ergänzt; alle Kreise werden rot. Danach ersetzt jeder Schritt eine Frage durch ihre Antwort und färbt den zugehörigen Kreis grün. Die Antworten sind eine kurze Synthese des Vortrags.'
 });

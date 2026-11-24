@@ -175,6 +175,8 @@ export const carouselOrder = ['vibe', 'proof', 'singularity', 'utopia', 'optimus
 export const videoMedia = {
   optimus: {
     id: 'ZKHJH2QW9yQ',
+    src: '/assets/tesla-optimus-miami.mp4',
+    poster: '/assets/tesla-optimus-miami.jpg',
     title: 'Tesla Optimus – kurzer Demo-Clip aus Miami',
     credit: 'Cybernews / Publikumsaufnahme · Miami 2025 · Teleoperation nicht bestätigt',
     prompt: 'Teleoperation?',
@@ -197,7 +199,7 @@ export const videoText = {
   playLabel: '{title} abspielen',
   previewHint: '▶ Leertaste zum Starten · max. {seconds} Sek. · Internet',
   loading: 'Video lädt …',
-  error: 'Video nicht verfügbar. Originalquelle unten öffnen.',
+  error: 'Das lokale Video konnte nicht geladen werden.',
   autoplayBlocked: 'Zum Starten erneut Leertaste drücken.',
 };
 

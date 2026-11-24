@@ -81,6 +81,7 @@ function render() {
   $('presentation').classList.toggle('hierarchy-slide', slide.layout==='hierarchy');
   $('presentation').classList.toggle('hierarchy-example-slide', slide.layout==='hierarchy-example');
   $('presentation').classList.toggle('try-it-slide', slide.layout==='try-it');
+  $('presentation').classList.toggle('closing-slide', !!slide.linkedinQr);
   $('presentation').classList.toggle('about-me-slide', slide.layout==='about-me');
   $('presentation').classList.toggle('agenda-slide', ['agenda','agenda-recap'].includes(slide.layout));
   $('presentation').classList.toggle('training-slide', slide.layout==='training-pyramid');
@@ -88,6 +89,7 @@ function render() {
   $('presentation').classList.toggle('classic-stack-slide', slide.layout==='classic-stack');
   $('presentation').classList.toggle('model-slide', slide.title === 'Modell');
   $('presentation').classList.toggle('camera-slide', slide.scene === 'cameras');
+  $('presentation').classList.toggle('ironing-intro-slide', slide.scene === 'shirt');
   $('visual').querySelector('.camera-labels')?.remove();
   $('visual').querySelector('.human-camera-reference')?.remove();
   $('visual').querySelector('.input-visual-overlay')?.remove();
@@ -95,6 +97,7 @@ function render() {
   $('visual').querySelector('.latent-matrix')?.remove();
   $('visual').querySelector('.hierarchy-thought')?.remove();
   $('visual').querySelector('.hierarchy-execution')?.remove();
+  $('visual').querySelector('.conveyor-log')?.remove();
   const tryItVideo=$('visual').querySelector('.try-it-video');if(tryItVideo){tryItVideo.pause();tryItVideo.remove();}
   $('visual').querySelector('.about-gallery')?.remove();
   const heading = element('h1', slide.layout==='probability' ? 'Modell' : slide.scene === 'ironing-wireframe' ? 'Eingabe' : slide.focusGroup === 'output' ? 'Ausgabe' : slide.title);
@@ -107,6 +110,16 @@ function render() {
   let probabilityPanel;
   if (slide.layout === 'policy-survey' && policySurveyStep < 2) content.push(element('p', policySurveyStep === 0 ? 'Wir vereinfachen die Eingaben auf ein Minimum.' : slide.lead, 'lead'));
   else if (slide.lead && !slide.hideLead && !['policy-survey','vla-survey','world-survey','hierarchy'].includes(slide.layout)) content.push(element('p', slide.lead, 'lead'));
+  if (slide.linkedinQr) {
+    const figure = element('figure', '', 'linkedin-qr');
+    const image = document.createElement('img');
+    image.src = slide.linkedinQr;
+    image.alt = 'QR-Code zu Alex’ LinkedIn-Profil';
+    const email = element('a', 'alex@formove.ai', 'linkedin-email');
+    email.href = 'mailto:alex@formove.ai';
+    figure.append(image, email);
+    content.push(figure);
+  }
   if ((slide.layout === 'vla-survey' && vlaSurveyStep === 0)||(slide.layout === 'world-survey' && worldSurveyStep === 0)) {
     const list=element('ul','','vla-intro-points');
     const visible=slide.layout==='vla-survey'?vlaIntroPointsVisible:worldIntroPointsVisible;
@@ -204,10 +217,7 @@ function render() {
     const layout=element('div','','classic-stack-layout');
     const explanation=element('div','','classic-explanation');const list=element('ul','','classic-points');
     slide.points.forEach((textValue,index)=>{const item=element('li',textValue);item.hidden=index>classicStackStep;item.classList.toggle('classic-point-active',index===classicStackStep);list.append(item);});explanation.append(list);
-    const diagram=element('section','','classic-stack-diagram');diagram.setAttribute('aria-label','Beispiel einer modularen Robotersteuerung');diagram.append(element('h2','Beispiel: modularer Stack'));
-    const chain=element('div','','classic-stack-chain');slide.stackBlocks.forEach((label,index)=>{if(index)chain.append(element('span','↓','architecture-arrow'));chain.append(element('div',label,'architecture-block'));});
-    diagram.append(chain,element('p',slide.stackFeedback,'classic-stack-feedback'),element('div',slide.stackSafety,'classic-stack-safety'));
-    layout.append(explanation,diagram);content.push(layout);
+    layout.append(explanation);content.push(layout);
   }
   if (slide.layout === 'eval-cards') {
     const cards=element('div','',`eval-cards${slide.compactCards?' eval-cards-compact':''}`);
@@ -438,6 +448,10 @@ function render() {
       if(probabilityPanel && probabilityStep>=1) pointText=pointText.replace('Rechts: bisheriger Verlauf und Ziel.', 'Rechts: Startzustand und Ziel.');
       if(probabilityPanel && probabilityStep===2) pointText=pointText.replace('g: Ziel', 'l: sprachlich beschriebener Zielzustand');
       const point=element('li',pointText);
+      if(['Gründe','Anforderungen'].includes(slide.title)) {
+        const separator=pointText.indexOf(' · ');
+        if(separator>0) point.replaceChildren(element('strong',pointText.slice(0,separator)),document.createTextNode(pointText.slice(separator)));
+      }
       if(slide.layout==='try-it') {point.classList.add('try-it-point');point.classList.toggle('is-current',index===tryItStep);point.style.visibility=index<=tryItStep?'visible':'hidden';point.setAttribute('aria-hidden',String(index>tryItStep));}
       if(['Gründe','Anforderungen'].includes(slide.title)) {
         point.classList.add('reason-point');
@@ -471,6 +485,12 @@ function render() {
   [...$('slide-grid').children].forEach((button,i)=>button.setAttribute('aria-current',String(i===current)));
   if(slide.title==='Anforderungen' && slides[current+1]?.layout==='classic-stack') scene?.prepareLaptopPreview('classic-stack',0,slides[current+1]);
   scene?.setSlide(slide.scene==='shirt'?`shirt-intro-${ironingIntroStep}`:slide.scene);
+  if(slide.scene==='classic-conveyor') {
+    const log=element('section','','conveyor-log');
+    log.setAttribute('aria-label','Illustratives Prozessprotokoll');
+    log.append(element('strong','PROZESSPROTOKOLL · SCHEMATISCH'),element('div','','conveyor-log-lines'));
+    $('visual').append(log);
+  }
   if(slide.layout==='about-me') {
     const gallery=element('div','','about-gallery');
     const card=element('div','','about-photo');const img=document.createElement('img');img.src=slide.photo.src;img.alt=slide.photo.alt;card.append(img);gallery.append(card,element('p',slide.photo.caption,'about-photo-caption'));

@@ -28,7 +28,7 @@ export const slides = [
   {
     "section": "Die Ausgangsfrage",
     "title": "Mathe ist leicht.\nBügeln ist schwer?",
-    "lead": "Warum kann KI neue mathematische Sätze beweisen, aber noch kein Roboter bei uns zu Hause die Hemden bügeln? Und warum werden auch in Deutschland noch so viele Maschinen von Hand bestückt?",
+    "lead": "Warum ist die KI in der Robotik noch nicht so weit wie bei LLMs?",
     "points": [],
     "scene": "shirt",
     "label": "Illustrative Animation · keine Physiksimulation",
@@ -61,7 +61,7 @@ export const slides = [
       "Informationsdichte · Sehen, Hören und Tasten liefern reichhaltige, vielschichtige Signale – was davon ist gerade relevant?",
       "Implizite Fähigkeiten · Wir können greifen, balancieren und bügeln, ohne jeden Handgriff als Regel formulieren zu können.",
       "Fehlende Daten · Es gibt kein Internet des Handelns",
-      "Keine fertigen Spielzüge · Positionen, Kräfte und Bewegungen verändern sich kontinuierlich; eine Diskretisierung müssen wir selbst wählen."
+      "Keine fertigen Spielzüge · Die Umgebung, Positionen, Kräfte und Bewegungen verändern sich kontinuierlich"
     ],
     "scene": "shirt-reasons",
     "label": "KOMPLEXITÄT · SINNE · IMPLIZITES KÖNNEN · KONTINUIERLICHE WELT",
@@ -73,8 +73,8 @@ export const slides = [
     "title": "Anforderungen",
     "lead": "Welche Fähigkeiten muss ein Modell für verlässliche Robotersteuerung verbinden?",
     "points": [
-      "Echtzeitfähigkeit · schnell genug reagieren, während die Welt sich weiter verändert.",
       "Reaktion auf Veränderungen · Abweichungen erkennen und den nächsten Schritt anpassen.",
+      "Echtzeitfähigkeit · schnell genug reagieren, während die Welt sich weiter verändert.",
       "Integration verschiedener Modalitäten · Kamerabilder, Sprache, Gelenkzustand und Kontakt zusammenführen.",
       "Vorausschauendes Handeln · Aktionen erzeugen und mögliche Folgen berücksichtigen.",
       "Ziele über mehrere Schritte verfolgen · Fortschritt prüfen und nach Fehlern weiterarbeiten."

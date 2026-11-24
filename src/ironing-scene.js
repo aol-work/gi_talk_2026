@@ -145,6 +145,9 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
   box([.62,.2,.37],orange,[0,.19,0],iron);
   box([.44,.08,.08],pale,[0,.49,0],iron);
   for(const x of [-.18,.18]) box([.07,.22,.08],pale,[x,.37,0],iron);
+  const ironSmoke=introStage!==null && introStage>=2 ? Array.from({length:4},()=>{
+    const puff=mesh(new THREE.SphereGeometry(.09,12,8),0xbacbd0,iron);puff.material.transparent=true;puff.material.depthWrite=false;puff.visible=false;return puff;
+  }) : [];
   const gripper=new THREE.Group();root.add(gripper);
   box([.22,.13,.34],0x536e78,[0,.15,0],gripper);
   const fingers=[-1,1].map(side=>box([.1,.28,.08],pale,[0,0,side*.085],gripper));
@@ -177,7 +180,7 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
     face.position.copy(wrist);
   }
   // Small eyes on the wrist make the final puzzled tilt readable.
-  const face=new THREE.Group();root.add(face);
+  const face=new THREE.Group();root.add(face);face.visible=!lookLeft;
   box([.45,.3,.23],pale,[0,0,0],face);
   for(const x of [-.1,.1]) box([.055,.07,.025],0x15272c,[x,.02,.13],face);
   const impacts=Array.from({length:6},(_,i)=>{
@@ -321,6 +324,9 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
   }
   update.nodAt=(time,direction=1)=>{nodStarted=time;nodDirection=direction;};
   update.setRequirementSmoke=level=>{requirementSmokeLevel=THREE.MathUtils.clamp(level,0,1);};
+  update.setIronSmokeTime=time=>ironSmoke.forEach((puff,i)=>{
+    const phase=(time*.3+i/ironSmoke.length)%1;puff.visible=time>=3.2;puff.position.set(.12+Math.sin(phase*5+i)*.08,.4+phase*.8,0);puff.scale.setScalar(.55+phase);puff.material.opacity=.42*(1-phase);
+  });
   update.putDownAt=time=>{putDownStarted=time;liftStarted=null;};
   update.liftAt=time=>{putDownStarted=0;liftStarted=time;};
   update.setPreviewReach=amount=>{previewReach=amount;};

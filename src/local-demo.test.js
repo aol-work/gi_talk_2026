@@ -23,7 +23,8 @@ const find=(node,predicate)=>predicate(node)?node:node.children.map(child=>find(
 test('Moravec and the gap follow the question; Astra precedes the closing slides',()=>{
   const question=slides.findIndex(slide=>slide.scene==='shirt');
   const demo=slides.find(slide=>slide.layout==='local-demo');
-  assert.equal(slides[question+2].section,'Die Lücke');
+  assert.equal(slides[question+2].title,'Klassische Robotersteuerung');
+  assert.equal(slides[question+3].section,'Die Lücke');
   assert.equal(slides.at(-1).section,'Abschluss');
   assert.equal(slides.at(-2).title,'Probiert es selbst aus!');
   assert.equal(slides.at(-2).layout,'try-it');
