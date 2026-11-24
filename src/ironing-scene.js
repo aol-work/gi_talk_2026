@@ -193,6 +193,8 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
   const pointingDirection=new THREE.Vector3(-1,.3,0).normalize();
   let putDownStarted=null;
   let liftStarted=null;
+  let exhaustionTarget=0, exhaustionStart=0, exhaustionFrom=0;
+  const exhaustionAt=time=>THREE.MathUtils.lerp(exhaustionFrom,exhaustionTarget,smooth((time-exhaustionStart)/1.4));
   function update(t) {
     laptopError.visible=!smash&&!lookLeft&&!nod&&!hierarchy&&t>=3.2;
     requirementSmoke.forEach(({puff,index,x,y,z})=>{
@@ -231,6 +233,16 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
       const open=putDownStarted===null?0:smooth((downElapsed-1.1)/.4)*(1-previewGrip);
       const rest=putDownStarted===null?0:smooth((downElapsed-1.5)/.75);
       gripIron(open,rest);
+      if(requirements){
+        const exhausted=exhaustionAt(t);
+        iron.position.lerp(new THREE.Vector3(-.1,.06,.2),exhausted);
+        iron.quaternion.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,.35,0)),exhausted);
+        gripper.position.lerp(new THREE.Vector3(-.1,.24,.2),exhausted);
+        joints[2].position.lerp(new THREE.Vector3(-1.35,.32,-.3),exhausted);
+        joints[3].position.lerp(new THREE.Vector3(-.1,.32,.2),exhausted);
+        face.position.copy(joints[3].position);face.rotation.z=-1.1*exhausted;
+        links.forEach((link,i)=>{const a=joints[i].position,b=joints[i+1].position,delta=b.clone().sub(a);link.position.copy(a).lerp(b,.5);link.scale.y=delta.length();link.quaternion.setFromUnitVectors(up,delta.normalize());});
+      }
       cloth.position.y=.055;cloth.material.polygonOffset=true;cloth.material.polygonOffsetFactor=-1;cloth.material.polygonOffsetUnits=-1;
       impacts.forEach(ray=>{ray.visible=false;});
       return;
@@ -324,6 +336,7 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
   }
   update.nodAt=(time,direction=1)=>{nodStarted=time;nodDirection=direction;};
   update.setRequirementSmoke=level=>{requirementSmokeLevel=THREE.MathUtils.clamp(level,0,1);};
+  update.setExhausted=(active,time,instant=false)=>{const target=active?1:0;if(target===exhaustionTarget)return;exhaustionFrom=exhaustionAt(time);exhaustionTarget=target;exhaustionStart=instant?time-1.4:time;};
   update.setIronSmokeTime=time=>ironSmoke.forEach((puff,i)=>{
     const phase=(time*.3+i/ironSmoke.length)%1;puff.visible=time>=3.2;puff.position.set(.12+Math.sin(phase*5+i)*.08,.4+phase*.8,0);puff.scale.setScalar(.55+phase);puff.material.opacity=.42*(1-phase);
   });

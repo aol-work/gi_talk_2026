@@ -306,7 +306,8 @@ function render() {
   if (slide.equation && slide.title === 'Modell') {
     const flow = element('div', '', 'equation io-equation');
     [[diagramText.middleware,'input-middleware-heading'],['Eingabe','input'],['Programm','model'],['Ausgabe','output'],[diagramText.middleware,'middleware']].forEach(([label,kind]) => flow.append(element('span',label,kind)));
-    const layout=element('div','','io-layout');layout.append(flow);content.push(layout);
+    const layout=element('div','','io-layout');layout.append(flow);
+    const viewport=element('div','','io-viewport');viewport.append(layout);content.push(viewport);
   } else if (slide.layout === 'model-variants') {
     const panel=element('section','','variants-panel');
     const formula=element('div','','equation probability-equation variants-base');
@@ -360,7 +361,7 @@ function render() {
       panel.classList.toggle('muted', !!slide.focusGroup && slide.focusGroup !== group.id);
       if (slide.title === 'Modell') panel.dataset.ioGroup = group.id;
       if (group.color) panel.classList.add(`interface-${group.color}`);
-      if(slide.scene!=='ironing-wireframe' && slide.focusGroup!=='output') panel.append(element('h2', group.title));
+      if(slide.title!=='Modell' && slide.scene!=='ironing-wireframe' && slide.focusGroup!=='output') panel.append(element('h2', group.title));
       else panel.setAttribute('aria-label',group.title);
       const addWords = (container, words, focused) => {
         const list = element('div', '', 'interface-words');
@@ -421,13 +422,15 @@ function render() {
     });
     if(slide.title==='Modell') {
       const inputMiddleware=element('section','','interface-panel input-middleware');inputMiddleware.dataset.ioGroup='input-middleware';
-      inputMiddleware.append(element('h2',diagramText.inputMiddleware),element('p',diagramText.inputMiddlewareDetail));tour.append(inputMiddleware);
+      inputMiddleware.setAttribute('aria-label',diagramText.inputMiddleware);
+      inputMiddleware.append(element('p',diagramText.inputMiddlewareDetail));tour.append(inputMiddleware);
       const controller=element('section','','interface-panel interface-controller');controller.dataset.ioGroup='controller';
-      controller.append(element('h2',diagramText.controller),element('p',diagramText.controllerDetail));
+      controller.setAttribute('aria-label',diagramText.controller);
+      controller.append(element('p',diagramText.controllerDetail));
       const safety=element('div',diagramText.safety,'controller-safety');safety.dataset.ioSafety='';
       safety.title=diagramText.safetyDetail;controller.append(safety);tour.append(controller);
     }
-    if(slide.title==='Modell') content.find(node=>node.classList.contains('io-layout')).append(tour);
+    if(slide.title==='Modell') content.find(node=>node.classList.contains('io-viewport')).querySelector('.io-layout').append(tour);
     else content.push(tour);
   }
   if (slide.layout === 'cameras') {
@@ -483,7 +486,7 @@ function render() {
   $('notes').textContent=slide.notes;
   document.title=formatText(uiText.documentTitle, {number:current+1,title:slide.title.replace('\n',' ')});
   [...$('slide-grid').children].forEach((button,i)=>button.setAttribute('aria-current',String(i===current)));
-  if(slide.title==='Anforderungen' && slides[current+1]?.layout==='classic-stack') scene?.prepareLaptopPreview('classic-stack',0,slides[current+1]);
+  if(['Gründe','Anforderungen'].includes(slide.title)) scene?.prepareLaptopPreview(slides.find(s=>s.title==='Modell').scene);
   scene?.setSlide(slide.scene==='shirt'?`shirt-intro-${ironingIntroStep}`:slide.scene);
   if(slide.scene==='classic-conveyor') {
     const log=element('section','','conveyor-log');
@@ -641,6 +644,20 @@ function advance(direction) {
   }
   if (localDemo?.advance(direction)) return;
   if (titleCarousel?.advance(direction)) return;
+  if(direction>0 && slides[current].title==='Anforderungen' && slides[current+1]?.title==='Modell' && scene){
+    transitioningToModel=true;
+    scene.zoomIntoLaptop(()=>{transitioningToModel=false;go(current+1);});
+    return;
+  }
+  if(direction<0 && slides[current].title==='Modell' && slides[current-1]?.title==='Anforderungen' && scene){
+    transitioningToModel=true;
+    $('presentation').classList.add('transition-bridge');
+    scene.prepareLaptopPreview(slides[current].scene);
+    scene.setSlide('shirt-requirements');
+    scene.setRequirementSmoke(1);
+    scene.zoomOutOfLaptop(()=>{$('presentation').classList.remove('transition-bridge');transitioningToModel=false;go(current-1);});
+    return;
+  }
   if(direction>0 && slides[current].title==='Anforderungen' && slides[current+1]?.layout==='classic-stack' && scene){
     transitioningToModel=true;
     scene.putDownIron(()=>scene.zoomIntoLaptop(()=>{transitioningToModel=false;go(current+1);}));

@@ -5,7 +5,7 @@ export const interfaceGroups = [
     {id:'goal', title:'Zielzustand', example:'z.B. Sprachliche Beschreibung des Ziels: „Greife das Bügeleisen.“', words:['Sprache', 'Zielbild', 'Task Demonstrationen']},
   ]},
   {id:'model', title:'Modell', color:'model', words:[]},
-  {id:'output', title:'Ausgabe', color:'output', example:'Nächster Zustand · z. B. nächste Position der Gelenke / Motoren', words:['Aktion', 'Action-Chunk', 'Nächster Weltzustand']},
+  {id:'output', title:'Ausgabe', color:'output', example:'Nächste Zustände · z. B. nächste Positionen der Gelenke', words:['Aktion', 'Action-Chunk', 'Nächster Weltzustand']},
 ];
 export const cameraViews = [
   {name:'Externe Kamera', position:[-2.7,2.7,2.2], eye:[6,4.4,7.4], target:[0,.3,0], detail:'Überblick über Tisch, Objekt und Roboter. Der Blick bleibt fest, während der Roboter sich bewegt.'},

@@ -432,7 +432,7 @@ export function createScene(canvas) {
       viewPosition.set(7,5,9);viewTarget.set(.2,.2,0);
     } else if (kind === 'shirt' || kind === 'shirt-smash' || kind === 'shirt-reasons' || kind === 'shirt-requirements' || kind==='shirt-output' || kind==='shirt-hierarchy' || kind.startsWith('shirt-intro-')) {
       const introStage=kind.startsWith('shirt-intro-')?Number(kind.at(-1)):null;
-      const updateIroning = createIroningScene(group, {introStage,smash: kind === 'shirt-smash', lookLeft:kind==='shirt-reasons', nod:kind==='shirt-requirements'||kind==='shirt-output', requirements:kind==='shirt-requirements', hierarchy:kind==='shirt-hierarchy', flow:kind==='shirt-output', screenTexture:(kind==='shirt-requirements'||kind==='shirt-output')?laptopPreview?.target.texture:null, pointingTarget:()=>{
+      const updateIroning = createIroningScene(group, {introStage,smash: kind === 'shirt-smash', lookLeft:kind==='shirt-reasons', nod:kind==='shirt-requirements'||kind==='shirt-output', requirements:kind==='shirt-requirements', hierarchy:kind==='shirt-hierarchy', flow:kind==='shirt-output', screenTexture:['shirt-reasons','shirt-requirements','shirt-output'].includes(kind)?laptopPreview?.target.texture:null, pointingTarget:()=>{
         if (!reasonsPoint) return null;
         const canvasRect=canvas.getBoundingClientRect();
         const pointRect=reasonsPoint.getBoundingClientRect();
@@ -603,7 +603,7 @@ export function createScene(canvas) {
             const questionCanvas=document.createElement('canvas');questionCanvas.width=128;questionCanvas.height=128;
             const ctx=questionCanvas.getContext('2d');ctx.fillStyle='#172d32';ctx.font='bold 105px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',64,67);
             const texture=new THREE.CanvasTexture(questionCanvas);texture.colorSpace=THREE.SRGBColorSpace;
-            question=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false,depthWrite:false}));question.renderOrder=10;question.userData.ownedTexture=texture;question.scale.set(.65,.65,1);question.position.z=.46;cube.add(question);
+            question=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false,depthWrite:false}));question.renderOrder=10;question.userData.ownedTexture=texture;question.scale.set(.8,.8,1);question.position.z=.46;cube.add(question);
           }
           ioBoxes.push({cube,symbol,question,baseY,color:i===0?mint:i===1?0xc5a0ff:orange,group:['input','model','output'][i]});
         }
@@ -635,7 +635,7 @@ export function createScene(canvas) {
         const rosCanvas=document.createElement('canvas');rosCanvas.width=512;rosCanvas.height=256;
         const rosContext=rosCanvas.getContext('2d');rosContext.fillStyle='#173047';
         for(let row=0;row<3;row++)for(let col=0;col<3;col++){rosContext.beginPath();rosContext.arc(68+col*34,92+row*34,11,0,Math.PI*2);rosContext.fill();}
-        rosContext.font='bold 92px sans-serif';rosContext.textAlign='left';rosContext.textBaseline='middle';rosContext.fillText(diagramText.rosLabel,190,128);
+        rosContext.font='bold 115px sans-serif';rosContext.textAlign='left';rosContext.textBaseline='middle';rosContext.fillText(diagramText.rosLabel,190,128,310);
         const rosTexture=new THREE.CanvasTexture(rosCanvas);rosTexture.colorSpace=THREE.SRGBColorSpace;
         const rosSymbol=new THREE.Mesh(new THREE.PlaneGeometry(.72,.36),new THREE.MeshBasicMaterial({map:rosTexture,transparent:true}));rosSymbol.position.set(0,0,.405);controller.add(rosSymbol);
         const inputRosSymbol=new THREE.Mesh(new THREE.PlaneGeometry(.64,.32),new THREE.MeshBasicMaterial({map:rosTexture,transparent:true}));inputRosSymbol.position.set(0,0,.355);inputMiddleware.add(inputRosSymbol);
@@ -675,12 +675,12 @@ export function createScene(canvas) {
         }
         updateChain();
         const textCanvas=document.createElement('canvas');textCanvas.width=512;textCanvas.height=320;
-        const context=textCanvas.getContext('2d');context.fillStyle='#173c35';context.textAlign='center';context.font='600 42px sans-serif';
+        const context=textCanvas.getContext('2d');context.fillStyle='#173c35';context.textAlign='center';context.font='600 54px sans-serif';
         const example=interfaceGroups[0].sections.find(section=>section.id==='goal').example;
         const phrase=example.match(/„([^“]+)“/)?.[1] ?? example;
         const words=phrase.split(' ');const lines=[''];
         words.forEach(word=>{const current=lines.length-1;const candidate=(lines[current]+' '+word).trim();if(context.measureText(candidate).width>460&&lines[current])lines.push(word);else lines[current]=candidate;});
-        lines.forEach((line,i)=>context.fillText(line,256,160+(i-(lines.length-1)/2)*56));
+        lines.forEach((line,i)=>context.fillText(line,256,160+(i-(lines.length-1)/2)*64,460));
         const textTexture=new THREE.CanvasTexture(textCanvas);textTexture.colorSpace=THREE.SRGBColorSpace;
         const goalText=new THREE.Mesh(new THREE.PlaneGeometry(.72,.43),new THREE.MeshBasicMaterial({map:textTexture,transparent:true}));
         goalText.position.set(0,1.3,.407);goalText.visible=false;inputCube.add(goalText);
@@ -725,7 +725,7 @@ export function createScene(canvas) {
     tick(t);
     if(putDownTransition && ms-putDownTransition.start>=2350){const done=putDownTransition.done;putDownTransition=null;done();}
     renderer.setScissorTest(false);
-    if((currentKind==='shirt-requirements'||currentKind==='shirt-output') && laptopPreview) {
+    if(['shirt-reasons','shirt-requirements','shirt-output'].includes(currentKind) && laptopPreview) {
       renderer.setRenderTarget(laptopPreview.target);
       renderer.setClearColor(0x101b22,1);
       renderer.clear();
@@ -921,7 +921,7 @@ export function createScene(canvas) {
       laptopPreview={scene:previewScene,camera:previewCamera,target:new THREE.WebGLRenderTarget(975,600)};laptopPreview.target.texture.colorSpace=THREE.SRGBColorSpace;return;
     }
     setSlide(kind);
-    if(focus) setIOFocus(focus);
+    if(kind==='pipeline') setIOFocus(focus);
     const previewScene=new THREE.Scene();
     scene.children.forEach(child=>{
       if(child===group||child===grid||child.isLight){
@@ -943,7 +943,7 @@ export function createScene(canvas) {
     laptopPreview.target.texture.colorSpace=THREE.SRGBColorSpace;
   }
   function nodForRequirement(direction=1) { if(!reduced.matches) nodRobot?.nodAt(performance.now()/1000,direction); }
-  function setRequirementSmoke(level) { nodRobot?.setRequirementSmoke(level); }
+  function setRequirementSmoke(level) { nodRobot?.setRequirementSmoke(level);nodRobot?.setExhausted(level>=1,reduced.matches?2:performance.now()/1000,reduced.matches); }
   function putDownIron(done) {
     if(reduced.matches||!nodRobot){done();return;}
     const start=performance.now();nodRobot.putDownAt(start/1000);putDownTransition={start,done};
