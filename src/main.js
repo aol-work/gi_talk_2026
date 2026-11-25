@@ -34,6 +34,9 @@ let hierarchyStep = 0;
 let aboutMeStep = -1;
 let tryItStep = -1;
 let trainingStep = -1;
+const trainingSpecificPoints = ['Die Qualität muss hier hoch sein und die Ausführung nah an der Realität.','Oft werden diese Daten durch Teleoperation gewonnen.'];
+const trainingVideoStep = 8 + trainingSpecificPoints.length;
+const trainingLastStep = trainingVideoStep + 1;
 let agendaStep = 0;
 let recapStep = 0;
 let classicStackStep = -1;
@@ -117,7 +120,7 @@ function render() {
   const content = [heading];
   let probabilityPanel;
   if (slide.layout === 'policy-survey' && policySurveyStep < 2) content.push(element('p', policySurveyStep === 0 ? 'Wir vereinfachen die Eingaben auf ein Minimum.' : slide.lead, 'lead'));
-  else if (slide.lead && !slide.hideLead && !['policy-survey','vla-survey','world-survey','hierarchy'].includes(slide.layout)) content.push(element('p', slide.lead, 'lead'));
+  else if (slide.lead && !slide.hideLead && !['policy-survey','vla-survey','world-survey','hierarchy','training-pyramid'].includes(slide.layout)) content.push(element('p', slide.lead, 'lead'));
   if (slide.linkedinQr) {
     const figure = element('figure', '', 'linkedin-qr');
     const image = document.createElement('img');
@@ -283,23 +286,35 @@ function render() {
   }
   if(slide.layout==='training-pyramid'){
     const layout=element('div','','training-layout');const descriptions=element('div','','training-stages');const pyramidWrap=element('div','','training-pyramid-wrap');const pyramid=element('div','','training-pyramid');pyramid.setAttribute('aria-label','Datenpyramide: von allgemeinen zu spezialisierten Daten');
-    const pyramidSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');pyramidSvg.setAttribute('viewBox','0 0 420 380');pyramidSvg.setAttribute('aria-hidden','true');
+    if(slide.lead)descriptions.append(element('p',slide.lead,'training-intro'));
+    const pyramidSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');pyramidSvg.setAttribute('viewBox','0 0 420 380');pyramidSvg.setAttribute('preserveAspectRatio','xMidYMin meet');pyramidSvg.setAttribute('aria-hidden','true');
     const apex=[200,15],left=[15,290],middle=[230,360],right=[405,285];
     const interpolate=(end,fraction)=>apex.map((value,i)=>value+(end[i]-value)*fraction);
     const facePoints=(a,b,top,bottom)=>[interpolate(a,top),interpolate(b,top),interpolate(b,bottom),interpolate(a,bottom)].map(point=>point.join(',')).join(' ');
-    const levels=[{top:.68,bottom:1,front:'#275b49',side:'#193d32',label:'Internet-Daten',x:126,y:265},{top:.37,bottom:.68,front:'#514270',side:'#352b4b',label:'Robotik-Daten',x:158,y:172},{top:0,bottom:.37,front:'#8e5b41',side:'#603c30',label:'Zieldaten',x:188,y:84}];
+    const levels=[{top:.68,bottom:1,front:'#275b49',side:'#193d32',label:'Internet-Scale',x:126,y:265},{top:.37,bottom:.68,front:'#514270',side:'#352b4b',label:'Large labelled datasets',x:158,y:172},{top:0,bottom:.37,front:'#8e5b41',side:'#603c30',label:'Specific datasets',x:188,y:84}];
     slide.stages.forEach((stage,index)=>{
       const card=element('section','','training-stage');card.dataset.trainingIndex=String(index);card.append(element('h2',stage.title),element('p',stage.data,'training-data'),element('p',stage.detail,'training-detail'));descriptions.append(card);
       const data=levels[index],tier=document.createElementNS(pyramidSvg.namespaceURI,'g');tier.setAttribute('class','training-pyramid-tier');tier.dataset.trainingIndex=String(index);
       for(const [a,b,color] of [[middle,right,data.side],[left,middle,data.front]]){const face=document.createElementNS(pyramidSvg.namespaceURI,'polygon');face.setAttribute('points',facePoints(a,b,data.top,data.bottom));face.setAttribute('fill',color);face.setAttribute('stroke','#cde5d6');face.setAttribute('stroke-opacity','.35');tier.append(face);}
       const label=document.createElementNS(pyramidSvg.namespaceURI,'text');label.setAttribute('x',data.x);label.setAttribute('y',data.y);label.setAttribute('text-anchor','middle');label.textContent=data.label;tier.append(label);pyramidSvg.append(tier);
     });
-    pyramid.append(pyramidSvg);
+    const specificCopy=element('section','','training-specific-copy');specificCopy.hidden=true;
+    specificCopy.append(element('h2','Specific Datasets'));
+    const specificPoints=element('ul');
+    trainingSpecificPoints.forEach(text=>specificPoints.append(element('li',text)));
+    specificCopy.append(specificPoints);descriptions.append(specificCopy);
+    const media=document.createElementNS(pyramidSvg.namespaceURI,'foreignObject');media.setAttribute('x','133');media.setAttribute('y','17');media.setAttribute('width','141');media.setAttribute('height','141');media.classList.add('training-specific-media');
+    for(const [kind,src,label] of [['teleop','/assets/teleop_restroom_10x_speed.mp4','Teleoperation · Video mit zehnfacher Geschwindigkeit'],['formove','/assets/20260416_FORMOVE_ZDF_neu_geschnitten.mp4','Formove · Datenerfassung direkt vom Menschen']]){
+      const video=document.createElement('video');video.dataset.trainingVideo=kind;video.src=src;video.muted=true;video.loop=true;video.playsInline=true;video.controls=true;video.preload='metadata';video.setAttribute('aria-label',label);media.append(video);
+    }
+    pyramidSvg.append(media);pyramidSvg.removeAttribute('aria-hidden');pyramid.append(pyramidSvg);
+    const mediaCaption=element('p','','training-specific-caption');mediaCaption.hidden=true;pyramid.append(mediaCaption);
+
     const overlay=element('div','','training-cost-overlay');overlay.hidden=true;
     const warning=element('section','','training-cost-warning');warning.append(element('span','⚠','training-cost-symbol'),element('div','','training-cost-copy'));
-    warning.lastChild.append(element('h2','Auch mit vortrainiertem Backbone kann das Robotik-Training sehr aufwendig sein.'),element('p','π₀: über 10.000 Stunden Roboterdaten; GPU-Stunden im Paper nicht angegeben.'),element('p','OpenVLA: ca. 21.500 A100-Stunden für das Robotik-Training des gesamten Modells.'));
+    warning.lastChild.append(element('h2','Auch mit vortrainiertem Backbone kann das Mid-Training sehr aufwendig sein.'),element('p','π₀: über 10.000 Stunden Roboterdaten; GPU-Stunden im Paper nicht angegeben.'),element('p','OpenVLA: ca. 21.500 A100-Stunden für das Mid-Training.'));
     const check=element('section','','training-cost-check');check.hidden=true;check.append(element('span','✓','training-cost-symbol'),element('div','','training-cost-copy'));
-    check.lastChild.append(element('h2','Fine-Tuning ist teilweise auf Prosumer-Hardware möglich.'),element('p','Beispiel NVIDIA GR00T: mit angepasster Konfiguration auf einer RTX 4090; z. B. 30 Minuten eigene Demonstrationen als Ausgangspunkt.'));
+    check.lastChild.append(element('h2','Post-Training der Frontier-Modelle ist teilweise auch auf Prosumer-Hardware möglich.'),element('p','Beispiel NVIDIA GR00T: mit angepasster Konfiguration auf einer RTX 4090; z. B. 30 Minuten eigene Demonstrationen als Ausgangspunkt.'));
     const simple=element('section','','training-cost-simple');simple.hidden=true;simple.append(element('span','✓','training-cost-symbol'),element('div','','training-cost-copy'));
     simple.lastChild.append(element('h2','Eine einfache Diffusion Policy lässt sich auf Consumer-Hardware trainieren.'),element('p','LeRobot-Richtwert: RTX 4090 / 3090 · etwa 2–4 Stunden für 5 Epochen mit ca. 50 Episoden.'));
     const quality=element('div','','training-axis training-axis-quality');quality.append(element('span','↑','training-axis-arrow'),element('span','Mehr Gewicht auf Qualität'));
@@ -585,7 +600,54 @@ function setAgendaStep(step){
   agendaStep=step;
   document.querySelectorAll('.agenda-point').forEach((point,index)=>{point.hidden=index>step;});
 }
-function updateTrainingStep(){document.querySelectorAll('[data-training-index]').forEach(node=>{const index=Number(node.dataset.trainingIndex);node.classList.toggle('training-pending',index>trainingStep);node.classList.toggle('training-active',index===trainingStep);node.classList.toggle('training-dimmed',index<trainingStep);node.setAttribute('aria-hidden',String(index>trainingStep));});const overlay=document.querySelector('.training-cost-overlay');if(overlay){overlay.hidden=trainingStep<3;overlay.querySelector('.training-cost-check').hidden=trainingStep<4;overlay.querySelector('.training-cost-simple').hidden=trainingStep<5;}}
+function morphTrainingShape(specific){
+  const faces=[...document.querySelectorAll('.training-pyramid-tier[data-training-index="2"] polygon')];
+  const squares=[[[203.5,15],[276,15],[276,160],[203.5,160]],[[131,15],[203.5,15],[203.5,160],[131,160]]];
+  faces.forEach((face,index)=>{
+    face.dataset.originalPoints??=face.getAttribute('points');
+    if(face.dataset.square===String(specific))return;
+    face.dataset.square=String(specific);
+    cancelAnimationFrame(face.morphFrame);
+    const parse=value=>value.trim().split(/\s+/).map(pair=>pair.split(',').map(Number));
+    const from=parse(face.getAttribute('points')),to=specific?squares[index]:parse(face.dataset.originalPoints);
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start=performance.now()+(specific?550:0);
+    const animate=now=>{
+      if(!face.isConnected)return;
+      const progress=reduced?1:Math.max(0,Math.min(1,(now-start)/1600));
+      const eased=progress*progress*(3-2*progress);
+      face.setAttribute('points',from.map((point,i)=>point.map((value,j)=>value+(to[i][j]-value)*eased).join(',')).join(' '));
+      if(progress<1)face.morphFrame=requestAnimationFrame(animate);
+    };
+    animate(performance.now());
+  });
+}
+function updateTrainingStep(){
+  // Backbone → Mid-Training → VLA-Aufwand → DP-Aufwand → Mid-Training → Post-Training → Fine-Tuning-Aufwand → Post-Training → einzelne Punkte → Videos.
+  const stage=trainingStep<0?-1:trainingStep===0?0:trainingStep<=4?1:2;
+  const specific=trainingStep===trainingVideoStep||trainingStep===trainingLastStep;
+  const showPoints=trainingStep>=8;
+  morphTrainingShape(specific);
+  document.querySelector('.training-layout')?.classList.toggle('training-specific',specific);
+  document.querySelectorAll('.training-axis').forEach(axis=>{axis.style.visibility=trainingStep>=0&&!specific?'visible':'hidden';axis.setAttribute('aria-hidden',String(trainingStep<0||specific));});
+  document.querySelectorAll('[data-training-index]').forEach(node=>{const index=Number(node.dataset.trainingIndex);node.classList.toggle('training-pending',index>stage);node.classList.toggle('training-active',index===stage);node.classList.toggle('training-dimmed',index<stage&&trainingStep<8);node.setAttribute('aria-hidden',String(index>stage));});
+  document.querySelectorAll('.training-stages>.training-stage,.training-stages>.training-intro').forEach(node=>node.hidden=showPoints);
+  const copy=document.querySelector('.training-specific-copy');if(copy)copy.hidden=!showPoints;
+  copy?.querySelectorAll('li').forEach((point,index)=>{
+    const visible=trainingStep>=8+index;
+    point.classList.toggle('training-pending',!visible);
+    point.setAttribute('aria-hidden',String(!visible));
+  });
+  const caption=document.querySelector('.training-specific-caption');if(caption){caption.hidden=!specific;caption.textContent=trainingStep===trainingLastStep?'Formove · Daten direkt vom Menschen':'Teleoperation · 10× Geschwindigkeit';}
+  document.querySelectorAll('[data-training-video]').forEach(video=>{
+    const active=specific&&video.dataset.trainingVideo===(trainingStep===trainingLastStep?'formove':'teleop');
+    video.hidden=!active;
+    if(active){if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)video.play().catch(()=>{});}
+    else {video.pause();video.currentTime=0;}
+  });
+  const overlay=document.querySelector('.training-cost-overlay');if(overlay){overlay.hidden=![2,3,6].includes(trainingStep);overlay.querySelector('.training-cost-warning').hidden=trainingStep!==2;overlay.querySelector('.training-cost-check').hidden=trainingStep!==6;overlay.querySelector('.training-cost-simple').hidden=trainingStep!==3;}
+}
+
 function advance(direction) {
   if(transitioningToModel) return;
   if(architecture?.advance(direction))return;
@@ -593,14 +655,26 @@ function advance(direction) {
     const preview=createSlidePreview($('copy'));
     scene.prepareLaptopPreview('architecture-overview',0,{surface:preview});
     transitioningToModel=true;
-    go(current+1);
+    go(current+1,0,false,true);
     const visual=$('visual'),bounds=visual.getBoundingClientRect();
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const animation=!reduced?visual.animate([
-      {position:'fixed',left:'0px',top:'0px',width:`${innerWidth}px`,height:`${innerHeight}px`,zIndex:20},
-      {position:'fixed',left:`${bounds.left}px`,top:`${bounds.top}px`,width:`${bounds.width}px`,height:`${bounds.height}px`,zIndex:20}
-    ],{duration:850,easing:'ease-in-out'}):null;
-    scene.zoomOutOfLaptop(()=>{animation?.cancel();transitioningToModel=false;});
+      {transformOrigin:'top left',transform:`translate(${-bounds.left}px,${-bounds.top}px) scale(${innerWidth/bounds.width},${innerHeight/bounds.height})`,zIndex:20},
+      {transformOrigin:'top left',transform:'translate(0,0) scale(1,1)',zIndex:20}
+    ],{duration:950,easing:'ease-in-out',fill:'both'}):null;
+    scene.zoomOutOfLaptop(()=>{animation?.cancel();transitioningToModel=false;},{duration:950,fitScreen:true});
+    return;
+  }
+
+  if(direction<0&&slides[current].layout==='hierarchy'&&hierarchyStep===0&&slides[current-1]?.layout==='architecture'&&scene){
+    transitioningToModel=true;
+    const visual=$('visual'),bounds=visual.getBoundingClientRect();
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const animation=!reduced?visual.animate([
+      {transformOrigin:'top left',transform:'translate(0,0) scale(1,1)',zIndex:20},
+      {transformOrigin:'top left',transform:`translate(${-bounds.left}px,${-bounds.top}px) scale(${innerWidth/bounds.width},${innerHeight/bounds.height})`,zIndex:20}
+    ],{duration:950,easing:'ease-in-out',fill:'both'}):null;
+    scene.zoomIntoLaptop(()=>{animation?.cancel();transitioningToModel=false;go(current-1,0,false,true);},{duration:950,fitScreen:true});
     return;
   }
 
@@ -611,7 +685,7 @@ function advance(direction) {
   if(transitioningToModel) return;
   if(slides[current].layout==='training-pyramid'){
     const next=trainingStep+direction;
-    if(next>=-1&&next<=slides[current].stages.length+2){trainingStep=next;updateTrainingStep();return;}
+    if(next>=-1&&next<=trainingLastStep){trainingStep=next;updateTrainingStep();return;}
   }
   if(slides[current].layout==='try-it'){
     const next=tryItStep+direction;
@@ -746,17 +820,17 @@ function advance(direction) {
   if (next.slide === current && titleCarousel) titleCarousel.setStep(titleStep);
   else go(next.slide, titleStep);
 }
-function go(index, step = 0, start = false) {
+function go(index, step = 0, start = false, immediate = false) {
   const target=Math.max(0,Math.min(slides.length-1,index));
   const fromLayout=slides[current].layout,toLayout=slides[target].layout;
   const reverseTransition=target<current;
-  const slideBetweenIntroAndCarousel=!start && ((fromLayout==='about-me'&&toLayout==='agenda')||(fromLayout==='agenda'&&toLayout==='about-me')||(fromLayout==='agenda'&&toLayout==='carousel')||(fromLayout==='carousel'&&toLayout==='agenda')||(current===3&&target===4)||(current===4&&target===3));
+  const slideBetweenIntroAndCarousel=!start && ((fromLayout==='about-me'&&toLayout==='agenda')||(fromLayout==='agenda'&&toLayout==='about-me')||(fromLayout==='agenda'&&toLayout==='carousel')||(fromLayout==='carousel'&&toLayout==='agenda')||(current===3&&target===4)||(current===4&&target===3)||(fromLayout==='hierarchy'&&toLayout==='training-pyramid')||(fromLayout==='training-pyramid'&&toLayout==='hierarchy'));
   const animateIntro=slideBetweenIntroAndCarousel && typeof document.startViewTransition==='function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (index !== current) {
     const backwards=index<current && !start;
     architectureStartAtEnd=backwards&&slides[target].layout==='architecture';
     const destination=slides[Math.max(0,Math.min(slides.length-1,index))];
-    trainingStep=backwards&&destination.layout==='training-pyramid'?destination.stages.length+2:-1;
+    trainingStep=backwards&&destination.layout==='training-pyramid'?trainingLastStep:-1;
     tryItStep=backwards&&destination.layout==='try-it'?destination.points.length-1:-1;
     agendaStep=backwards&&destination.layout==='agenda'?destination.agenda.length-1:0;
     recapStep=backwards&&destination.layout==='agenda-recap'?destination.agenda.length+1:0;
@@ -785,6 +859,7 @@ function go(index, step = 0, start = false) {
     transition.finished.finally(()=>root.classList.remove('intro-slide-transition','intro-slide-reverse'));
     return;
   }
+  if(immediate){history.pushState(null,'',`#${current+1}`);render();return;}
   if(location.hash!==`#${current+1}`) location.hash=String(current+1);
   else render();
 }

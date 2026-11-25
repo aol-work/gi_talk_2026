@@ -759,21 +759,27 @@ export function createScene(canvas) {
     }
   }
   const resize = new ResizeObserver(() => {
-    const {width,height}=canvas.getBoundingClientRect();
+    // CSS transforms must never feed back into the renderer's layout size.
+    const width=canvas.parentElement.clientWidth,height=canvas.parentElement.clientHeight;
     if (!width || !height) return;
     renderer.setSize(width,height,false); camera.aspect=width/Math.max(height,1);
     camera.fov = currentKind === 'cameras' ? (camera.aspect < 1.15 ? 70 : 50) : currentKind==='shirt-output'&&outputMode==='Nächster Weltzustand'?68:36;
     camera.updateProjectionMatrix();
   });
-  resize.observe(canvas);
+  resize.observe(canvas.parentElement);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   renderer.setAnimationLoop(ms=>{
     if(document.hidden) return;
     const t = reduced.matches ? 2 : ms/1000;
     if(laptopZoom){
-      const u=Math.min(1,(ms-laptopZoom.start)/850), ease=u*u*(3-2*u);
-      camera.position.copy(laptopZoom.position).lerp(laptopZoom.endPosition,ease);
-      lookTarget.copy(laptopZoom.target).lerp(laptopZoom.endTarget,ease);
+      const u=Math.min(1,(ms-laptopZoom.start)/(laptopZoom.duration??850));
+      const ease=laptopZoom.fitScreen?u*u*u*(u*(u*6-15)+10):u*u*(3-2*u);
+      // Near the screen, small world-space movements cause a large visual shrink.
+      // Increase distance geometrically to spread that shrink across the zoom.
+      const ratio=laptopZoom.distanceRatio??1;
+      const progress=ratio>1.01?(laptopZoom.reverse?1-(Math.pow(ratio,1-ease)-1)/(ratio-1):(Math.pow(ratio,ease)-1)/(ratio-1)):ease;
+      camera.position.copy(laptopZoom.position).lerp(laptopZoom.endPosition,progress);
+      lookTarget.copy(laptopZoom.target).lerp(laptopZoom.endTarget,progress);
       if(u===1){const done=laptopZoom.done;laptopZoom=null;done();}
     } else if(ioCameraFlight){
       const phase=Math.min(1,(ms-ioCameraFlight.start)/1200);
@@ -1042,14 +1048,23 @@ export function createScene(canvas) {
     if(reduced.matches||!nodRobot){done();return;}
     const start=performance.now();nodRobot.putDownAt(start/1000);putDownTransition={start,done};
   }
-  function zoomIntoLaptop(done) {
-    if(reduced.matches){done();return;}
-    laptopZoom={start:performance.now(),position:camera.position.clone(),target:lookTarget.clone(),endPosition:new THREE.Vector3(-3.2,-.86,1.47),endTarget:new THREE.Vector3(-3.2,-.86,1.02),done};
+  function laptopScreenDistance(){
+    const width=Math.max(1,canvas.parentElement.clientWidth),height=Math.max(1,canvas.parentElement.clientHeight);
+    renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();
+    const halfFov=THREE.MathUtils.degToRad(camera.fov/2);
+    return Math.max(.4/(2*Math.tan(halfFov)),.65/(2*Math.tan(halfFov)*camera.aspect));
   }
-  function zoomOutOfLaptop(done){
+  function zoomIntoLaptop(done,{duration=850,fitScreen=false}={}) {
     if(reduced.matches){done();return;}
-    camera.position.set(-3.2,-.86,1.47);lookTarget.set(-3.2,-.86,1.02);
-    laptopZoom={start:performance.now(),position:camera.position.clone(),target:lookTarget.clone(),endPosition:viewPosition.clone(),endTarget:viewTarget.clone(),done};
+    const distance=fitScreen?laptopScreenDistance():.45;
+    laptopZoom={duration,fitScreen,reverse:fitScreen,distanceRatio:fitScreen?camera.position.distanceTo(lookTarget)/distance:1,start:performance.now(),position:camera.position.clone(),target:lookTarget.clone(),endPosition:new THREE.Vector3(-3.2,-.86,1.02+distance),endTarget:new THREE.Vector3(-3.2,-.86,1.02),done};
+  }
+  function zoomOutOfLaptop(done,{duration=850,fitScreen=false}={}){
+    if(reduced.matches){done();return;}
+    if(fitScreen)camera.position.set(-3.2,-.86,1.02+laptopScreenDistance());
+    else camera.position.set(-3.2,-.86,1.47);
+    lookTarget.set(-3.2,-.86,1.02);camera.lookAt(lookTarget);
+    laptopZoom={duration,fitScreen,distanceRatio:fitScreen?viewPosition.distanceTo(viewTarget)/camera.position.distanceTo(lookTarget):1,start:performance.now(),position:camera.position.clone(),target:lookTarget.clone(),endPosition:viewPosition.clone(),endTarget:viewTarget.clone(),done};
   }
   function putIronDownImmediately(){nodRobot?.putDownAt(0);}
   function liftIron(done){if(reduced.matches||!nodRobot){done();return;}const start=performance.now();nodRobot.liftAt(start/1000);putDownTransition={start,done};}

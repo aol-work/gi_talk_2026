@@ -657,7 +657,7 @@ main#presentation.center-main-content.local-demo-slide > #copy{max-width:none}.c
 
 .training-slide{grid-template-columns:1fr}.training-slide #visual{display:none}.training-slide .lead{max-width:none}.training-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,70px);align-items:center;width:min(100%,1450px);margin:0 auto}.training-stages{display:grid;gap:12px}.training-stage{padding:clamp(12px,1.2vw,20px);border:1px solid #47665e;border-radius:8px;background:#192d2c}.training-stage h2{font-size:clamp(17px,1.4vw,23px);color:#a0f0cf;font-weight:600}.training-data{margin:7px 0 0;font-size:clamp(14px,1.1vw,18px);color:#e8eeed}.training-detail{margin:6px 0 0;font-size:clamp(12px,.9vw,15px);color:#a7b9b6}.training-pyramid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;max-width:650px;margin:auto}.training-tier{display:grid;place-items:center;text-align:center;min-height:clamp(78px,12vh,118px);padding:10px 13%;font-size:clamp(12px,1.1vw,18px);line-height:1.25;color:#e8eeed}.training-tier-1{width:100%;background:#275b49;clip-path:polygon(16% 0,84% 0,100% 100%,0 100%)}.training-tier-2{width:68%;background:#514270;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}.training-tier-3{width:44%;background:#8e5b41;clip-path:polygon(50% 0,100% 100%,0 100%);padding:30px 10% 8px;font-size:clamp(10px,.9vw,15px)}.training-pending{visibility:hidden}.training-dimmed{opacity:.38}.training-active{opacity:1}.training-stage.training-active{border-color:#a0f0cf;box-shadow:0 0 0 1px #a0f0cf}.training-stage,.training-tier{transition:opacity .3s ease}@media(max-width:800px){.training-layout{grid-template-columns:1fr;gap:20px}.training-pyramid{max-width:500px}.training-tier{min-height:70px}.training-tier-3{min-height:95px}}
 .training-tier-3{clip-path:polygon(24% 0,76% 0,100% 100%,0 100%);padding:14px 8%;}
-.training-layout{position:relative}.training-cost-overlay{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:clamp(14px,2vw,28px);border:1px solid #6f7469;border-radius:12px;background:#101b22f5;box-shadow:0 18px 60px #0008}.training-cost-warning,.training-cost-check{display:flex;align-items:flex-start;gap:clamp(12px,1.5vw,24px);padding:clamp(12px,1.4vw,22px);border:1px solid;border-radius:8px}.training-cost-warning{border-color:#db8b65;background:#302019;color:#ffb58e}.training-cost-check{border-color:#6cc998;background:#172f28;color:#a0f0cf}.training-cost-symbol{font-size:clamp(28px,3vw,46px);line-height:1}.training-cost-copy h2{font-size:clamp(16px,1.5vw,23px);font-weight:600;line-height:1.25}.training-cost-copy p{font-size:clamp(13px,1.1vw,17px);line-height:1.3;margin:8px 0 0;color:#e8eeed}@media(max-width:800px){.training-cost-overlay{inset:0;padding:12px}.training-cost-warning,.training-cost-check{padding:10px}.training-cost-copy h2{font-size:16px}.training-cost-copy p{font-size:13px}}
+.training-layout{position:relative}.training-cost-overlay{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:clamp(14px,2vw,28px);border:0;border-radius:0;background:transparent;box-shadow:none}.training-cost-warning,.training-cost-check{display:flex;align-items:flex-start;gap:clamp(12px,1.5vw,24px);padding:clamp(12px,1.4vw,22px);border:1px solid;border-radius:8px}.training-cost-warning{border-color:#db8b65;background:#302019;color:#ffb58e}.training-cost-check{border-color:#6cc998;background:#172f28;color:#a0f0cf}.training-cost-symbol{font-size:clamp(28px,3vw,46px);line-height:1}.training-cost-copy h2{font-size:clamp(16px,1.5vw,23px);font-weight:600;line-height:1.25}.training-cost-copy p{font-size:clamp(13px,1.1vw,17px);line-height:1.3;margin:8px 0 0;color:#e8eeed}@media(max-width:800px){.training-cost-overlay{inset:0;padding:12px}.training-cost-warning,.training-cost-check{padding:10px}.training-cost-copy h2{font-size:16px}.training-cost-copy p{font-size:13px}}
 .training-tier-3{width:46%;clip-path:polygon(50% 0,100% 100%,0 100%);align-items:end;padding:32px 10% 12px;font-size:clamp(10px,.85vw,14px)}
 .training-cost-overlay{gap:8px;padding:clamp(10px,1.2vw,18px)}.training-cost-warning,.training-cost-check,.training-cost-simple{display:flex;align-items:flex-start;gap:clamp(10px,1.2vw,18px);padding:clamp(8px,1vw,15px);border:1px solid;border-radius:8px}.training-cost-check{border-color:#dfc56e;background:#38311a;color:#f2dc82}.training-cost-simple{border-color:#6cc998;background:#172f28;color:#a0f0cf}.training-cost-copy p{margin-top:5px}.training-cost-symbol{font-size:clamp(24px,2.5vw,36px)}
 .training-pyramid-wrap{display:grid;grid-template-columns:clamp(55px,6vw,100px) minmax(0,1fr) clamp(55px,6vw,100px);gap:clamp(4px,.6vw,10px);align-items:stretch;width:100%;max-width:720px;margin:auto}.training-axis{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:clamp(11px,.9vw,15px);line-height:1.25;color:#a7b9b6}.training-axis-arrow{font-size:clamp(42px,5vw,70px);line-height:1;color:#a0f0cf}.training-axis-quality .training-axis-arrow{color:#ffb58e}@media(max-width:800px){.training-pyramid-wrap{max-width:600px}.training-axis{font-size:11px}}
@@ -1121,3 +1121,77 @@ main#presentation.hierarchy-slide>#visual{height:clamp(340px,57vh,780px);align-s
 @media(max-width:800px){main#presentation.hierarchy-slide{gap:20px}}
 
 .hierarchy-example-slide .hierarchy-thought::after{left:50%;right:auto;top:-7px;bottom:auto;transform:translateX(-50%)}
+
+/* Training und Hierarchie teilen dieselbe Spaltenbreite und Grafikfläche. */
+.training-slide .training-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1vw;width:100%;max-width:none;margin:0}
+.training-slide .training-pyramid-wrap{height:clamp(340px,57vh,780px);max-width:none;width:100%}
+.training-slide .training-pyramid{height:100%;min-height:0;max-width:none}
+.training-slide .training-pyramid svg{height:100%;max-height:100%;object-fit:contain}
+@media(min-width:1600px){.training-slide .training-layout{gap:3vw}}
+@media(max-width:800px){.training-slide .training-layout{grid-template-columns:1fr;gap:20px}.training-slide .training-pyramid-wrap{height:310px}}
+
+.training-intro{font-size:clamp(18px,1.5vw,26px);line-height:1.5;color:#e8eeed;margin:0 0 14px}
+
+/* Einheitliche, vortragstaugliche Schriftgrößen auf der Trainingsfolie. */
+.training-slide .training-stage h2,.training-slide .training-cost-copy h2{font-size:clamp(22px,1.8vw,30px);line-height:1.3}
+.training-slide .training-data,.training-slide .training-detail,.training-slide .training-cost-copy p{font-size:clamp(18px,1.5vw,26px);line-height:1.4}
+.training-slide .training-axis{font-size:clamp(16px,1.3vw,22px);line-height:1.3}
+.training-slide .training-pyramid-tier text{font-size:22px;stroke-width:2px}
+.training-slide .training-cost-overlay{overflow:auto}
+
+.training-pyramid{position:relative;overflow:hidden}
+.training-pyramid svg{transform-origin:47.62% 0%;transition:transform .75s cubic-bezier(.4,0,.2,1)}
+.training-specific .training-pyramid svg{transform:translateY(2%) scale(2.8)}
+.training-specific .training-pyramid-tier[data-training-index="2"]{opacity:1}
+.training-specific .training-pyramid-tier:not([data-training-index="2"]){opacity:0}
+.training-specific .training-pyramid-tier[data-training-index="2"] text{opacity:0}
+.training-specific-media{opacity:0;pointer-events:none;transition:opacity .25s ease}
+.training-specific .training-specific-media{opacity:1;pointer-events:auto;transition-delay:.55s}
+.training-specific-media video{display:block;width:100%;height:100%;object-fit:contain;background:#0b1118}
+.training-specific-copy h2{font-size:clamp(22px,1.8vw,30px);line-height:1.3;color:#ffb58e;margin:0 0 18px}
+.training-specific-copy ul{max-width:none}
+.training-specific-copy li{color:#e8eeed;font-size:clamp(18px,1.5vw,26px);line-height:1.5}
+.training-specific-caption{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:clamp(18px,1.5vw,26px);color:#ffb58e;background:#101b22;padding:8px;margin:0}
+@media(prefers-reduced-motion:reduce){.training-pyramid svg,.training-specific-media{transition:none}}
+
+.training-slide .training-specific .training-pyramid-wrap{grid-template-columns:0 minmax(0,1fr) 0;gap:0;height:clamp(390px,64vh,840px)}
+.training-specific .training-axis{overflow:hidden}
+@media(max-width:800px){.training-slide .training-specific .training-pyramid-wrap{height:390px}}
+
+/* Die Spitze öffnet sich langsam zu einer unbeschnittenen Videofläche. */
+.training-specific-media{clip-path:polygon(47.6% 0%,100% 69%,55.2% 88%,0% 70%);background:#0b1118;transition:clip-path 1.6s ease-in-out,opacity .3s ease}
+.training-specific .training-specific-media{clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%);transition:clip-path 1.6s ease-in-out .55s,opacity .3s ease .55s}
+.training-specific .training-pyramid svg{max-width:calc((clamp(390px,64vh,840px) - 70px)*1.03)}
+@media(max-width:800px){.training-specific .training-pyramid svg{max-width:330px}}
+@media(prefers-reduced-motion:reduce){.training-specific-media,.training-specific .training-specific-media{transition:none}}
+
+/* Erst die echten SVG-Flächen umformen, anschließend das Video zeigen. */
+.training-specific-media{clip-path:none;transition:opacity .25s ease}
+.training-specific .training-specific-media{clip-path:none;transition:opacity .35s ease 2.15s}
+@media(prefers-reduced-motion:reduce){.training-specific .training-specific-media{transition:none}}
+
+/* Aufwandshinweise lassen die gesamte Folie dahinter zurücktreten. */
+.training-slide:has(.training-cost-overlay:not([hidden])) #copy > :not(.training-layout),
+.training-slide:has(.training-cost-overlay:not([hidden])) .training-layout > :not(.training-cost-overlay){
+  filter:grayscale(1);
+  opacity:.22;
+}
+
+/* Specific Datasets: Text oben ausrichten, unabhängig von Video- und Zoomhöhe. */
+.training-layout:has(.training-specific-copy:not([hidden])) .training-stages{
+  align-self:start;
+  padding-top:clamp(8px,1.2vh,16px);
+}
+.training-specific-copy h2{
+  font-size:clamp(24px,2vw,32px);
+  line-height:1.25;
+  font-weight:600;
+  margin:0 0 clamp(18px,2.5vh,28px);
+}
+.training-specific-copy ul{margin:0;max-width:38em}
+main#presentation .training-specific-copy li{
+  font-size:clamp(18px,1.5vw,26px);
+  line-height:1.5;
+  padding:0 0 0 1em;
+}
+.training-specific-copy li+li{margin-top:clamp(14px,2vh,24px)}
