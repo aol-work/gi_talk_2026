@@ -723,7 +723,7 @@ export function createScene(canvas) {
         const inputCube=ioBoxes.find(item=>item.group==='input').cube;
         const screen=new THREE.Mesh(new THREE.PlaneGeometry(.72,.43),new THREE.MeshBasicMaterial({map:target.texture}));
         screen.position.set(0,.65,.407);screen.visible=false;inputCube.add(screen);
-        const chain=new THREE.Group();chain.position.set(0,-.06,.415);chain.visible=false;inputCube.add(chain);
+        const chain=new THREE.Group();chain.position.set(0,-.16,.415);chain.visible=false;inputCube.add(chain);
         const chainMaterial=new THREE.MeshBasicMaterial({color:0x173c35});
         const chainJoints=Array.from({length:4},()=>{const joint=new THREE.Mesh(new THREE.SphereGeometry(.025,12,8),chainMaterial);chain.add(joint);return joint;});
         const chainLinks=Array.from({length:3},()=>{const link=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,1,8),chainMaterial);chain.add(link);return link;});
@@ -753,8 +753,51 @@ export function createScene(canvas) {
         const goalText=new THREE.Mesh(new THREE.PlaneGeometry(.72,.43),new THREE.MeshBasicMaterial({map:textTexture,transparent:true}));
         goalText.position.set(0,1.3,.407);goalText.visible=false;inputCube.add(goalText);
         const outputCube=ioBoxes.find(item=>item.group==='output').cube;
-        const outputChain=chain.clone(true);outputChain.position.set(0,0,.415);outputChain.scale.setScalar(1.6);outputChain.visible=false;outputCube.add(outputChain);
-        inputCameraPreview={scene:previewScene,camera:previewCamera,target,screen,chain,goalText,robot,updateChain,outputChain};
+        const outputChain=chain.clone(true);outputChain.position.set(0,-.1,.415);outputChain.scale.setScalar(1.6);outputChain.visible=false;outputCube.add(outputChain);
+        // Illustrative Endeffektorpose: Achsen treffen sich am Greifer.
+        function makePoseDiagram(cube, y, scale) {
+          const pose=new THREE.Group();pose.position.set(0,y,.43);pose.scale.setScalar(scale);pose.visible=false;cube.add(pose);
+          const label=(text,x,y,width,color='#173c35')=>{
+            const canvas=document.createElement('canvas');canvas.width=512;canvas.height=100;
+            const ctx=canvas.getContext('2d');ctx.fillStyle=color;ctx.font='600 64px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,50);
+            const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+            const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,width*100/512),new THREE.MeshBasicMaterial({map:texture,transparent:true,depthTest:false}));
+            mesh.position.set(x,y,.025);mesh.renderOrder=3;pose.add(mesh);
+          };
+          // Schematischer Roboterarm: Die Pose des Greifers bezieht sich auf die Basis.
+          const base=new THREE.Vector3(.27,-.2,.008);
+          const armPoints=[base,new THREE.Vector3(.27,.04,.008),new THREE.Vector3(.14,.12,.008),new THREE.Vector3(0,.035,.008)];
+          const armLine=new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints(armPoints),
+            new THREE.LineDashedMaterial({color:0x41665b,dashSize:.025,gapSize:.018})
+          );
+          armLine.computeLineDistances();pose.add(armLine);
+          const baseFoot=new THREE.Mesh(new THREE.BoxGeometry(.1,.022,.012),new THREE.MeshBasicMaterial({color:0x41665b}));
+          baseFoot.position.copy(base);pose.add(baseFoot);
+          label('Basis',.25,-.27,.4);
+          const origin=new THREE.Vector3(0,0,.01);
+          [[new THREE.Vector3(1,0,0),0xd93c39],
+           [new THREE.Vector3(0,1,0),0x198343],
+           [new THREE.Vector3(0,0,1),0x285bce]].forEach(([direction,color])=>{
+            // Orientierung aus derselben Kameraansicht wie das Roboterbild übernehmen.
+            // So zeigen beide horizontalen Achsen sichtbar in die Tiefe.
+            direction.applyAxisAngle(new THREE.Vector3(0,1,0),Math.PI/4);
+            direction.applyQuaternion(robot.gripper.getWorldQuaternion(new THREE.Quaternion()));
+            direction.applyQuaternion(previewCamera.getWorldQuaternion(new THREE.Quaternion()).invert());
+            const projected=new THREE.Vector3(direction.x,direction.y,0);
+            pose.add(new THREE.ArrowHelper(projected.clone().normalize(),origin,.22*projected.length(),color,.04,.025));
+          });
+          const material=new THREE.MeshBasicMaterial({color:0x173c35});
+          [[0,.035,.11,.025],[-.045,-.025,.025,.11],[.045,-.025,.025,.11]].forEach(([x,y,w,h])=>{
+            const finger=new THREE.Mesh(new THREE.BoxGeometry(w,h,.015),material);finger.position.set(x,y,.018);pose.add(finger);
+          });
+          label('x, y, z; α, β, γ',0,.23,.82);
+          label('g = 0.9',.06,-.17,.55);
+          return pose;
+        }
+        const inputPose=makePoseDiagram(inputCube,-.02,1);
+        const outputPose=makePoseDiagram(outputCube,.05,1.2);
+        inputCameraPreview={scene:previewScene,camera:previewCamera,target,screen,chain,goalText,robot,updateChain,outputChain,inputPose,outputPose};
       }
     }
   }
@@ -816,7 +859,7 @@ export function createScene(canvas) {
         const jointBounds=new THREE.Box3();
         inputCameraPreview.outputChain.children.slice(0,4).forEach(joint=>jointBounds.expandByPoint(joint.position));
         const center=jointBounds.getCenter(new THREE.Vector3());
-        inputCameraPreview.outputChain.position.set(-center.x*1.6,-center.y*1.6,.415);
+        inputCameraPreview.outputChain.position.set(-center.x*1.6,-center.y*1.6-.1,.415);
         inputCameraPreview.robot.setPreviewReach(0);inputCameraPreview.robot(3);inputCameraPreview.updateChain();
       }
     }
@@ -871,7 +914,7 @@ export function createScene(canvas) {
       label.hidden = p.z < -1 || p.z > 1;
     });
   });
-  function setIOFocus(step, learned=false, focusModel=false, showFlow=false) {
+  function setIOFocus(step, learned=false, focusModel=false, showFlow=false, poseMode) {
     if(step===8 && currentKind==='pipeline'){
       if(laptopPreview?.kind!=='architecture')prepareLaptopPreview('pipeline',7);
       setSlide('shirt-output');
@@ -883,9 +926,11 @@ export function createScene(canvas) {
     if(step<8 && currentKind==='shirt-output')setSlide('pipeline');
     if(inputCameraPreview){
       inputCameraPreview.screen.visible=step>=1;
-      inputCameraPreview.chain.visible=step>=1;
+      inputCameraPreview.chain.visible=step>=1&&poseMode!=='input';
+      inputCameraPreview.inputPose.visible=poseMode==='input';
+      inputCameraPreview.outputPose.visible=poseMode==='output';
       inputCameraPreview.goalText.visible=step>=2;
-      inputCameraPreview.outputChain.visible=step>=4;
+      inputCameraPreview.outputChain.visible=step>=4&&poseMode!=='output';
       if(step===1){viewPosition.set(-2.05,1.12,3.05);viewTarget.set(-2.05,.52,0);}
       else if(step===2){viewPosition.set(-2.05,1.85,2.9);viewTarget.set(-2.05,1.37,0);}
       else if(step===3){viewPosition.set(0,1.8,4.5);viewTarget.set(0,.4,0);}

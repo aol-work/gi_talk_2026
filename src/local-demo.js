@@ -1,4 +1,3 @@
-import { formatText } from './text-utils.js';
 import { localDemoText } from './texts.js';
 
 export function createDemoCard(slide) {
@@ -24,8 +23,7 @@ export function createDemoCard(slide) {
   const buttons = make('div', '', 'video-controls');
   const toggle = make('button', localDemoText.play), stop = make('button', localDemoText.stop);
   const status = make('span'); status.setAttribute('role','status');
-  const source = make('a', localDemoText.openVideo); source.href=slide.video.src;source.target='_blank';source.rel='noreferrer';
-  buttons.append(toggle,stop,status); figure.append(mediaFrame,buttons,source);
+  buttons.append(toggle,stop,status); figure.append(mediaFrame,buttons);
   const explanation = make('div', '', 'demo-explanation');
   const observation = make('h2', slide.experiment.observation, 'demo-observation');
   const reveal = make('button', slide.experiment.revealHint, 'demo-reveal');
@@ -41,19 +39,26 @@ export function createDemoCard(slide) {
   explanation.append(observation,reveal,caveat,replayHint);stage.append(figure,explanation);element.append(stage);
   let disposed=false;
   let arrowReplayUsed=false;
+  function showObservation(visible){
+    explanation.style.visibility=visible?'visible':'hidden';
+    explanation.setAttribute('aria-hidden',String(!visible));
+    element.classList.toggle('has-observation',visible);
+  }
+  showObservation(false);
   function showCaveat(visible) {
     caveat.hidden=!visible;reveal.hidden=visible;
     element.classList.toggle('has-caveat',visible);
+    if(visible)showObservation(true);
     if(visible&&document.activeElement===reveal) toggle.focus({preventScroll:true});
   }
   function updateLabel() {toggle.textContent=video.ended?localDemoText.replay:video.paused?localDemoText.play:localDemoText.pause;}
   async function togglePlayback() {
     if(!video.paused&&!video.ended) {video.pause();return;}
-    if(video.ended) {video.currentTime=0;showCaveat(false);replayHint.hidden=true;}
+    if(video.ended) {video.currentTime=0;showCaveat(false);showObservation(false);replayHint.hidden=true;}
     status.textContent='';
     try {await video.play();} catch {if(!disposed) status.textContent=localDemoText.playError;}
   }
-  function stopPlayback() {video.pause();video.currentTime=0;showCaveat(false);arrowReplayUsed=false;replayHint.hidden=true;promptOverlay.hidden=!slide.video.prompt;updateLabel();}
+  function stopPlayback() {video.pause();video.currentTime=0;showCaveat(false);showObservation(false);arrowReplayUsed=false;replayHint.hidden=true;promptOverlay.hidden=!slide.video.prompt;updateLabel();}
   video.addEventListener('play',()=>{
     if(document.activeElement===promptOverlay) toggle.focus({preventScroll:true});
     promptOverlay.hidden=true;updateLabel();
@@ -66,9 +71,9 @@ export function createDemoCard(slide) {
   return {
     element,
     advance(direction) {
+      if(direction>0&&caveat.hidden){video.pause();showCaveat(true);return true;}
       if(direction>0&&video.ended&&!arrowReplayUsed){arrowReplayUsed=true;replayHint.hidden=true;video.currentTime=0;video.play().catch(()=>{if(!disposed)status.textContent=localDemoText.playError;});return true;}
-      if(direction>0&&caveat.hidden) {video.pause();showCaveat(true);return true;}
-      if(direction<0&&!caveat.hidden) {showCaveat(false);return true;}
+      if(direction<0&&!caveat.hidden) {showCaveat(false);showObservation(false);return true;}
       return false;
     },
     controlVideo(action) {
@@ -88,13 +93,12 @@ export function mountLocalDemo(slide) {
   element.setAttribute('aria-roledescription',localDemoText.carouselRole);
   const viewport=document.createElement('div');viewport.className='experiment-viewport';
   const nav=document.createElement('nav');nav.className='carousel-nav';nav.setAttribute('aria-label',localDemoText.attemptPicker);
-  const status=document.createElement('p');status.className='carousel-status';status.setAttribute('aria-live','polite');
   const cards=slide.attempts.map(attempt=>createDemoCard(attempt));
   const buttons=slide.attempts.map((attempt,i)=>{
     const button=document.createElement('button');button.className='carousel-progress-step';button.setAttribute('aria-label',attempt.label);
     button.onclick=()=>select(i);nav.append(button);return button;
   });
-  cards.forEach(card=>viewport.append(card.element));element.append(viewport,nav,status);
+  cards.forEach(card=>viewport.append(card.element));element.append(viewport,nav);
   let current=0;
   function select(index) {
     const next=Math.max(0,Math.min(cards.length-1,index));
@@ -111,7 +115,6 @@ export function mountLocalDemo(slide) {
       card.element.style.setProperty('--offset',i-current);
       buttons[i].setAttribute('aria-current',String(active));
     });
-    status.textContent=formatText(localDemoText.attemptStatus,{number:current+1,total:cards.length,label:slide.attempts[current].label});
   }
   select(0);
   return {

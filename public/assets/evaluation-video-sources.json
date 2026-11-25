@@ -1,0 +1,23 @@
+[
+  {
+    "file": "eval-act-battery.mp4",
+    "source": "https://tonyzhaozh.github.io/aloha/resources/slot_battery.mp4",
+    "project": "https://tonyzhaozh.github.io/aloha/",
+    "description": "ACT policy rollout: slot battery, vollständiger Clip, Originalgeschwindigkeit",
+    "processing": "H.264, 960 Pixel breit, ohne Ton"
+  },
+  {
+    "file": "eval-roboarena.mp4",
+    "source": "https://robo-arena.github.io/assets/intro-Ddh-EWVB.mp4",
+    "project": "https://robo-arena.github.io/",
+    "description": "Projekt-Intro mit Montage realer Manipulationsaufgaben, vollständiger Clip; kein einzelner A/B-Vergleich",
+    "processing": "H.264, 1280 Pixel breit, ohne Ton, kein Beschnitt"
+  },
+  {
+    "file": "eval-robolab-onion.mp4",
+    "source": "https://research.nvidia.com/labs/srl/projects/robolab/static/videos/Put_the_onion_in_the_wood_bowl_0_viewport_3X.mp4",
+    "project": "https://research.nvidia.com/labs/srl/projects/robolab/",
+    "description": "Simulierte Beispielaufgabe: Zwiebel in eine Holzschüssel, vollständiger Clip, 3-fache Geschwindigkeit bereits im Original",
+    "processing": "H.264, 960 Pixel breit, ohne Ton"
+  }
+]

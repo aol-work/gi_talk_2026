@@ -981,23 +981,16 @@ main.architecture-slide:has(.architecture-overview[hidden]){padding-top:12px;pad
 .architecture-task-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
 .architecture-task-card{min-width:0;border:1px solid var(--architecture-border);border-radius:8px;background:var(--architecture-surface);padding:16px 20px;overflow:hidden}
 .architecture-task-card h2{font-size:clamp(20px,2.3vw,32px);margin:0 0 12px;text-align:center;color:var(--architecture-accent)}
-.architecture-task-act-preview,.architecture-task-dp-preview{height:clamp(140px,22svh,230px);overflow:hidden}
-.architecture-task-act-preview .architecture-act-diagram{width:720px;height:350px}
+.architecture-task-oat-preview,.architecture-task-dp-preview{height:clamp(140px,22svh,230px);overflow:hidden}
 .architecture-task-full-body{height:clamp(382px,calc(57svh + 32px),682px);overflow:hidden}
-.architecture-act-diagram{font-size:22px;text-align:center;color:#f0e6ff}
-.architecture-act-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.architecture-act-inputs>div,.architecture-act-block,.architecture-act-actions span{border:1px solid #b995e6;border-radius:5px;padding:10px;background:#44335a}
-.architecture-act-down{font-size:28px;line-height:1.2;color:var(--architecture-accent)}
-.architecture-act-actions{display:flex;gap:12px;justify-content:center;margin-top:16px}
-.architecture-task-act-detail .architecture-act-diagram{font-size:clamp(22px,2vw,30px)}
-.architecture-task-act-detail .architecture-act-inputs>div{padding:18px}
+.architecture-act-block{border:1px solid #b995e6;border-radius:5px;padding:10px;background:#44335a}
 @media(max-width:800px){.architecture-task-cards{grid-template-columns:1fr}.architecture-task-links{grid-template-columns:40px 1fr 40px}.architecture-task-links h3{font-size:20px}.architecture-task-links li{font-size:16px}}
 
 .architecture-task-overview .architecture-overview-card{height:auto;padding:12px 18px}
 .architecture-task-overview .architecture-overview-card h2{margin:0}
 .architecture-task-overview .architecture-ntp-thumbnail,.architecture-task-overview .architecture-diffusion-thumbnail{display:none}
 
-.architecture-task-cards .architecture-task-act-preview,.architecture-task-cards .architecture-task-dp-preview{display:none}
+.architecture-task-cards .architecture-task-oat-preview,.architecture-task-cards .architecture-task-dp-preview{display:none}
 .architecture-task-cards .architecture-task-card{padding:12px 18px}
 .architecture-task-cards .architecture-task-card h2{margin:0}
 
@@ -1009,9 +1002,7 @@ main.architecture-slide:has(.architecture-overview[hidden]){padding-top:12px;pad
 .architecture-tree .architecture-ntp-detail .architecture-token-output{font-size:clamp(24px,2.2vw,32px)}
 .architecture-diffusion-detail .architecture-image-branch>strong{font-size:clamp(22px,1.9vw,28px)}
 
-.architecture-act-inputs>.architecture-act-style{color:#81738f;border-color:#5c4b70}
 
-.architecture-task-act-detail>h2{margin-bottom:28px}
 
 
 .architecture-vlm-layer .architecture-task-links ul{flex-direction:column;align-items:center;gap:4px}
@@ -1192,3 +1183,294 @@ main#presentation .training-specific-copy li{
 
 /* Platz für alle Ausblick-Punkte von Beginn an reservieren. */
 .eval-subpoint-pending{visibility:hidden}
+
+.outlook-slide .lead{font-size:clamp(20px,1.7vw,28px);line-height:1.5;color:#e8eeed}
+
+/* Größere Versuchsvideos und lesbare Erläuterungen auf Folie 20. */
+.local-demo-slide .lead{font-size:clamp(20px,1.7vw,28px);line-height:1.5;max-width:none}
+.local-demo-slide .experiment-carousel{max-width:none}
+.local-demo-slide .experiment-viewport{padding:6px 0 8px}
+.local-demo-slide .demo-stage{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.local-demo-slide .demo-video video{max-height:clamp(340px,57vh,780px)}
+.local-demo-slide .demo-prompt-text,
+.local-demo-slide .demo-conclusion,
+main#presentation.local-demo-slide .demo-caveat li{font-size:clamp(18px,1.5vw,26px);line-height:1.45}
+.local-demo-slide .demo-reveal,
+.local-demo-slide .demo-metrics dt,
+.local-demo-slide .demo-prompt-play,
+.local-demo-slide .demo-replay-hint{font-size:clamp(16px,1.2vw,20px);line-height:1.4}
+.local-demo-slide .demo-prompt-label,
+.local-demo-slide .demo-video figcaption,
+.local-demo-slide .demo-video>a,
+.local-demo-slide .carousel-nav button,
+.local-demo-slide .carousel-status{font-size:clamp(14px,1.1vw,18px)}
+.local-demo-slide .demo-observation{font-size:clamp(26px,2.4vw,38px)}
+.local-demo-slide .demo-metrics dd{font-size:clamp(26px,2.4vw,38px)}
+@media(max-width:800px){
+  .local-demo-slide .demo-stage{grid-template-columns:1fr}
+  .local-demo-slide .demo-video video{max-height:none}
+  .local-demo-slide .demo-prompt-text{font-size:clamp(16px,3vw,22px);line-height:1.35}
+  .local-demo-slide .demo-prompt-overlay{padding:14px;gap:8px}
+}
+
+/* Videos näher an die Folienmitte rücken, Erläuterungen bleiben rechts. */
+@media(min-width:801px){
+  .local-demo-slide .demo-stage{
+    padding-left:6%;
+    grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);
+  }
+}
+
+/* Erst das zentrierte Video, anschließend links die Einordnung. */
+@media(min-width:801px){
+  .local-demo-slide .demo-stage{padding-left:0;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr)}
+  .local-demo-slide .demo-video{grid-column:2;grid-row:1;transform:translateX(-26%);transition:transform .65s ease-in-out}
+  .local-demo-slide .demo-explanation{grid-column:1;grid-row:1}
+  .local-demo-slide .has-observation .demo-video{transform:translateX(0)}
+}
+
+/* Text erst nach dem seitlichen Verschieben des Videos einblenden. */
+@media(min-width:801px){
+  .local-demo-slide .demo-explanation{opacity:0;pointer-events:none}
+  .local-demo-slide .has-observation .demo-explanation{
+    opacity:1;
+    pointer-events:auto;
+    transition:opacity .2s ease .65s;
+  }
+}
+.local-demo-slide .demo-metrics{gap:clamp(20px,2.5vw,40px)}
+.local-demo-slide .demo-metrics dt{font-size:clamp(20px,1.7vw,28px);line-height:1.35}
+.local-demo-slide .demo-metrics dd{font-size:clamp(32px,3vw,48px);line-height:1.15;margin-top:6px}
+
+/* VLA-Pfeile schließen an die erste und letzte Modulzeile an. */
+@media(min-width:801px){
+  .architecture-vla-diagram{grid-template-rows:repeat(var(--vla-rows),auto);row-gap:8px}
+  .architecture-vla-blocks{display:grid;grid-template-rows:subgrid;grid-column:3;grid-row:1/-1;align-items:center}
+  .architecture-vla-input{grid-column:1;grid-row:1}
+  .architecture-vla-output{grid-column:5;grid-row:var(--vla-last)}
+  .architecture-vla-input-arrow{grid-column:2;grid-row:1}
+  .architecture-vla-output-arrow{grid-column:4;grid-row:var(--vla-last)}
+  .architecture-vla-input-arrow,.architecture-vla-output-arrow{position:relative;width:calc(100% + 36px);margin-left:-18px;height:2px;background:var(--architecture-accent)}
+  .architecture-vla-input-arrow::after,.architecture-vla-output-arrow::after{content:'';position:absolute;right:0;top:-5px;width:10px;height:10px;border-top:2px solid var(--architecture-accent);border-right:2px solid var(--architecture-accent);transform:rotate(45deg)}
+}
+@media(max-width:800px){
+  .architecture-vla-input-arrow::before,.architecture-vla-output-arrow::before{content:'→'}
+}
+
+/* Durchgehende Verbindungen zwischen den VLA-Modulen. */
+.architecture-vla-down-arrow{
+  display:block;position:relative;align-self:stretch;min-height:24px;
+}
+.architecture-vla-down-arrow::before{
+  content:'';position:absolute;left:50%;top:-8px;bottom:-8px;
+  width:2px;background:var(--architecture-accent);transform:translateX(-50%);
+}
+.architecture-vla-down-arrow::after{
+  content:'';position:absolute;left:50%;bottom:-8px;width:10px;height:10px;
+  border-right:2px solid var(--architecture-accent);border-bottom:2px solid var(--architecture-accent);
+  transform:translateX(-50%) rotate(45deg);transform-origin:center;
+}
+.architecture-vla-blocks>.architecture-act-block{
+  align-self:stretch;display:flex;align-items:center;justify-content:center;margin:0;
+}
+
+/* Einheitliche Schriftgrößen für die Einführung der Evaluationsverfahren. */
+.evaluation-intro-slide .eval-cards{max-width:none}
+.evaluation-intro-slide .eval-card h2{font-size:clamp(22px,1.8vw,30px);line-height:1.3}
+.evaluation-intro-slide .eval-example,
+.evaluation-intro-slide .eval-text{font-size:clamp(18px,1.5vw,26px);line-height:1.45}
+
+.evaluation-intro-slide .eval-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.eval-card-video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#0b141b;border-radius:6px;margin-top:auto}
+@media(max-width:800px){.evaluation-intro-slide .eval-cards{grid-template-columns:1fr}}
+
+/* Encoder-Pfeile reichen durch den Zwischenraum bis zur Merkmalsbox. */
+.architecture-diffusion{--conditioning-gap:12px}
+.architecture-text-conditioning{align-self:stretch}
+.architecture-text-conditioning:not(.architecture-robot-conditioning)>.architecture-conditioning-down:last-child,
+.architecture-conditioning-branches>div>.architecture-conditioning-down:last-child{
+  display:block;position:relative;flex:1;min-height:28px;width:2px;font-size:0;line-height:0;
+}
+.architecture-text-conditioning:not(.architecture-robot-conditioning)>.architecture-conditioning-down:last-child::before,
+.architecture-conditioning-branches>div>.architecture-conditioning-down:last-child::before{
+  content:'';position:absolute;left:0;top:-6px;bottom:calc(-1 * var(--conditioning-gap));width:2px;background:var(--architecture-accent);
+}
+.architecture-text-conditioning:not(.architecture-robot-conditioning)>.architecture-conditioning-down:last-child::after,
+.architecture-conditioning-branches>div>.architecture-conditioning-down:last-child::after{
+  content:'';position:absolute;left:50%;bottom:calc(-1 * var(--conditioning-gap));width:0;height:0;
+  border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid var(--architecture-accent);transform:translateX(-50%);
+}
+.architecture-conditioning-branches{flex:1;align-items:stretch}
+.architecture-image-branch,.architecture-optional-text{justify-content:flex-start}
+.architecture-projection{align-self:start}
+@media(max-width:1099px){.architecture-diffusion{--conditioning-gap:8px}}
+
+/* Pfeillinie und Merkmalsbox teilen dieselbe vertikale Mitte. */
+@media(min-width:801px){
+  .architecture-projection{align-self:stretch;display:flex;align-items:center;justify-content:center}
+  .architecture-conditioning-arrow{align-self:stretch;position:relative;min-height:64px}
+  .architecture-conditioning-arrow svg{
+    position:absolute;top:50%;left:calc(-1 * var(--conditioning-gap));
+    width:calc(100% + 2 * var(--conditioning-gap));height:24px;transform:translateY(-50%);
+  }
+  .architecture-conditioning-arrow .architecture-conditioning-label{
+    position:absolute;left:0;right:0;bottom:calc(50% + 12px);
+  }
+}
+
+.evaluation-intro-slide .eval-cards{margin-top:clamp(20px,3vh,36px)}
+
+.eval-leaderboard{max-width:none}
+.eval-leaderboard img{max-height:66vh}
+
+/* Einordnung: Aussagen oben, Raum für spätere Videos und Statistiken darunter. */
+.takeaway-slide .lead{font-size:clamp(20px,1.7vw,28px);line-height:1.5}
+.takeaway-slide .eval-cards{max-width:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.6vw,28px);margin-top:clamp(20px,3vh,36px)}
+.takeaway-slide .eval-card h2{font-size:clamp(22px,1.8vw,30px);line-height:1.3}
+.takeaway-slide .eval-text{font-size:clamp(18px,1.5vw,26px);line-height:1.45;min-height:7.25em}
+.takeaway-slide .eval-media-space{aspect-ratio:16/9;width:100%;margin-top:auto}
+@media(max-width:800px){.takeaway-slide .eval-cards{grid-template-columns:1fr}.takeaway-slide .eval-text{min-height:0}}
+
+/* OAT: NTP-Pfad mit getrenntem Beobachtungszweig. */
+.architecture-task-oat-detail>h2{margin-bottom:8px}
+.architecture-task-oat-detail .architecture-task-full-body{height:auto;min-height:382px;overflow:visible}
+.architecture-oat-diagram{max-width:1120px;margin:auto;color:#f0e6ff;text-align:center;font-size:clamp(22px,2vw,30px);line-height:1.3}
+.architecture-oat-subtitle{margin:0 0 14px;font-size:inherit}
+.architecture-oat-flow{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1.6fr);align-items:center;gap:4px 12px}
+.architecture-oat-prefix{grid-column:3;grid-row:1}
+.architecture-oat-down{grid-column:3;grid-row:2;font-size:26px}
+.architecture-oat-observations{grid-column:1;grid-row:3;border:1px solid #80bdcf;border-radius:6px;padding:14px;background:#243c50}
+.architecture-oat-cross{grid-column:2;grid-row:3;font-size:36px;color:#a9d3ff}
+.architecture-oat-transformer{grid-column:3;grid-row:3;display:grid;gap:5px;border:1px solid #b995e6;border-radius:6px;padding:12px;background:#44335a}
+.architecture-oat-transformer strong{color:#a9d3ff;font-weight:500}
+.architecture-oat-readout{grid-column:3;grid-row:4}
+.architecture-oat-token{display:inline-block;padding:3px 10px;border:1px solid #b995e6;border-radius:4px;background:#44335a}
+.architecture-oat-readout .architecture-oat-token{color:#ffca9e;border-color:#ffb58e}
+.architecture-oat-diagram small{display:block;font-size:inherit;margin-top:8px}
+.architecture-oat-decode{margin-top:16px;padding:12px;border:1px solid #b995e6;border-radius:6px;background:#44335a}
+.architecture-oat-decode>span{margin:0 10px;color:#ffca9e}
+.architecture-oat-caption{font-size:.8em;color:#c5b6d5;margin:12px 0 0}
+@media(max-width:600px){
+  .architecture-oat-flow{grid-template-columns:minmax(0,1fr) 22px minmax(0,1.5fr);gap:4px}
+  .architecture-oat-observations,.architecture-oat-transformer{padding:8px;overflow-wrap:anywhere}
+  .architecture-oat-cross{font-size:24px}
+  .architecture-oat-token{padding:2px 5px}
+  .architecture-oat-decode>span{margin:0 3px}
+}
+
+/* VPP: kompaktere Modulhöhen bei unveränderter Schriftgröße. */
+.architecture-host:not(.architecture-dreamzero) .architecture-task-world-detail{min-height:0}
+.architecture-host:not(.architecture-dreamzero) .architecture-task-world-detail>.architecture-world-model-title{margin-bottom:8px}
+.architecture-host:not(.architecture-dreamzero) .architecture-world-diagram{padding:4px 0;row-gap:4px}
+.architecture-host:not(.architecture-dreamzero) .architecture-world-diagram h3{margin-bottom:6px}
+.architecture-host:not(.architecture-dreamzero) .architecture-world-diagram p{margin:0;line-height:1.3}
+.architecture-host:not(.architecture-dreamzero) .architecture-world-backbone,
+.architecture-host:not(.architecture-dreamzero) .architecture-world-action{align-self:stretch;padding:8px 10px}
+.architecture-host:not(.architecture-dreamzero) .architecture-world-down,
+.architecture-host:not(.architecture-dreamzero) .architecture-world-between{height:20px;max-height:20px;margin:0}
+@media(min-width:801px){
+  .architecture-host:not(.architecture-dreamzero) .architecture-world-diagram{grid-template-rows:auto 20px auto 20px auto auto}
+}
+
+/* VPP-Verbinder reichen über die Zeilenabstände bis an die Boxränder. */
+.architecture-host:not(.architecture-dreamzero) .architecture-world-down::before,
+.architecture-host:not(.architecture-dreamzero) .architecture-world-between::before{top:-4px;bottom:-2px}
+.architecture-host:not(.architecture-dreamzero) .architecture-world-down::after,
+.architecture-host:not(.architecture-dreamzero) .architecture-world-between::after{bottom:-2px}
+@media(max-width:800px){
+  .architecture-host:not(.architecture-dreamzero) .architecture-world-between::before{top:-8px;bottom:-6px}
+  .architecture-host:not(.architecture-dreamzero) .architecture-world-between::after{bottom:-6px}
+}
+
+/* Kurzer Verweis zwischen VPP und DreamZero, ohne eigene Detailansicht. */
+.architecture-univla-card{display:none;grid-column:1;grid-row:1;align-self:stretch;border:1px solid #697079;border-radius:8px;background:#30343b;padding:14px 12px}
+.architecture-task-map .architecture-univla-card h2{color:#a1a6ae;margin:0}
+.architecture-univla-aside .architecture-univla-card{display:block}
+@media(max-width:800px){.architecture-univla-card{grid-column:1;grid-row:auto}}
+
+/* DreamZero: Boxen nur so hoch wie Text und Innenabstand. */
+.architecture-dreamzero .architecture-world-backbone,
+.architecture-dreamzero .architecture-world-action{align-self:center;min-height:0;padding:8px 10px}
+.architecture-dreamzero .architecture-task-world-detail{min-height:0}
+.architecture-dreamzero .architecture-task-world-detail>.architecture-world-model-title{margin-bottom:8px}
+.architecture-dreamzero .architecture-world-diagram{padding:4px 0}
+.architecture-dreamzero .architecture-world-diagram h3{margin-bottom:6px}
+.architecture-dreamzero .architecture-world-diagram p{margin:0;line-height:1.3}
+
+/* DreamZero-Pfeil durch den gesamten Abstand bis zur Aktionsbox ziehen. */
+.architecture-dreamzero .architecture-world-down::before{top:-4px;bottom:-4px}
+.architecture-dreamzero .architecture-world-down::after{bottom:-4px}
+@media(min-width:801px){.architecture-dreamzero .architecture-world-diagram{grid-template-rows:auto 20px auto 0 auto auto}}
+
+/* Verbindung anhand der tatsächlichen Boxkanten, unabhängig von Rasterzeilen. */
+.architecture-dreamzero .architecture-world-diagram{position:relative}
+.architecture-dreamzero .architecture-world-down{
+  position:absolute;grid-area:auto;left:var(--dream-arrow-x,50%);top:var(--dream-arrow-top);
+  width:0;height:var(--dream-arrow-height,20px);max-height:none;margin:0;transform:none;
+}
+.architecture-dreamzero .architecture-world-down::before{top:0;bottom:0;left:0}
+.architecture-dreamzero .architecture-world-down::after{bottom:2px;left:-4px}
+
+.architecture-world-links>.architecture-univla-arrow{display:none;left:16.666667%;right:auto;color:#858b94}
+.architecture-univla-aside .architecture-world-links>.architecture-univla-arrow{display:block}
+@media(max-width:800px){.architecture-world-links>.architecture-univla-arrow{left:0;right:auto;transform:translateY(-50%)}}
+
+/* Hierarchie: kompakter Kopfbereich für Modellname und Erscheinungsjahr. */
+.hierarchy-flow{row-gap:4px}
+.hierarchy-flow>.survey-model{padding:6px 12px;row-gap:4px;align-content:start}
+.hierarchy-flow>.survey-model>h2{margin:0}
+.hierarchy-flow>.survey-input,
+.hierarchy-flow>.survey-output{padding:12px;gap:6px}
+.hierarchy-flow .hierarchy-planner,
+.hierarchy-flow .hierarchy-executor{padding-top:8px;padding-bottom:8px}
+.hierarchy-flow .hierarchy-bridge{padding:4px 0}
+.hierarchy-flow .hierarchy-example{margin:4px 0 0}
+
+/* Nur die linke Grafik: gleiche Textgröße wie die VLA-Grafiken auf Folie 10. */
+.hierarchy-flow .architecture-block,
+.hierarchy-flow .hierarchy-block-detail,
+.hierarchy-flow .hierarchy-io,
+.hierarchy-flow .hierarchy-bridge,
+.hierarchy-flow .hierarchy-bridge span,
+.hierarchy-flow .hierarchy-example{font-size:clamp(20px,1.8vw,28px)}
+.hierarchy-flow .hierarchy-bridge{flex-wrap:wrap;gap:4px 12px}
+
+/* System 2 und seine Teilziel-Verbindung enger zusammenführen. */
+.hierarchy-flow .hierarchy-planner{align-self:start}
+.hierarchy-flow>.survey-input,
+.hierarchy-flow>.hierarchy-input-arrow{align-self:start}
+.hierarchy-flow>.hierarchy-input-arrow{margin-top:12px}
+.hierarchy-flow .hierarchy-bridge{align-self:start;padding-top:0;margin-top:-4px}
+.hierarchy-flow>.survey-input{grid-row:1/3;align-self:end}
+.hierarchy-flow>.hierarchy-input-arrow{align-self:center;margin-top:0}
+
+/* Eingabe erhält die Breite ihrer Beschriftung; Beispielzeile entfällt. */
+.hierarchy-flow{grid-template-columns:max-content auto minmax(0,1.8fr) auto minmax(0,.75fr);grid-template-rows:auto auto auto auto}
+.hierarchy-flow>.survey-model{grid-row:1/5}
+.hierarchy-flow>.survey-input .hierarchy-io{white-space:nowrap;overflow-wrap:normal}
+
+/* Größere Beschriftungen der rechten Hierarchie-Animation. */
+.hierarchy-example-slide .hierarchy-thought,
+.hierarchy-example-slide .hierarchy-execution{font-size:clamp(18px,1.5vw,24px)}
+
+/* Platz für die alternative Zustandsrepräsentation, ohne kleinere Schrift. */
+.model-slide:not(.io-middleware) .io-layout{grid-template-columns:minmax(0,1.25fr) minmax(0,.6fr) minmax(0,1.15fr)}
+.model-slide [data-io-detail="state"] .interface-words{overflow-wrap:normal;hyphens:none}
+@media(min-width:801px){
+  .model-slide:not(.io-middleware) .io-viewport{margin-left:-2vw;width:calc(100% + 2vw)}
+  .model-slide:not(.io-middleware) .io-layout{grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr) minmax(0,1.15fr)}
+}
+
+/* Etwas breitere Pfeile, weiterhin mittig in den Zwischenräumen. */
+.model-slide .io-equation>span.input:after,
+.model-slide .io-equation>span.model:after{
+  transform:translate(-50%,-50%) scaleX(1.3);
+}
+
+.model-slide .interface-output .interface-subsection h3{color:#ff9b69}
+.model-slide .interface-output .interface-subsection{border-left-color:#ff9b69}
+@media(min-width:801px){
+  .model-slide:not(.io-middleware) .io-viewport{width:calc(100% + 3vw);padding-right:calc(10px + 1vw)}
+  .model-slide:not(.io-middleware) .io-equation>.output,
+  .model-slide:not(.io-middleware) .interface-output{position:relative;left:1vw}
+}

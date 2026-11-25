@@ -1,14 +1,24 @@
 export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, cameraImage=null, {startAtEnd=false}={}) {
-  let step=startAtEnd?43:0,frame,thumbnail,thumbnailSize,diffusionThumbnail,diffusionThumbnailSize,hasZoomed=false,actionDiffusion=false;
+  let step=startAtEnd?45:0,frame,thumbnail,thumbnailSize,diffusionThumbnail,diffusionThumbnailSize,hasZoomed=false,actionDiffusion=false;
   let splitAnimations=[],splitGhosts=[],collapseContents=[];
   let taskPanelsReady=false;
-  const taskViews={31:'act',33:'dp',36:'rt2',38:'pi0',41:'world',42:'world'};
-  const vlaDiagram=(pi)=>`<div class="architecture-vla-diagram">
-    <section><h3>Eingabe</h3><p>${pi?'2–3 aktuelle Kamerabilder<br>Roboterzustand<br>Sprachanweisung':'Aktuelles Kamerabild<br>Sprachanweisung'}</p></section>
-    <span aria-hidden="true">→</span><div class="architecture-vla-blocks">${(pi?['Vortrainiertes VLM · PaliGemma (3B)','Action Expert · Flow Matching','Kontinuierlicher Action-Chunk']:['Kamerabild + Sprachanweisung','Vortrainiertes VLM · z. B. PaLI-X','Transformer erzeugt Aktionstokens','Dekodierung → Aktion']).map((label,i)=>(i?'<span aria-hidden="true">↓</span>':'')+`<div class="architecture-act-block">${label}</div>`).join('')}</div>
-    <span aria-hidden="true">→</span><section><h3>Ausgabe</h3><p>${pi?'Action-Chunk<br>50 Schritte':'Einzelne Aktion<br>1 Schritt'}</p><p>${pi?'Gelenkraum + Greifer<br>ggf. Basis · Beispiel':'Kartesische Bewegung<br>Greifer · Beenden'}</p></section>
+  const taskViews={31:'oat',33:'dp',36:'rt2',38:'pi0',41:'world',43:'world'};
+  const vlaDiagram=(pi)=>`<div class="architecture-vla-diagram" style="--vla-rows:5;--vla-last:5">
+    <section class="architecture-vla-input"><h3>Eingabe</h3><p>${pi?'2–3 aktuelle Kamerabilder<br>Gelenkwinkel (θ₀, θ₁, …)<br>Sprachanweisung':'Aktuelles Kamerabild<br>Sprachanweisung'}</p></section>
+    <span class="architecture-vla-input-arrow" aria-hidden="true"></span><div class="architecture-vla-blocks">${(pi?['Vortrainiertes VLM · PaliGemma (3B)','Action Expert · Denoiser','Kontinuierlicher Action-Chunk']:['Vortrainiertes VLM · PaLM‑E‑12B','Transformer erzeugt Aktionstokens','Dekodierung → Aktion']).map((label,i)=>(i?'<span class="architecture-vla-down-arrow" aria-hidden="true"></span>':'')+`<div class="architecture-act-block">${label}</div>`).join('')}</div>
+    <span class="architecture-vla-output-arrow" aria-hidden="true"></span><section class="architecture-vla-output"><h3>Ausgabe</h3><p>${pi?'Action-Chunk<br>50 Schritte':'Einzelne Aktion<br>1 Schritt'}</p><p>${pi?'Gelenk-Sollwerte (θ₀, θ₁, …)<br>+ Greifer, ggf. Basis':'Endeffektor-Poseänderung<br>Δx, Δy, Δz<br>Δrot<sub>x</sub>, Δrot<sub>y</sub>, Δrot<sub>z</sub><br>Greifer · Beenden'}</p></section>
   </div>`;
-  const actDiagram=`<div class="architecture-act-diagram"><div class="architecture-act-inputs"><div>Kamerabilder<br>↓<br><b>Bild-Encoder</b><br>↓ Bildmerkmale</div><div>Gelenkwinkel θ(t)<br>↓<br><b>Projektion</b></div><div class="architecture-act-style">Stilvariable z = 0<br>↓<br><b>Projektion</b></div></div><div class="architecture-act-down">↓</div><div class="architecture-act-block">Transformer Encoder → Decoder</div><div class="architecture-act-down">↓</div><div class="architecture-act-block">Projektion → Action-Chunk</div><div class="architecture-act-actions"><span>θ(t+1)</span><span>θ(t+2)</span><span>…</span><span>θ(t+H)</span></div></div>`;
+  const oatDiagram=`<div class="architecture-oat-diagram">
+    <div class="architecture-oat-flow">
+      <div class="architecture-oat-prefix"><span class="architecture-oat-token">Start</span> <span class="architecture-oat-token">T₁</span> <span class="architecture-oat-token">…</span> <span class="architecture-oat-token">Tᵢ₋₁</span><small>Bisherige Aktionstokens → Embeddings</small></div>
+      <span class="architecture-oat-down" aria-hidden="true">↓</span>
+      <div class="architecture-oat-observations">Kamerabilder + Endeffektorpose<br><span aria-hidden="true">↓</span><br><b>Beobachtungs-Encoder</b></div>
+      <div class="architecture-oat-cross" aria-hidden="true">→</div>
+      <div class="architecture-oat-transformer"><b>Transformer</b><strong>Cross-Attention</strong></div>
+      <div class="architecture-oat-readout"><span aria-hidden="true">↓</span><br>Ausgabeprojektion + Tokenauswahl<br><span aria-hidden="true">↓</span> <span class="architecture-oat-token">Tᵢ</span><small>↶ Token anhängen und wiederholen · wie bei NTP</small></div>
+    </div>
+    <div class="architecture-oat-decode">Tokenfolge T₁ … Tₖ <span aria-hidden="true">→</span> <b>OAT-Decoder</b> <span aria-hidden="true">→</span> kontinuierlicher Action-Chunk · 32 Schritte<small>Endeffektorpose + Greifer</small></div>
+  </div>`;
   const ntpHeading='<h2>Next Token Prediction</h2>';
   const tokens=['Hier','sit','zt','eine','Katze','.','Sie','ist'];
   const robotTokens=['Bild oben links','Bild oben rechts','Bild unten links','Bild unten rechts','θ₀(t): 30°','θ₁(t): −15°','Greife','das','Bügeleisen'];
@@ -32,7 +42,7 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
       <div class="architecture-laptop-screen">${ntpHeading}</div><div class="architecture-laptop-base"></div>
     </div><div class="architecture-ntp-thumbnail"></div>
   </section>
-  <section data-intro="1" class="architecture-overview-card"><h2>Diffusion <span>(Entrauscher)</span></h2>
+  <section data-intro="1" class="architecture-overview-card"><h2>Denoising</h2>
     <div data-intro="2" class="architecture-brands"><div>${boatSymbol}<span>Midjourney</span></div><div><span class="architecture-ltx-symbol" aria-hidden="true">LTX</span><span>LTX</span></div></div>
     <figure data-intro="3" class="architecture-noise-preview"><canvas width="180" height="110" aria-label="Illustration einer halb entrauschten Katze"></canvas></figure><div class="architecture-diffusion-thumbnail"></div>
   </section>
@@ -61,7 +71,7 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
   <div data-reveal="10" class="architecture-repeat" role="img" aria-label="Nächstes Token vorhersagen: Vorgang wiederholen">↻</div></div>
 </div></article>
 </section>
-  <section data-reveal="20"><article class="architecture-diffusion-detail"><h2>Diffusion <span>(Entrauscher)</span></h2><div data-reveal="21" class="architecture-diffusion-body"><h3 class="architecture-diffusion-kind">Bildgenerierung</h3><div class="architecture-diffusion">
+  <section data-reveal="20"><article class="architecture-diffusion-detail"><h2>Denoising</h2><div data-reveal="21" class="architecture-diffusion-body"><h3 class="architecture-diffusion-kind">Bildgenerierung</h3><div class="architecture-diffusion">
     <div class="architecture-denoising-image"><canvas width="180" height="110" aria-label="Illustration: TV-Rauschen wird schrittweise zu einer Katze"></canvas><div class="architecture-matrix-surface" hidden><table class="architecture-action-matrix" aria-label="Zukünftige Gelenkwinkel: Zeilen sind Zeitschritte, Spalten sind Gelenke"><thead><tr><th scope="col">t</th>${['θ₀','θ₁','θ₂','θ₃','…'].map(label=>`<th scope="col">${label}</th>`).join('')}</tr></thead><tbody class="architecture-matrix">${Array.from({length:4},(_,r)=>`<tr><th scope="row">t+${r+1}</th>${Array.from({length:5},(_,c)=>`<td data-row="${r}" data-col="${c}"><span class="architecture-matrix-value">0,0°</span><canvas class="architecture-cell-noise" width="40" height="32" aria-hidden="true"></canvas></td>`).join('')}</tr>`).join('')}</tbody></table></div><span class="architecture-phase"></span></div>
     <div class="architecture-denoising-loop" role="img" aria-label="Wiederholtes schrittweises Entrauschen"><span aria-hidden="true">↻</span><strong class="architecture-denoiser-label">Entrauschen</strong></div>
     <div class="architecture-conditioning-arrow" role="img" aria-label="Konditionierung des Entrauschers"><span class="architecture-conditioning-label">Konditionierung</span><svg viewBox="0 0 160 24" preserveAspectRatio="none" aria-hidden="true"><path d="M158 12H4M16 2 4 12 16 22"/></svg></div>
@@ -76,7 +86,7 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
       <img class="architecture-policy-camera" alt="Beobachtung der externen Kamera"/>
       <span class="architecture-conditioning-down" aria-hidden="true">↓</span>
       <div class="architecture-encoder">Bild-Encoder</div>
-      <span class="architecture-policy-state">+ Roboterzustand, …<br>Beobachtungsverlauf</span>
+      <span class="architecture-policy-state">+ aktueller Roboterzustand (θ₀, θ₁, …)</span>
       <span class="architecture-conditioning-down" aria-hidden="true">↓</span>
       </div><div class="architecture-optional-text" hidden>
         <strong>Sprachziel<br>(optional)</strong><p>„Greife das Bügeleisen“</p>
@@ -91,40 +101,41 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
     <div class="architecture-task-map">
       <div class="architecture-task-links"><span aria-hidden="true">↓</span><div><h3>Task-spezifische Policies</h3><ul><li>Kein Text-Ziel</li><li>Trainiert "from scratch"</li></ul></div><span aria-hidden="true">↓</span></div>
       <div class="architecture-task-cards">
-        <article class="architecture-task-card architecture-task-act-card"><h2>ACT</h2><div class="architecture-task-act-preview"></div></article>
-        <article class="architecture-task-card architecture-task-dp-card"><h2>Diffusion Policy</h2><div class="architecture-task-dp-preview"></div></article>
+        <article class="architecture-task-card architecture-task-oat-card"><h2>OAT (2026)</h2><div class="architecture-task-oat-preview"></div></article>
+        <article class="architecture-task-card architecture-task-dp-card"><h2>Diffusion Policy (2023)</h2><div class="architecture-task-dp-preview"></div></article>
       </div>
       <div class="architecture-vlm-layer" hidden>
         <div class="architecture-task-links"><span aria-hidden="true">↓</span><div><h3>Vision-Language-Action Modelle (VLAs)</h3><ul><li>Vortrainierter VLM Backbone</li><li>Ziel sprachlich formuliert</li></ul></div><span aria-hidden="true">↓</span></div>
         <div class="architecture-task-cards">
-          <article class="architecture-task-card architecture-task-rt2-card"><h2>RT-2</h2></article>
-          <article class="architecture-task-card architecture-task-pi0-card"><h2>π₀</h2></article>
+          <article class="architecture-task-card architecture-task-rt2-card"><h2>RT-2-PaLM-E (2023)</h2></article>
+          <article class="architecture-task-card architecture-task-pi0-card"><h2>π₀ (2024)</h2></article>
         </div>
       </div>
       <div class="architecture-world-layer" hidden>
         <div class="architecture-task-links architecture-world-links">
+          <span class="architecture-univla-arrow" aria-hidden="true">↓</span>
           <div class="architecture-world-description"><h3>World-Action Models</h3><ul><li>Zukünftiger Weltzustand wird vorhergesagt und daraus die Aktion abgeleitet</li><li>Weltzustand = Beobachtung, vorhergesagt durch ein Videomodell (World Model)</li></ul></div>
           <span aria-hidden="true">↓</span>
         </div>
-        <div class="architecture-task-cards"><article class="architecture-task-card architecture-world-card architecture-task-world-card"><h2>VPP, DreamZero</h2></article></div>
+        <div class="architecture-task-cards"><aside class="architecture-task-card architecture-univla-card" aria-label="UniVLA (2025), wird nicht vertieft"><h2>UniVLA (2025)</h2></aside><article class="architecture-task-card architecture-world-card architecture-task-world-card"><h2>VPP (2024), DreamZero (2026)</h2></article></div>
       </div>
     </div>
-    <article class="architecture-task-card architecture-task-act-detail" hidden><h2>ACT</h2><div class="architecture-task-full-body">${actDiagram}</div></article>
-    <article class="architecture-task-card architecture-task-dp-detail" hidden><h2>Diffusion Policy</h2><div class="architecture-task-full-body"></div></article>
-    <article class="architecture-task-card architecture-task-rt2-detail" hidden><h2>RT-2</h2><div class="architecture-task-full-body">${vlaDiagram(false)}</div></article>
-    <article class="architecture-task-card architecture-task-pi0-detail" hidden><h2>π₀</h2><div class="architecture-task-full-body">${vlaDiagram(true)}</div></article>
-    <article class="architecture-task-card architecture-task-world-detail" hidden><h2 class="architecture-world-model-title">VPP</h2><div class="architecture-task-full-body">
+    <article class="architecture-task-card architecture-task-oat-detail" hidden><h2>OAT (2026)</h2><div class="architecture-task-full-body">${oatDiagram}</div></article>
+    <article class="architecture-task-card architecture-task-dp-detail" hidden><h2>Diffusion Policy (2023)</h2><div class="architecture-task-full-body"></div></article>
+    <article class="architecture-task-card architecture-task-rt2-detail" hidden><h2>RT-2-PaLM-E (2023)</h2><div class="architecture-task-full-body">${vlaDiagram(false)}</div></article>
+    <article class="architecture-task-card architecture-task-pi0-detail" hidden><h2>π₀ (2024)</h2><div class="architecture-task-full-body">${vlaDiagram(true)}</div></article>
+    <article class="architecture-task-card architecture-task-world-detail" hidden><h2 class="architecture-world-model-title">VPP (2024)</h2><div class="architecture-task-full-body">
       <div class="architecture-vla-diagram architecture-world-diagram">
         <section class="architecture-world-input"><h3>Eingabe</h3><p>Kamerabilder<br>Sprachanweisung</p></section>
         <span class="architecture-world-input-arrow" aria-hidden="true"></span>
-        <div class="architecture-act-block architecture-world-backbone">Videodiffusionsmodell</div>
+        <div class="architecture-act-block architecture-world-backbone">Video-Denoising-Modell</div>
         <span class="architecture-world-down" aria-hidden="true"></span>
         <div class="architecture-world-generation">
           <div class="architecture-act-block architecture-world-future">Zukünftige visuelle Repräsentation</div>
           <span class="architecture-world-between" aria-hidden="true"></span>
           <div class="architecture-act-block architecture-world-action">Inverse Dynamics · Aktionen entrauschen</div>
         </div>
-        <span class="architecture-world-output-arrow" aria-hidden="true"></span><section class="architecture-world-output"><h3>Ausgabe</h3><p>Action-Chunk<br>(10 zukünftige Schritte · Beispiel)</p></section>
+        <span class="architecture-world-output-arrow" aria-hidden="true"></span><section class="architecture-world-output"><h3>Ausgabe</h3><p>Action-Chunk · 10 Schritte<br>Kartesische Poseänderung<br>Δx, Δy, Δz<br>Δrot<sub>x</sub>, Δrot<sub>y</sub>, Δrot<sub>z</sub><br>+ Greifer · CALVIN-Beispiel</p></section>
         <p class="architecture-world-caption">Zukunftsmerkmale leiten die Aktionsvorhersage</p>
       </div>
     </div></article>
@@ -141,6 +152,22 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
     else {img.hidden=true;img.parentElement.setAttribute('aria-label','Kamerabilder: externe Kamera');}
   });
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const worldDiagram=host.querySelector('.architecture-world-diagram');
+  const worldBackbone=host.querySelector('.architecture-world-backbone');
+  const worldAction=host.querySelector('.architecture-world-action');
+  function connectDreamZero(){
+    if(step!==43||!worldDiagram?.getBoundingClientRect)return;
+    const area=worldDiagram.getBoundingClientRect();
+    const from=worldBackbone.getBoundingClientRect(),to=worldAction.getBoundingClientRect();
+    if(!area.width||!area.height)return;
+    const scaleX=worldDiagram.clientWidth/area.width,scaleY=worldDiagram.clientHeight/area.height;
+    worldDiagram.style.setProperty('--dream-arrow-x',`${(from.left+from.width/2-area.left)*scaleX}px`);
+    worldDiagram.style.setProperty('--dream-arrow-top',`${(from.bottom-area.top)*scaleY}px`);
+    worldDiagram.style.setProperty('--dream-arrow-height',`${Math.max(0,to.top-from.bottom)*scaleY}px`);
+  }
+  const worldResize=typeof ResizeObserver==='undefined'?null:new ResizeObserver(connectDreamZero);
+  if(worldDiagram){worldResize?.observe(worldDiagram);worldResize?.observe(worldBackbone);worldResize?.observe(worldAction);}
+
   function drawCat(ctx,level){
       ctx.fillStyle='#d7e8de';ctx.fillRect(0,0,180,110);ctx.fillStyle='#d58b43';ctx.beginPath();ctx.ellipse(90,67,43,34,0,0,Math.PI*2);ctx.fill();
       ctx.beginPath();ctx.moveTo(50,52);ctx.lineTo(49,13);ctx.lineTo(76,38);ctx.lineTo(103,38);ctx.lineTo(131,13);ctx.lineTo(132,53);ctx.fill();
@@ -213,18 +240,19 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
     robotCondition.hidden=!actionDiffusion;
     const generalActionDiffusion=step===25;
     const cartesian=step>=26;
-    const actionLabels=cartesian?['x','y','z','…','o']:['θ₀','θ₁','θ₂','θ₃','…'];
+    const actionLabels=cartesian?['x','y','z','…','g']:['θ₀','θ₁','θ₂','θ₃','…'];
     host.querySelectorAll('.architecture-tree .architecture-action-matrix thead th').forEach((heading,index)=>{
       if(index>0)heading.textContent=actionLabels[index-1];
     });
     host.querySelectorAll('.architecture-tree .architecture-action-matrix').forEach(table=>table.setAttribute('aria-label',cartesian?'Zukünftige kartesische Aktionen: Zeilen sind Zeitschritte, Spalten sind Aktionskomponenten':'Zukünftige Gelenkwinkel: Zeilen sind Zeitschritte, Spalten sind Gelenke'));
     matrixCells.forEach(({cell})=>{cell.dataset.cartesian=String(cartesian);});
-    host.querySelector('.architecture-optional-text').hidden=!generalActionDiffusion;
+    tree.querySelector('.architecture-optional-text').hidden=!generalActionDiffusion;
     host.classList.toggle('architecture-general-action-diffusion',generalActionDiffusion);
-    host.querySelector('.architecture-diffusion-kind').textContent=generalActionDiffusion?'Action-Diffusion':actionDiffusion?'Diffusion Policy · CNN-Variante':'Text-Bild-Diffusion · Latent Diffusion';
-    host.querySelector('.architecture-projection').textContent=generalActionDiffusion?'Beobachtungs- und Zielmerkmale':actionDiffusion?'Beobachtungsmerkmale':'Kontextvektoren';
-    host.querySelector('.architecture-conditioning-label').textContent='Konditionierung';
-    host.querySelector('.architecture-denoiser-label').textContent='Entrauschen';
+    tree.querySelector('.architecture-diffusion-kind').textContent=generalActionDiffusion?'Action-Denoising':actionDiffusion?'':'Text-Bild-Denoising';
+    tree.querySelector('.architecture-diffusion-kind').hidden=actionDiffusion&&!generalActionDiffusion;
+    tree.querySelector('.architecture-projection').textContent=generalActionDiffusion?'Beobachtungs- und Zielmerkmale':actionDiffusion?'Beobachtungsmerkmale':'Kontextvektoren';
+    tree.querySelector('.architecture-conditioning-label').textContent='Konditionierung';
+    tree.querySelector('.architecture-denoiser-label').textContent='Entrauschen';
     const robotMode=detailStep>=11;
     if(robotMode!==renderedRobotMode){
       renderedRobotMode=robotMode;
@@ -256,7 +284,7 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
     host.classList.toggle('architecture-image-tokenized',robotMode&&detailStep>=12);
     root.style.visibility=step===0?'visible':'hidden';
     root.setAttribute('aria-hidden',String(step!==0));
-    const taskOverview=(step>=28&&step<=30)||step===32||step===34||step===35||step===37||step===39||step===40||step===43;
+    const taskOverview=(step>=28&&step<=30)||step===32||step===34||step===35||step===37||step===39||step===40||step===44||step===45;
     const recap=step===27||taskOverview;
     overview.hidden=step>3&&step!==22&&!recap;
     tree.hidden=step<=3||step===22||step>=27;
@@ -273,14 +301,16 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
       node.setAttribute('aria-hidden',String(!visible));
     }
     for(const kind of new Set(Object.values(taskViews)))host.querySelector(`.architecture-task-${kind}-detail`).hidden=taskViews[step]!==kind;
-    const dream=step>=42;
+    const dream=step>=43;
     host.classList.toggle('architecture-dreamzero',dream);
-    host.querySelector('.architecture-world-model-title').textContent=dream?'DreamZero':'VPP';
-    host.querySelector('.architecture-world-backbone').textContent=dream?'Vortrainiertes Videomodell · Wan 2.1':'Videodiffusionsmodell';
+    host.classList.toggle('architecture-univla-aside',step===45);
+    host.querySelector('.architecture-world-model-title').textContent=dream?'DreamZero (2026)':'VPP (2024)';
+    host.querySelector('.architecture-world-backbone').textContent=dream?'Vortrainiertes Videomodell · Wan 2.1':'Video-Denoising-Modell';
     host.querySelector('.architecture-world-action').textContent=dream?'Video + Aktionen gemeinsam entrauschen ↻':'Inverse Dynamics · Aktionen entrauschen';
-    host.querySelector('.architecture-world-input p').innerHTML=dream?'Bilder und Verlauf<br>Roboterzustand<br>Sprachanweisung':'Kamerabilder<br>Sprachanweisung';
-    host.querySelector('.architecture-world-output p').innerHTML=dream?'Zukünftiges Video + Action-Chunk<br>48 Aktionsschritte · Beispiel':'Action-Chunk<br>(10 zukünftige Schritte · Beispiel)';
-    host.querySelector('.architecture-world-caption').textContent=dream?'Gemeinsame Vorhersage von Weltzustand und Aktionen':'Zukunftsmerkmale leiten die Aktionsvorhersage';
+    host.querySelector('.architecture-world-input p').innerHTML=dream?'Aktuelle Kamerabilder<br>+ frühere Kamerabilder<br>Roboterzustand:<br>z. B. Gelenkwinkel θ₀, θ₁, …<br>Sprachanweisung':'Kamerabilder<br>Sprachanweisung';
+    host.querySelector('.architecture-world-output p').innerHTML=dream?'Zukünftige Kamerabilder<br>+ Action-Chunk<br>Relative Gelenkpositionen<br>Δθ₀, Δθ₁, …<br>48 Schritte':'Action-Chunk · 10 Schritte<br>Kartesische Poseänderung<br>Δx, Δy, Δz<br>Δrot<sub>x</sub>, Δrot<sub>y</sub>, Δrot<sub>z</sub><br>+ Greifer · CALVIN-Beispiel';
+    host.querySelector('.architecture-world-caption').textContent=dream?'':'Zukunftsmerkmale leiten die Aktionsvorhersage';
+    host.querySelector('.architecture-world-caption').hidden=dream;
     host.classList.toggle('architecture-task-overview',taskOverview);
     for(const selector of ['.architecture-ntp-thumbnail','.architecture-diffusion-thumbnail']){
       host.querySelector(selector).hidden=step>=28;
@@ -354,6 +384,18 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
       const originals=diffusionThumbnail.querySelectorAll('canvas');
       copy.querySelectorAll('canvas').forEach((canvas,i)=>canvas.getContext('2d').drawImage(originals[i],0,0));
       copy.style.transform='none';
+      for(const selector of ['.architecture-optional-text','.architecture-diffusion-kind']){
+        const node=copy.querySelector(selector);if(node)node.hidden=true;
+      }
+      const branches=copy.querySelector('.architecture-conditioning-branches');
+      if(branches)branches.style.gridTemplateColumns='minmax(0,1fr)';
+      const projection=copy.querySelector('.architecture-projection');
+      if(projection)projection.textContent='Beobachtungsmerkmale';
+      copy.querySelectorAll('.architecture-action-matrix thead th').forEach((node,index)=>{
+        if(index)node.textContent=['x','y','z','…','g'][index-1];
+      });
+      copy.querySelectorAll('.architecture-matrix td').forEach(cell=>{cell.dataset.cartesian='true';});
+
       host.querySelector(selector).replaceChildren(copy);
       taskPhase=copy.querySelector('.architecture-phase');
       taskMatrixCells=[...copy.querySelectorAll('.architecture-matrix td')].map(cell=>({cell,value:cell.querySelector('.architecture-matrix-value'),noise:cell.querySelector('canvas'),context:cell.querySelector('canvas').getContext('2d')}));
@@ -376,16 +418,18 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
     if(step<27)return;
     const destination=step;
     if(!thumbnail){step=21;update();captureThumbnail();}
-    if(!diffusionThumbnail){step=26;update();captureThumbnail('diffusion');}
+    if(!diffusionThumbnail){step=25;update();captureThumbnail('diffusion');}
     step=destination;update();fitThumbnail();fitThumbnail('diffusion');
     if(step>=28)fitTaskPanels();
+    connectDreamZero();
   }
   update();draw(0);
   return {
     layout,
     advance(direction){
-      const next=step+direction;
-      if(next<0||next>43)return false;
+      let next=step+direction;
+      if(next===26||next===42)next+=direction;
+      if(next<0||next>45)return false;
       clearSplit();
       const collapsing=step===27&&next===28&&!reduced?[...overview.querySelectorAll('section')].map(card=>({
         card,height:card.getBoundingClientRect().height,
@@ -425,8 +469,8 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
       if(next===22&&!thumbnail&&step!==21){
         const previous=step;step=21;update();captureThumbnail();step=previous;update();
       }
-      const shrinking=(step===21&&next===22)||(step===26&&next===27);
-      const shrinkKind=step===26?'diffusion':'ntp';
+      const shrinking=(step===21&&next===22)||(step===25&&next===27);
+      const shrinkKind=step===25?'diffusion':'ntp';
       const shrinkTarget=shrinking?tree.querySelector(`.architecture-${shrinkKind}-detail`):null;
       const shrinkOrigin=shrinkTarget?.getBoundingClientRect();
       const shrinkGhost=shrinking&&!reduced?snapshot(shrinkTarget):null;
@@ -606,6 +650,6 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
       }
       return true;
     },
-    destroy(){cancelAnimationFrame(frame);clearSplit();}
+    destroy(){cancelAnimationFrame(frame);worldResize?.disconnect();clearSplit();}
   };
 }

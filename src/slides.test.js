@@ -37,3 +37,21 @@ test('reasons lead to the model and its I/O breakdown; goals belong to input', a
   assert.equal(goals.length,4);
   assert.deepEqual(goals.map(slide=>slide.word),[null,'Sprache','Zielbild','Task Demonstrationen']);
 });
+
+test('evaluation examples reveal three locally available videos in presentation order',async()=>{
+  const {existsSync}=await import('node:fs');
+  const slide=slides.find(slide=>slide.revealCards);
+  assert.deepEqual(slide.cards.map(card=>card.example),['Beispiel: ACT / ALOHA','Beispiel: RoboLab-120','Beispiel: RoboArena']);
+  for(const card of slide.cards){
+    assert.ok(!card.detail);
+    for(const asset of [card.video.src,card.video.poster]){
+      assert.ok(asset.startsWith('/assets/'));
+      assert.ok(existsSync(new URL('../public'+asset,import.meta.url)));
+    }
+  }
+});
+
+test('arena ranking follows the evaluation overview',()=>{
+  const index=slides.findIndex(slide=>slide.revealCards);
+  assert.equal(slides[index+1].layout,'eval-leaderboard');
+});

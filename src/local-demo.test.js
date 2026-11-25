@@ -26,8 +26,10 @@ test('Moravec and the gap follow the question; Astra precedes the closing slides
   assert.equal(slides[question+1].title,'Klassische Robotersteuerung');
   assert.equal(slides[question+2].section,'Die Lücke');
   assert.equal(slides.at(-1).section,'Abschluss');
-  assert.equal(slides.at(-2).title,'Probiert es selbst aus!');
-  assert.equal(slides.at(-2).layout,'try-it');
+  assert.equal(slides.at(-3).title,'Probiert es selbst aus!');
+  assert.equal(slides.at(-3).layout,'try-it');
+  assert.equal(slides.at(-2).layout,'agenda-recap');
+  assert.equal(slides[slides.indexOf(demo)+1].layout,'try-it');
   assert.equal(demo.layout,'local-demo');
   assert.ok(slides[question].points.includes('Moravecs Paradoxon'));
   assert.equal(demo.attempts.length,2);
@@ -36,7 +38,7 @@ test('Moravec and the gap follow the question; Astra precedes the closing slides
     assert.ok(existsSync(new URL(`../public${attempt.video.poster}`,import.meta.url)));
   }
 });
-test('demo reveals the caveat on video end or advance, reverses, replays and disposes',async()=>{
+test('demo reveals observation and caveat together, reverses, replays and disposes',async()=>{
   const original=globalThis.document;
   globalThis.document={createElement:tag=>new Node(tag),activeElement:null};
   try {

@@ -234,6 +234,5 @@ export const localDemoText = {
   replay: 'Erneut abspielen · Leertaste / K',
   stop: 'Stopp · S',
   error: 'Das Video konnte nicht geladen werden.',
-  openVideo: 'Videodatei öffnen ↗',
-  playError: 'Wiedergabe nicht möglich. Bitte erneut starten oder die Videodatei öffnen.',
+  playError: 'Wiedergabe nicht möglich. Bitte die Wiedergabe erneut starten.',
 };

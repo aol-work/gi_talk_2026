@@ -1,3 +1,4 @@
+import { ioRevealStages, ioRevealState } from './io-reveal.js';
 import { createSlidePreview } from './slide-preview.js';
 import { mountArchitecture } from './architecture.js';
 import { syncPresentationMode } from './presentation-mode.js';
@@ -41,6 +42,7 @@ let agendaStep = 0;
 let recapStep = 0;
 let classicStackStep = -1;
 let evaluationCardStep = -1;
+let leaderboardRevealed = false;
 let worldIntroPointsVisible = 0;
 let ironingIntroStep = 0;
 let transitioningToModel = false;
@@ -87,6 +89,9 @@ function render() {
   $('presentation').classList.toggle('model-variants-slide', slide.layout === 'model-variants');
   $('presentation').classList.toggle('policy-survey-slide', ['policy-survey','vla-survey','world-survey'].includes(slide.layout));
   $('presentation').classList.toggle('eval-cards-slide', ['eval-cards','eval-leaderboard','eval-comparison'].includes(slide.layout));
+  $('presentation').classList.toggle('evaluation-intro-slide', !!slide.revealCards);
+  $('presentation').classList.toggle('takeaway-slide', !!slide.takeawayCards);
+  $('presentation').classList.toggle('outlook-slide', slide.layout==='eval-cards'&&!!slide.revealItems);
   $('presentation').classList.toggle('hierarchy-slide', slide.layout==='hierarchy');
   $('presentation').classList.toggle('hierarchy-example-slide', slide.layout==='hierarchy-example'||(slide.layout==='hierarchy'&&hierarchyStep===slide.introPoints.length+3));
   $('presentation').classList.toggle('try-it-slide', slide.layout==='try-it');
@@ -94,7 +99,7 @@ function render() {
   $('presentation').classList.toggle('about-me-slide', slide.layout==='about-me');
   $('presentation').classList.toggle('agenda-slide', ['agenda','agenda-recap'].includes(slide.layout));
   $('presentation').classList.toggle('training-slide', slide.layout==='training-pyramid');
-  $('presentation').classList.toggle('center-main-content',['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Wer führt die RoboArena an?','Dieselben Modelle, gleicher Test','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slide.title)||slide.revealItems||slide.layout==='local-demo');
+  $('presentation').classList.toggle('center-main-content',['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Wer führt die RoboArena an?','Dieselben Modelle, gleicher Test','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slide.title)||slide.revealCards||slide.revealItems||slide.layout==='local-demo');
   $('presentation').classList.toggle('classic-stack-slide', slide.layout==='classic-stack');
   $('presentation').classList.toggle('model-slide', slide.title === 'KI-Modell');
   $('presentation').classList.toggle('camera-slide', slide.scene === 'cameras');
@@ -121,6 +126,10 @@ function render() {
   let probabilityPanel;
   if (slide.layout === 'policy-survey' && policySurveyStep < 2) content.push(element('p', policySurveyStep === 0 ? 'Wir vereinfachen die Eingaben auf ein Minimum.' : slide.lead, 'lead'));
   else if (slide.lead && !slide.hideLead && !['policy-survey','vla-survey','world-survey','hierarchy','training-pyramid'].includes(slide.layout)) content.push(element('p', slide.lead, 'lead'));
+  if(slide.layout==='eval-leaderboard'&&!leaderboardRevealed){
+    const lead=content.find(node=>node.classList.contains('lead'));
+    if(lead){lead.style.visibility='hidden';lead.setAttribute('aria-hidden','true');}
+  }
   if (slide.linkedinQr) {
     const figure = element('figure', '', 'linkedin-qr');
     const image = document.createElement('img');
@@ -215,7 +224,7 @@ function render() {
     symbols(output,isWorld&&(step===0||step===2)?[['⇢','Action-Chunk'],['▣','Zukünftiges Video']]:!isWorld&&!isVla&&step===0?[['→','Einzelne Aktion'],['⇢','Action-Chunk'],['▣','Zukünftiger Weltzustand']]:isVla&&step===1?[['→','Einzelne Aktion']]:[['⇢','Action-Chunk']]);
     const count=isWorld?(step===1?'k Schritte · variabel':step===2?'48 Aktionsschritte · Beispiel':null):isVla?(step===1?'1 Schritt':step===2?'50 Schritte':null):step===2?'k Schritte · z. B. 100':step===3?'16 Schritte · Beispiel':null;
     if(count){const action=output.querySelector('.survey-symbol');if(action&&!(isVla&&step===1))action.classList.add('survey-output-stack');output.append(element('p',count,'survey-output-caption'));}
-    const modality=isWorld?null:isVla?(step===1?'Cartesian Space + Tool State; Beenden':step===2?'Joint Space + Tool State; ggf. Basis · Beispiel':null):step===2?'Joint Space + Tool State':step===3?'Cartesian Space + Tool State · je nach Aufgabe':null;
+    const modality=isWorld?null:isVla?(step===1?'Cartesian Space + Tool State; Beenden':step===2?'Joint Space + Tool State; ggf. Basis':null):step===2?'Joint Space + Tool State':step===3?'Cartesian Space + Tool State · je nach Aufgabe':null;
     if(modality)output.append(element('p',modality,'survey-output-modality'));
     diagram.append(input,element('span','→','survey-arrow'),model,element('span','→','survey-arrow'),output);
     content.push(diagram);
@@ -238,12 +247,21 @@ function render() {
       const start=slide.revealItems?revealOffset:index;
       const end=slide.revealItems?start+(data.items?.length??0):start;
       if(slide.revealItems)revealOffset=end+1;
-      const card=element('section','','eval-card');if((slide.revealItems||['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slide.title))){card.classList.add('eval-card-selectable');card.classList.toggle('eval-card-active',evaluationCardStep>=start&&evaluationCardStep<=end);card.classList.toggle('eval-card-pending',start>evaluationCardStep);}card.append(element('h2',data.title));
+      const card=element('section','','eval-card');if((slide.revealCards||slide.revealItems||['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slide.title))){card.classList.add('eval-card-selectable');card.classList.toggle('eval-card-active',evaluationCardStep>=start&&evaluationCardStep<=end);card.classList.toggle('eval-card-pending',start>evaluationCardStep);}card.append(element('h2',data.title));
       if(data.example)card.append(element('p',data.example,'eval-example'));
       if(data.items){const list=element('ul','','eval-subpoints');data.items.forEach((item,itemIndex)=>{const point=element('li',item);if(slide.revealItems){const pending=evaluationCardStep<start+itemIndex+1;point.classList.toggle('eval-subpoint-pending',pending);point.setAttribute('aria-hidden',String(pending));}list.append(point);});card.append(list);}
       if(data.big)card.append(element('p',data.big,'eval-big'));
       if(data.text)card.append(element('p',data.text,'eval-text'));
+      if(data.video){
+        const video=document.createElement('video');video.className='eval-card-video';
+        video.src=data.video.src;video.poster=data.video.poster;video.setAttribute('aria-label',data.video.label);
+        video.muted=true;video.loop=true;video.playsInline=true;video.controls=true;video.preload='metadata';
+        video.dataset.evalActive=String(evaluationCardStep===start);
+        card.append(video);
+      }
+
       if(data.bars){const chart=element('div','','eval-bars');data.bars.forEach(([label,value])=>{const row=element('div','','eval-bar-row');const caption=element('div','','eval-bar-label');caption.append(element('span',label),element('strong',`${value} %`));const track=element('div','','eval-bar-track');const fill=element('div','','eval-bar-fill');fill.style.width=`${value}%`;track.append(fill);row.append(caption,track);chart.append(row);});card.append(chart);}
+      if(data.mediaSpace&&!data.video&&!data.bars){const space=element('div','','eval-media-space');space.setAttribute('aria-hidden','true');card.append(space);}
       if(data.detail)card.append(element('p',data.detail,'eval-detail'));
       cards.append(card);
     });
@@ -253,15 +271,15 @@ function render() {
     const diagramStep=slide.introPoints.length+1,exampleStep=diagramStep+1;
     const list=element('ul','','vla-intro-points');slide.introPoints.forEach((point,index)=>{const item=element('li',point);if(hierarchyStep===0||index>=hierarchyStep){item.style.visibility='hidden';item.setAttribute('aria-hidden','true');}list.append(item);});content.push(list);
     const diagram=element('div','','policy-survey-diagram hierarchy-flow');
-    const input=element('section','','survey-column survey-input');input.append(element('h2','Eingabe'),element('p','📷 Beobachtung','hierarchy-io'),element('p','◬ Auftrag','hierarchy-io'));
+    const input=element('section','','survey-column survey-input');input.append(element('h2','Eingabe'),element('p','Beobachtung','hierarchy-io'),element('p','◬ Auftrag','hierarchy-io'));
     const model=element('section','','survey-model');
     if(hierarchyStep>=diagramStep){
-      model.append(element('h2',hierarchyStep>=exampleStep?'Gemini Robotics 1.5':'Hierarchisches Modell'));
+      if(hierarchyStep>=exampleStep)model.append(element('h2','Gemini Robotics 1.5 (2025)'));
       const blocks=element('div','','architecture-blocks');
       const planner=element('div','','architecture-block hierarchy-planner');planner.append(element('strong','System 2 · VLM-Planer'),element('div',hierarchyStep>=exampleStep?'Gemini Robotics-ER 1.5':'Ziel verstehen · Teilaufgaben planen','hierarchy-block-detail'));
       const bridge=element('div','','hierarchy-bridge');bridge.append(element('span','↓ Teilziel'),element('span','↑ Beobachtung und Ergebnis'));
       const executor=element('div','','architecture-block hierarchy-executor');executor.append(element('strong','System 1 · ausführende Policy'),element('div',hierarchyStep>=exampleStep?'Gemini Robotics 1.5 · VLA':'VLA oder World-Action Model','hierarchy-block-detail'));
-      blocks.append(planner,bridge,executor);model.append(blocks,element('p','Beispiel: Hemd greifen → ausrichten → bügeln','hierarchy-example'));
+      blocks.append(planner,bridge,executor);model.append(blocks);
     }
     const output=element('section','','survey-column survey-output');output.append(element('h2','Ausgabe'),element('p','⇢ Aktionen','hierarchy-io'));
     diagram.append(input,element('span','→','survey-arrow hierarchy-input-arrow'),model,element('span','→','survey-arrow hierarchy-output-arrow'),output);
@@ -323,6 +341,8 @@ function render() {
   }
   if (slide.layout === 'eval-leaderboard') {
     const figure=element('figure','','eval-leaderboard');
+    figure.style.visibility=leaderboardRevealed?'visible':'hidden';
+    figure.setAttribute('aria-hidden',String(!leaderboardRevealed));
     const screenshot=document.createElement('img');screenshot.src=slide.image;screenshot.alt=slide.imageAlt;
     figure.append(screenshot);content.push(figure);
   }
@@ -431,6 +451,11 @@ function render() {
           addWords(part, slide.showAllDetails ? [section.example] : section.words, focused);
           panel.append(part);
         });
+      } else if (slide.title==='KI-Modell' && group.id==='output') {
+        const part=element('section','','interface-subsection');
+        part.append(element('h3','Nächste Zustände'));
+        addWords(part,[group.example.replace(/^Nächste Zustände · /,'')],false);
+        panel.append(part);
       } else if (group.words?.length && (slide.focusGroup || slide.focusSection)) addWords(panel, slide.showAllDetails && group.example ? [group.example] : group.words, slide.focusGroup === group.id);
       if (group.id === 'model') {
         const figure=element('figure','','mlp-illustration');
@@ -509,6 +534,10 @@ function render() {
   }
   $('copy').querySelectorAll('video').forEach(video=>video.pause());
   $('copy').replaceChildren(...content);
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    $('copy').querySelectorAll('.eval-card-video[data-eval-active="true"]').forEach(video=>video.play().catch(()=>{}));
+  }
+
   architecture?.layout();
   if(slide.layout==='agenda') setAgendaStep(agendaStep);
   if(slide.layout==='training-pyramid') updateTrainingStep();
@@ -574,7 +603,7 @@ function render() {
   }
   if(slide.title==='Anforderungen') {scene?.setRequirementSmoke((reasonsStep+1)/slide.points.length);scene?.nodForRequirement();}
   if(slide.title==='Gründe') scene?.setReasonsPoint(document.querySelector('.reason-point.is-current'));
-  if(slide.title==='KI-Modell') scene?.setIOFocus(ioRevealStep<=4?ioRevealStep:ioRevealStep<=6?4:Math.min(8,ioRevealStep-2),ioRevealStep>=5,ioRevealStep===5||ioRevealStep===6,ioRevealStep>=11);
+  if(slide.title==='KI-Modell') applyIoReveal();
   if(slide.scene==='ironing-wireframe') {updateInputStep();scene?.setInputCamera(inputSteps[inputStep].camera ?? -1);scene?.setInputKinematics(inputKinematicMode(inputSteps[inputStep].word));}
   if (slide.scene === 'cameras') {
     const labels = element('div', '', 'camera-labels');
@@ -655,6 +684,10 @@ function updateTrainingStep(){
 function advance(direction) {
   if(transitioningToModel) return;
   if(architecture?.advance(direction))return;
+  if(slides[current].layout==='eval-leaderboard'&&((direction>0&&!leaderboardRevealed)||(direction<0&&leaderboardRevealed))){
+    leaderboardRevealed=direction>0;render();return;
+  }
+
   if(direction>0&&slides[current].layout==='architecture'&&slides[current+1]?.layout==='hierarchy'&&scene){
     const preview=createSlidePreview($('copy'));
     scene.prepareLaptopPreview('architecture-overview',0,{surface:preview});
@@ -727,7 +760,7 @@ function advance(direction) {
     const next=classicStackStep+direction;
     if(next>=-1&&next<slides[current].points.length){classicStackStep=next;render();return;}
   }
-  if((slides[current].revealItems||['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slides[current].title))){
+  if((slides[current].revealCards||slides[current].revealItems||['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slides[current].title))){
     const next=evaluationCardStep+direction;
     const total=slides[current].revealItems?slides[current].cards.reduce((sum,card)=>sum+1+(card.items?.length??0),0):slides[current].cards.length;
     if(next>=-1&&next<total){evaluationCardStep=next;render();return;}
@@ -758,7 +791,7 @@ function advance(direction) {
     if(direction<0&&reasonsStep>0){reasonsStep--;updateReasonsHighlight(direction);return;}
   }
   if (slides[current].title === 'KI-Modell') {
-    const maxStep = 11;
+    const maxStep = ioRevealStages.length-1;
     if (direction > 0 && ioRevealStep < maxStep) { ioRevealStep++; applyIoReveal(); return; }
     if (direction < 0 && ioRevealStep > 0) { ioRevealStep--; applyIoReveal(); return; }
   }
@@ -828,10 +861,11 @@ function go(index, step = 0, start = false, immediate = false) {
   const target=Math.max(0,Math.min(slides.length-1,index));
   const fromLayout=slides[current].layout,toLayout=slides[target].layout;
   const reverseTransition=target<current;
-  const slideBetweenIntroAndCarousel=!start && ((Math.abs(target-current)===1&&Math.min(current,target)>=18&&Math.max(current,target)<=22)||(fromLayout==='about-me'&&toLayout==='agenda')||(fromLayout==='agenda'&&toLayout==='about-me')||(fromLayout==='agenda'&&toLayout==='carousel')||(fromLayout==='carousel'&&toLayout==='agenda')||(current===3&&target===4)||(current===4&&target===3)||(fromLayout==='hierarchy'&&toLayout==='training-pyramid')||(fromLayout==='training-pyramid'&&toLayout==='hierarchy')||(fromLayout==='training-pyramid'&&toLayout==='eval-cards'&&target===current+1)||(fromLayout==='eval-cards'&&toLayout==='training-pyramid'&&target===current-1));
+  const slideBetweenIntroAndCarousel=!start && (((slides[current].revealCards&&toLayout==='eval-leaderboard')||(fromLayout==='eval-leaderboard'&&slides[target].revealCards)||(fromLayout==='eval-leaderboard'&&slides[target].takeawayCards)||(slides[current].takeawayCards&&toLayout==='eval-leaderboard'))||(Math.abs(target-current)===1&&Math.min(current,target)>=slides.findIndex(slide=>slide.revealItems)&&Math.max(current,target)<slides.length)||(fromLayout==='about-me'&&toLayout==='agenda')||(fromLayout==='agenda'&&toLayout==='about-me')||(fromLayout==='agenda'&&toLayout==='carousel')||(fromLayout==='carousel'&&toLayout==='agenda')||(current===3&&target===4)||(current===4&&target===3)||(fromLayout==='hierarchy'&&toLayout==='training-pyramid')||(fromLayout==='training-pyramid'&&toLayout==='hierarchy')||(fromLayout==='training-pyramid'&&toLayout==='eval-cards'&&target===current+1)||(fromLayout==='eval-cards'&&toLayout==='training-pyramid'&&target===current-1));
   const animateIntro=slideBetweenIntroAndCarousel && typeof document.startViewTransition==='function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (index !== current) {
     const backwards=index<current && !start;
+    leaderboardRevealed=backwards&&toLayout==='eval-leaderboard';
     architectureStartAtEnd=backwards&&slides[target].layout==='architecture';
     const destination=slides[Math.max(0,Math.min(slides.length-1,index))];
     trainingStep=backwards&&destination.layout==='training-pyramid'?trainingLastStep:-1;
@@ -847,12 +881,12 @@ function go(index, step = 0, start = false, immediate = false) {
     worldSurveyStep=backwards&&destination.layout==='world-survey'?2:0;
     hierarchyStep=backwards&&destination.layout==='hierarchy'?destination.introPoints.length+3:0;
     classicStackStep=backwards&&destination.layout==='classic-stack'?destination.points.length-1:-1;
-    evaluationCardStep=backwards&&(destination.revealItems||['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(destination.title))?(destination.revealItems?destination.cards.reduce((sum,card)=>sum+1+(card.items?.length??0),0):destination.cards.length)-1:-1;
+    evaluationCardStep=backwards&&(destination.revealCards||destination.revealItems||['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(destination.title))?(destination.revealItems?destination.cards.reduce((sum,card)=>sum+1+(card.items?.length??0),0):destination.cards.length)-1:-1;
     worldIntroPointsVisible=backwards&&destination.layout==='world-survey'?destination.introPoints.length:0;
     outputStep=backwards&&destination.focusGroup==='output'?outputSteps.length-1:0;
     inputStep=backwards&&destination.scene==='ironing-wireframe'?inputSteps.length-1:0;
     ironingIntroStep=backwards&&destination.scene==='shirt'?3:0;
-    ioRevealStep=backwards&&destination.title==='KI-Modell'?11:0;
+    ioRevealStep=backwards&&destination.title==='KI-Modell'?ioRevealStages.length-1:0;
     reasonsStep=backwards&&['Gründe','Anforderungen'].includes(destination.title)?destination.points.length-1:0;
   }
   titleStep = step;
@@ -911,39 +945,39 @@ function updateReasonsHighlight(direction=1) {
 }
 
 function applyIoReveal() {
-  const modelName=ioRevealStep>=6?'Learned Policy':ioRevealStep>=5?'KI-Modell':'Programm';
-  const sceneStep=ioRevealStep<=4?ioRevealStep:ioRevealStep<=6?4:Math.min(8,ioRevealStep-2);
+  const {step,sceneStep,textPose,scenePose}=ioRevealState(ioRevealStep);
+  const modelName=step>=6?'Learned Policy':step>=5?'KI-Modell':'Programm';
   const modelHeading=document.querySelector('.model-slide .io-equation > .model');if(modelHeading)modelHeading.textContent=modelName;
   const modelPanel=document.querySelector('[data-io-group="model"]');
   if(modelPanel){
     const title=modelPanel.querySelector('h2');if(title)title.textContent=modelName;
-    const figure=modelPanel.querySelector('.mlp-illustration');if(figure)figure.hidden=ioRevealStep<5;
-    const question=modelPanel.querySelector('.io-question');if(question)question.hidden=ioRevealStep>=5;
+    const figure=modelPanel.querySelector('.mlp-illustration');if(figure)figure.hidden=step<5;
+    const question=modelPanel.querySelector('.io-question');if(question)question.hidden=step>=5;
   }
   const groups = document.querySelectorAll('[data-io-group]');
   groups.forEach(panel => {
     const id = panel.dataset.ioGroup;
-    const visible = id === 'input' || id === 'model' && ioRevealStep >= 3 || id === 'output' && ioRevealStep >= 4 || id==='controller' && ioRevealStep>=7 || id==='input-middleware' && ioRevealStep>=9;
+    const visible = id === 'input' || id === 'model' && step >= 3 || id === 'output' && step >= 4 || id==='controller' && step>=7 || id==='input-middleware' && step>=9;
     panel.hidden = false;
     panel.classList.toggle('io-placeholder',!visible);
     panel.setAttribute('aria-hidden',String(!visible));
     panel.classList.toggle('io-open', visible);
-    const currentGroup = ioRevealStep < 3 ? 'input' : ioRevealStep === 3 || ioRevealStep===5 || ioRevealStep===6 ? 'model' : ioRevealStep===4?'output':ioRevealStep<9?'controller':ioRevealStep===9?'input-middleware':'';
-    panel.classList.toggle('io-current', ioRevealStep > 0 && id === currentGroup);
-    panel.classList.toggle('io-dimmed', ioRevealStep > 0 && visible && id !== currentGroup);
+    const currentGroup = step < 3 ? 'input' : step === 3 || step===5 || step===6 ? 'model' : step===4?'output':step<9?'controller':step===9?'input-middleware':'';
+    panel.classList.toggle('io-current', step > 0 && id === currentGroup);
+    panel.classList.toggle('io-dimmed', step > 0 && visible && id !== currentGroup);
   });
-  const safety=document.querySelector('[data-io-safety]');if(safety)safety.hidden=ioRevealStep<8;
+  const safety=document.querySelector('[data-io-safety]');if(safety)safety.hidden=step<8;
   document.querySelectorAll('[data-io-detail]').forEach(part => {
-    const visible = part.dataset.ioDetail === 'state' ? ioRevealStep >= 1 : ioRevealStep >= 2;
+    const visible = part.dataset.ioDetail === 'state' ? step >= 1 : step >= 2;
     part.hidden = !visible;
     part.classList.toggle('io-open', visible);
   });
-  $('presentation').classList.toggle('io-unfolding', slides[current]?.title === 'KI-Modell' && ioRevealStep > 0);
-  $('presentation').classList.toggle('io-middleware', slides[current]?.title === 'KI-Modell' && ioRevealStep >= 7);
-  $('presentation').classList.toggle('io-input-middleware', slides[current]?.title === 'KI-Modell' && ioRevealStep >= 9);
-  $('presentation').classList.toggle('io-overview', slides[current]?.title === 'KI-Modell' && ioRevealStep >= 10);
+  $('presentation').classList.toggle('io-unfolding', slides[current]?.title === 'KI-Modell' && step > 0);
+  $('presentation').classList.toggle('io-middleware', slides[current]?.title === 'KI-Modell' && step >= 7);
+  $('presentation').classList.toggle('io-input-middleware', slides[current]?.title === 'KI-Modell' && step >= 9);
+  $('presentation').classList.toggle('io-overview', slides[current]?.title === 'KI-Modell' && step >= 10);
   let goalOverlay=$('visual').querySelector('.model-goal-overlay');
-  if(ioRevealStep>=10){
+  if(step>=10){
     if(!goalOverlay){
       goalOverlay=element('div','','model-goal-overlay');$('visual').append(goalOverlay);
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','model-goal-arrow');svg.setAttribute('aria-hidden','true');
@@ -952,8 +986,16 @@ function applyIoReveal() {
     }
     goalOverlay.textContent='Greife das Bügeleisen';
   } else {goalOverlay?.remove();$('visual').querySelector('.model-goal-arrow')?.remove();}
+  const stateText=document.querySelector('[data-io-detail="state"] .interface-words span');
+  const outputText=document.querySelector('[data-io-group="output"] .interface-words span');
+  if(stateText)stateText.textContent=textPose==='input'
+    ? 'z. B. aktuelles Kamerabild und Endeffektorpose (x, y, z; α, β, γ) + g'
+    : interfaceGroups[0].sections.find(section=>section.id==='state').example;
+  if(outputText)outputText.textContent=textPose==='output'
+    ? 'Nächste Endeffektorpose (x, y, z; α, β, γ) + g'
+    : interfaceGroups.find(group=>group.id==='output').example.replace(/^Nächste Zustände · /,'');
   requestAnimationFrame(alignInputMiddleware);
-  if(slides[current]?.title==='KI-Modell') scene?.setIOFocus(sceneStep,ioRevealStep>=5,ioRevealStep===5||ioRevealStep===6,ioRevealStep>=11);
+  if(slides[current]?.title==='KI-Modell') scene?.setIOFocus(sceneStep,step>=5,step===5||step===6,step>=11,scenePose);
 }
 function alignInputMiddleware(){
   const middleware=document.querySelector('.input-middleware:not(.io-placeholder)');
