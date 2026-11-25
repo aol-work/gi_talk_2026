@@ -194,7 +194,7 @@ export const slides = [
     sources:[['π₀ · Training und Post-Training','https://www.physicalintelligence.company/download/pi0.pdf'],['OpenVLA · Trainingsaufwand','https://openreview.net/attachment?id=ZMnD6QZAE6&name=pdf'],['NVIDIA · GR00T und RTX 4090','https://developer.nvidia.com/blog/accelerate-generalist-humanoid-robot-development-with-nvidia-isaac-gr00t-n1/'],['NVIDIA · GR00T auf SO-101','https://huggingface.co/blog/nvidia/gr00t-n1-5-so101-tuning'],['LeRobot · GPU-Richtwerte','https://huggingface.co/docs/lerobot/hardware_guide']]
   },
   {
-    layout:'eval-cards', section:'Evaluation', title:'Wie evaluieren wir die Modelle?', hideLead:true,
+    layout:'eval-cards', section:'Evaluation', title:'Evaluation', hideLead:true,
     lead:'Eine Arena ist ein Messverfahren – nicht automatisch eine Erfolgsquote.',
     cards:[
       {title:'Arena · reale Roboter',example:'Beispiel: RoboArena',text:'Verteilte A/B-Vergleiche: Menschen bewerten zwei Policies für dieselbe Aufgabe, ohne deren Identität zu kennen.',detail:'Stand 30.05.2026: DreamZero 1732 · π₀.₅-DROID 1555. Relative Wertung, keine Erfolgsquote.'},
@@ -264,13 +264,13 @@ export const slides = [
   },
 
   {
-    layout:'eval-cards', section:'Ausblick', title:'Wie geht es weiter?',
+    layout:'eval-cards', revealItems:true, section:'Ausblick', title:'Wie geht es weiter? (biased)',
     lead:'Forschungsrichtungen und spekulative Möglichkeiten für robustere Robotersteuerung',
     cards:[
-      {title:'Multimodalität',items:['Tastsinn und Kraft: Kontakt und Schlupf erfassen','Mixture of Transformers: spezialisierte Verarbeitung und Zusammenführung']},
-      {title:'Stärkere Backbones',items:['Vision-Language Models für Semantik und Anweisungen','Video-Backbones für zeitliche Veränderungen']},
-      {title:'Bessere Datensätze',items:['Große Videodaten aus dem Internet','Spezialisierte Videos von Manipulationen','Bessere Datenerfassung, z. B. tragbare Greifer']},
-      {title:'Spekulative Entwicklungen',items:['Allgemeine LLMs und VLMs könnten Roboteraufgaben zunehmend direkt lösen','Weight-Space Programming: Modellgewichte gezielt erzeugen oder verändern','Nächstes Beispiel: Astra plant und schreibt Code für einen Roboter']}
+      {title:'Bessere Datensätze',items:['Bessere Verwertung von Internetdaten','Einfachere Datenerfassung', 'Crowdsourcing', 'Data Factories']},
+      {title:'Stärkere Backbones',items:['Vision-Language Models für Semantik und Anweisungen','Video-World-Models für zeitliche Veränderungen und Physik']},
+      {title:'Multimodalität',items:['Tastsinn und anfallende Kräfte hinzufügen für Physical Grounding','Mixture of Transformers Architektur']},
+      {title:'Spekulative Entwicklungen',items:['Weight-Space Programming: Modellgewichte gezielt erzeugen oder verändern', 'Allgemeine VLMs wie Astra können Roboteraufgaben zunehmend direkt lösen']}
     ], points:[], scene:'shirt-output', label:'AUSBLICK',
     notes:'Forschungsrichtungen, keine garantierten Lösungen. Taktile und Kraftsensoren ergänzen Bilddaten insbesondere bei Kontakt, verdeckten Oberflächen und Schlupf; die Synchronisierung und die Verfügbarkeit geeigneter Daten bleiben Herausforderungen. Mixture of Transformers bezeichnet eine mögliche Architektur mit spezialisierten Transformer-Komponenten, nicht eine zusätzliche Sensormodalität; solche Komponenten können verschiedene Informationsarten und Aktionsgenerierung verarbeiten. π₀ verbindet einen vortrainierten VLM-Backbone mit einem Action Expert. DreamZero nutzt ein vortrainiertes Videomodell; Video allein liefert jedoch nicht automatisch Roboteraktionen. Große Internet-Videodaten und spezialisierte menschliche oder robotische Manipulationsdaten können unterschiedliche Vorinformationen liefern. UMI sammelt Demonstrationen mit tragbaren Greifern ohne einen Roboter am Aufnahmeort. Spekulativ: Künftige allgemeine Modelle könnten Roboteraufgaben ohne spezialisierte VLA zunehmend direkt bearbeiten. Weight-Space Programming beschreibt das direkte Lesen, Erzeugen oder Verändern von Gewichten durch ein Modell; erste Experimente umfassen kleine simulierte Steuerungsaufgaben, nicht den Nachweis einer allgemein zuverlässigen Robotersteuerung. Übergang zum eigenen Astra-Versuch: Er illustriert die Nutzung eines allgemeinen Modells für eine Roboteraufgabe, wobei Astra Software und einen konkreten Pfad erstellt; er zeigt weder native Echtzeitsteuerung noch Weight-Space Programming.',
     sources:[['π₀ · VLM und Action Expert','https://www.pi.website/download/pi0.pdf'],['DreamZero · Videomodell','https://arxiv.org/abs/2602.15922'],['UMI · Datenerfassung','https://arxiv.org/abs/2402.10329'],['Taktile Wahrnehmung · ForeTac-VLA','https://arxiv.org/abs/2609.20980'],['Weight-Space Programming · Takehi et al.','https://rikiyat.github.io/blog/weight-space-programming/']]

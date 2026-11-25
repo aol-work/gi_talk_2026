@@ -94,7 +94,7 @@ function render() {
   $('presentation').classList.toggle('about-me-slide', slide.layout==='about-me');
   $('presentation').classList.toggle('agenda-slide', ['agenda','agenda-recap'].includes(slide.layout));
   $('presentation').classList.toggle('training-slide', slide.layout==='training-pyramid');
-  $('presentation').classList.toggle('center-main-content',['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Wer führt die RoboArena an?','Dieselben Modelle, gleicher Test','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slide.title)||slide.layout==='local-demo');
+  $('presentation').classList.toggle('center-main-content',['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Wer führt die RoboArena an?','Dieselben Modelle, gleicher Test','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slide.title)||slide.revealItems||slide.layout==='local-demo');
   $('presentation').classList.toggle('classic-stack-slide', slide.layout==='classic-stack');
   $('presentation').classList.toggle('model-slide', slide.title === 'KI-Modell');
   $('presentation').classList.toggle('camera-slide', slide.scene === 'cameras');
@@ -235,12 +235,12 @@ function render() {
     const cards=element('div','',`eval-cards${slide.compactCards?' eval-cards-compact':''}`);
     let revealOffset=0;
     slide.cards.forEach((data,index)=>{
-      const start=slide.title==='Wie geht es weiter?'?revealOffset:index;
-      const end=slide.title==='Wie geht es weiter?'?start+(data.items?.length??0):start;
-      if(slide.title==='Wie geht es weiter?')revealOffset=end+1;
-      const card=element('section','','eval-card');if(['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slide.title)){card.classList.add('eval-card-selectable');card.classList.toggle('eval-card-active',evaluationCardStep>=start&&evaluationCardStep<=end);card.classList.toggle('eval-card-pending',start>evaluationCardStep);}card.append(element('h2',data.title));
+      const start=slide.revealItems?revealOffset:index;
+      const end=slide.revealItems?start+(data.items?.length??0):start;
+      if(slide.revealItems)revealOffset=end+1;
+      const card=element('section','','eval-card');if((slide.revealItems||['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slide.title))){card.classList.add('eval-card-selectable');card.classList.toggle('eval-card-active',evaluationCardStep>=start&&evaluationCardStep<=end);card.classList.toggle('eval-card-pending',start>evaluationCardStep);}card.append(element('h2',data.title));
       if(data.example)card.append(element('p',data.example,'eval-example'));
-      if(data.items){const list=element('ul','','eval-subpoints');data.items.forEach((item,itemIndex)=>{const point=element('li',item);if(slide.title==='Wie geht es weiter?')point.hidden=evaluationCardStep<start+itemIndex+1;list.append(point);});card.append(list);}
+      if(data.items){const list=element('ul','','eval-subpoints');data.items.forEach((item,itemIndex)=>{const point=element('li',item);if(slide.revealItems){const pending=evaluationCardStep<start+itemIndex+1;point.classList.toggle('eval-subpoint-pending',pending);point.setAttribute('aria-hidden',String(pending));}list.append(point);});card.append(list);}
       if(data.big)card.append(element('p',data.big,'eval-big'));
       if(data.text)card.append(element('p',data.text,'eval-text'));
       if(data.bars){const chart=element('div','','eval-bars');data.bars.forEach(([label,value])=>{const row=element('div','','eval-bar-row');const caption=element('div','','eval-bar-label');caption.append(element('span',label),element('strong',`${value} %`));const track=element('div','','eval-bar-track');const fill=element('div','','eval-bar-fill');fill.style.width=`${value}%`;track.append(fill);row.append(caption,track);chart.append(row);});card.append(chart);}
@@ -287,7 +287,7 @@ function render() {
   if(slide.layout==='training-pyramid'){
     const layout=element('div','','training-layout');const descriptions=element('div','','training-stages');const pyramidWrap=element('div','','training-pyramid-wrap');const pyramid=element('div','','training-pyramid');pyramid.setAttribute('aria-label','Datenpyramide: von allgemeinen zu spezialisierten Daten');
     if(slide.lead)descriptions.append(element('p',slide.lead,'training-intro'));
-    const pyramidSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');pyramidSvg.setAttribute('viewBox','0 0 420 380');pyramidSvg.setAttribute('preserveAspectRatio','xMidYMin meet');pyramidSvg.setAttribute('aria-hidden','true');
+    const pyramidSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');pyramidSvg.setAttribute('viewBox','0 0 420 380');pyramidSvg.setAttribute('preserveAspectRatio','xMidYMid meet');pyramidSvg.setAttribute('aria-hidden','true');
     const apex=[200,15],left=[15,290],middle=[230,360],right=[405,285];
     const interpolate=(end,fraction)=>apex.map((value,i)=>value+(end[i]-value)*fraction);
     const facePoints=(a,b,top,bottom)=>[interpolate(a,top),interpolate(b,top),interpolate(b,bottom),interpolate(a,bottom)].map(point=>point.join(',')).join(' ');
@@ -303,7 +303,7 @@ function render() {
     const specificPoints=element('ul');
     trainingSpecificPoints.forEach(text=>specificPoints.append(element('li',text)));
     specificCopy.append(specificPoints);descriptions.append(specificCopy);
-    const media=document.createElementNS(pyramidSvg.namespaceURI,'foreignObject');media.setAttribute('x','133');media.setAttribute('y','17');media.setAttribute('width','141');media.setAttribute('height','141');media.classList.add('training-specific-media');
+    const media=document.createElementNS(pyramidSvg.namespaceURI,'foreignObject');media.setAttribute('x','2');media.setAttribute('y','2');media.setAttribute('width','416');media.setAttribute('height','232.25');media.classList.add('training-specific-media');
     for(const [kind,src,label] of [['teleop','/assets/teleop_restroom_10x_speed.mp4','Teleoperation · Video mit zehnfacher Geschwindigkeit'],['formove','/assets/20260416_FORMOVE_ZDF_neu_geschnitten.mp4','Formove · Datenerfassung direkt vom Menschen']]){
       const video=document.createElement('video');video.dataset.trainingVideo=kind;video.src=src;video.muted=true;video.loop=true;video.playsInline=true;video.controls=true;video.preload='metadata';video.setAttribute('aria-label',label);media.append(video);
     }
@@ -314,7 +314,7 @@ function render() {
     const warning=element('section','','training-cost-warning');warning.append(element('span','⚠','training-cost-symbol'),element('div','','training-cost-copy'));
     warning.lastChild.append(element('h2','Auch mit vortrainiertem Backbone kann das Mid-Training sehr aufwendig sein.'),element('p','π₀: über 10.000 Stunden Roboterdaten; GPU-Stunden im Paper nicht angegeben.'),element('p','OpenVLA: ca. 21.500 A100-Stunden für das Mid-Training.'));
     const check=element('section','','training-cost-check');check.hidden=true;check.append(element('span','✓','training-cost-symbol'),element('div','','training-cost-copy'));
-    check.lastChild.append(element('h2','Post-Training der Frontier-Modelle ist teilweise auch auf Prosumer-Hardware möglich.'),element('p','Beispiel NVIDIA GR00T: mit angepasster Konfiguration auf einer RTX 4090; z. B. 30 Minuten eigene Demonstrationen als Ausgangspunkt.'));
+    check.lastChild.append(element('h2','Post-Training der Frontier-Modelle ist teilweise auch auf Prosumer-Hardware möglich.'),element('p','Beispiel NVIDIA GR00T N1: mit angepasster Konfiguration auf einer RTX 4090; z. B. 30 Minuten eigene Demonstrationen als Ausgangspunkt.'));
     const simple=element('section','','training-cost-simple');simple.hidden=true;simple.append(element('span','✓','training-cost-symbol'),element('div','','training-cost-copy'));
     simple.lastChild.append(element('h2','Eine einfache Diffusion Policy lässt sich auf Consumer-Hardware trainieren.'),element('p','LeRobot-Richtwert: RTX 4090 / 3090 · etwa 2–4 Stunden für 5 Epochen mit ca. 50 Episoden.'));
     const quality=element('div','','training-axis training-axis-quality');quality.append(element('span','↑','training-axis-arrow'),element('span','Mehr Gewicht auf Qualität'));
@@ -602,20 +602,24 @@ function setAgendaStep(step){
 }
 function morphTrainingShape(specific){
   const faces=[...document.querySelectorAll('.training-pyramid-tier[data-training-index="2"] polygon')];
-  const squares=[[[203.5,15],[276,15],[276,160],[203.5,160]],[[131,15],[203.5,15],[203.5,160],[131,160]]];
+  const videoFaces=[[[210,0],[420,0],[420,236.25],[210,236.25]],[[0,0],[210,0],[210,236.25],[0,236.25]]];
   faces.forEach((face,index)=>{
     face.dataset.originalPoints??=face.getAttribute('points');
     if(face.dataset.square===String(specific))return;
     face.dataset.square=String(specific);
     cancelAnimationFrame(face.morphFrame);
     const parse=value=>value.trim().split(/\s+/).map(pair=>pair.split(',').map(Number));
-    const from=parse(face.getAttribute('points')),to=specific?squares[index]:parse(face.dataset.originalPoints);
+    const from=parse(face.getAttribute('points')),to=specific?videoFaces[index]:parse(face.dataset.originalPoints);
+    const svg=face.ownerSVGElement;
+    const viewFrom=svg.getAttribute('viewBox').split(/\s+/).map(Number);
+    const viewTo=specific?[0,0,420,236.25]:[0,0,420,380];
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const start=performance.now()+(specific?550:0);
+    const start=performance.now();
     const animate=now=>{
       if(!face.isConnected)return;
       const progress=reduced?1:Math.max(0,Math.min(1,(now-start)/1600));
       const eased=progress*progress*(3-2*progress);
+      if(index===0)svg.setAttribute('viewBox',viewFrom.map((value,i)=>value+(viewTo[i]-value)*eased).join(' '));
       face.setAttribute('points',from.map((point,i)=>point.map((value,j)=>value+(to[i][j]-value)*eased).join(',')).join(' '));
       if(progress<1)face.morphFrame=requestAnimationFrame(animate);
     };
@@ -723,9 +727,9 @@ function advance(direction) {
     const next=classicStackStep+direction;
     if(next>=-1&&next<slides[current].points.length){classicStackStep=next;render();return;}
   }
-  if(['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slides[current].title)){
+  if((slides[current].revealItems||['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slides[current].title))){
     const next=evaluationCardStep+direction;
-    const total=slides[current].title==='Wie geht es weiter?'?slides[current].cards.reduce((sum,card)=>sum+1+(card.items?.length??0),0):slides[current].cards.length;
+    const total=slides[current].revealItems?slides[current].cards.reduce((sum,card)=>sum+1+(card.items?.length??0),0):slides[current].cards.length;
     if(next>=-1&&next<total){evaluationCardStep=next;render();return;}
   }
   if(slides[current].layout==='model-variants'){
@@ -824,7 +828,7 @@ function go(index, step = 0, start = false, immediate = false) {
   const target=Math.max(0,Math.min(slides.length-1,index));
   const fromLayout=slides[current].layout,toLayout=slides[target].layout;
   const reverseTransition=target<current;
-  const slideBetweenIntroAndCarousel=!start && ((fromLayout==='about-me'&&toLayout==='agenda')||(fromLayout==='agenda'&&toLayout==='about-me')||(fromLayout==='agenda'&&toLayout==='carousel')||(fromLayout==='carousel'&&toLayout==='agenda')||(current===3&&target===4)||(current===4&&target===3)||(fromLayout==='hierarchy'&&toLayout==='training-pyramid')||(fromLayout==='training-pyramid'&&toLayout==='hierarchy'));
+  const slideBetweenIntroAndCarousel=!start && ((Math.abs(target-current)===1&&Math.min(current,target)>=18&&Math.max(current,target)<=22)||(fromLayout==='about-me'&&toLayout==='agenda')||(fromLayout==='agenda'&&toLayout==='about-me')||(fromLayout==='agenda'&&toLayout==='carousel')||(fromLayout==='carousel'&&toLayout==='agenda')||(current===3&&target===4)||(current===4&&target===3)||(fromLayout==='hierarchy'&&toLayout==='training-pyramid')||(fromLayout==='training-pyramid'&&toLayout==='hierarchy')||(fromLayout==='training-pyramid'&&toLayout==='eval-cards'&&target===current+1)||(fromLayout==='eval-cards'&&toLayout==='training-pyramid'&&target===current-1));
   const animateIntro=slideBetweenIntroAndCarousel && typeof document.startViewTransition==='function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (index !== current) {
     const backwards=index<current && !start;
@@ -843,7 +847,7 @@ function go(index, step = 0, start = false, immediate = false) {
     worldSurveyStep=backwards&&destination.layout==='world-survey'?2:0;
     hierarchyStep=backwards&&destination.layout==='hierarchy'?destination.introPoints.length+3:0;
     classicStackStep=backwards&&destination.layout==='classic-stack'?destination.points.length-1:-1;
-    evaluationCardStep=backwards&&['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(destination.title)?(destination.title==='Wie geht es weiter?'?destination.cards.reduce((sum,card)=>sum+1+(card.items?.length??0),0):destination.cards.length)-1:-1;
+    evaluationCardStep=backwards&&(destination.revealItems||['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(destination.title))?(destination.revealItems?destination.cards.reduce((sum,card)=>sum+1+(card.items?.length??0),0):destination.cards.length)-1:-1;
     worldIntroPointsVisible=backwards&&destination.layout==='world-survey'?destination.introPoints.length:0;
     outputStep=backwards&&destination.focusGroup==='output'?outputSteps.length-1:0;
     inputStep=backwards&&destination.scene==='ironing-wireframe'?inputSteps.length-1:0;

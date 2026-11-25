@@ -1140,8 +1140,7 @@ main#presentation.hierarchy-slide>#visual{height:clamp(340px,57vh,780px);align-s
 .training-slide .training-cost-overlay{overflow:auto}
 
 .training-pyramid{position:relative;overflow:hidden}
-.training-pyramid svg{transform-origin:47.62% 0%;transition:transform .75s cubic-bezier(.4,0,.2,1)}
-.training-specific .training-pyramid svg{transform:translateY(2%) scale(2.8)}
+.training-pyramid-wrap{transition:grid-template-columns 1.6s ease-in-out,gap 1.6s ease-in-out}
 .training-specific .training-pyramid-tier[data-training-index="2"]{opacity:1}
 .training-specific .training-pyramid-tier:not([data-training-index="2"]){opacity:0}
 .training-specific .training-pyramid-tier[data-training-index="2"] text{opacity:0}
@@ -1154,21 +1153,12 @@ main#presentation.hierarchy-slide>#visual{height:clamp(340px,57vh,780px);align-s
 .training-specific-caption{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:clamp(18px,1.5vw,26px);color:#ffb58e;background:#101b22;padding:8px;margin:0}
 @media(prefers-reduced-motion:reduce){.training-pyramid svg,.training-specific-media{transition:none}}
 
-.training-slide .training-specific .training-pyramid-wrap{grid-template-columns:0 minmax(0,1fr) 0;gap:0;height:clamp(390px,64vh,840px)}
+/* Die Spitze wächst während der Formänderung in die reguläre rechte Grafikfläche. */
+.training-slide .training-specific .training-pyramid-wrap{grid-template-columns:0 minmax(0,1fr) 0;gap:0}
 .training-specific .training-axis{overflow:hidden}
-@media(max-width:800px){.training-slide .training-specific .training-pyramid-wrap{height:390px}}
-
-/* Die Spitze öffnet sich langsam zu einer unbeschnittenen Videofläche. */
-.training-specific-media{clip-path:polygon(47.6% 0%,100% 69%,55.2% 88%,0% 70%);background:#0b1118;transition:clip-path 1.6s ease-in-out,opacity .3s ease}
-.training-specific .training-specific-media{clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%);transition:clip-path 1.6s ease-in-out .55s,opacity .3s ease .55s}
-.training-specific .training-pyramid svg{max-width:calc((clamp(390px,64vh,840px) - 70px)*1.03)}
-@media(max-width:800px){.training-specific .training-pyramid svg{max-width:330px}}
-@media(prefers-reduced-motion:reduce){.training-specific-media,.training-specific .training-specific-media{transition:none}}
-
-/* Erst die echten SVG-Flächen umformen, anschließend das Video zeigen. */
 .training-specific-media{clip-path:none;transition:opacity .25s ease}
-.training-specific .training-specific-media{clip-path:none;transition:opacity .35s ease 2.15s}
-@media(prefers-reduced-motion:reduce){.training-specific .training-specific-media{transition:none}}
+.training-specific .training-specific-media{clip-path:none;transition:opacity .35s ease 1.6s}
+@media(prefers-reduced-motion:reduce){.training-pyramid-wrap,.training-specific .training-specific-media{transition:none}}
 
 /* Aufwandshinweise lassen die gesamte Folie dahinter zurücktreten. */
 .training-slide:has(.training-cost-overlay:not([hidden])) #copy > :not(.training-layout),
@@ -1195,3 +1185,10 @@ main#presentation .training-specific-copy li{
   padding:0 0 0 1em;
 }
 .training-specific-copy li+li{margin-top:clamp(14px,2vh,24px)}
+
+/* Kein unsichtbarer SVG-Rand um das geöffnete Quadrat. */
+.training-specific .training-pyramid{overflow:visible}
+.training-specific .training-specific-caption{top:100%;bottom:auto;margin-top:6px}
+
+/* Platz für alle Ausblick-Punkte von Beginn an reservieren. */
+.eval-subpoint-pending{visibility:hidden}
