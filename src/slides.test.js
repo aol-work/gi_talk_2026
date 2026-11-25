@@ -22,7 +22,9 @@ test('reasons lead to the model and its I/O breakdown; goals belong to input', a
   assert.equal(slides[reasons+1].title,'Anforderungen');
   assert.equal(slides[reasons+2].title,'KI-Modell');
   assert.equal(slides[reasons+3].title,'Architektur');
-  assert.equal(slides[reasons+4].layout,'world-survey');
+  assert.equal(slides[reasons+4].layout,'hierarchy');
+  assert.ok(!slides.some(slide=>slide.layout==='world-survey'));
+  assert.ok(slides[reasons+3].sources.some(([,url])=>url.includes('dreamzero')));
   assert.ok(!slides.some(slide=>['policy-survey','vla-survey'].includes(slide.layout)));
   assert.ok(slides[reasons+3].sources.some(([,url])=>url.includes('pi0.pdf')));
   assert.equal(interfaceTour[1].focusSection,'state');

@@ -21,6 +21,8 @@ export function createScene(canvas) {
   scene.add(grid);
   const mint = 0xa0f0cf, orange = 0xff9b69, pale = 0xd9e5e9;
   let tick = () => {};
+  let hierarchyPlaying=false,hierarchyStart=null;
+  function setHierarchyPlayback(playing){if(playing!==hierarchyPlaying)hierarchyStart=null;hierarchyPlaying=playing;}
   const sensorCamera = new THREE.PerspectiveCamera(58, 1, .1, 100);
   let showProjection = false;
   let currentKind, sensors = [], cameraLabels = [], depthPoints, ioBoxes = [];
@@ -273,7 +275,7 @@ export function createScene(canvas) {
     }
     if(inputViewTarget){inputViewTarget.dispose();inputViewTarget=undefined;}
     inputCameraIndex=-1;
-    currentKind = kind; showProjection = false;
+    currentKind = kind; showProjection = false; hierarchyStart=null;
     camera.fov = kind === 'cameras' ? (camera.aspect < 1.15 ? 70 : 50) : 36;
     camera.updateProjectionMatrix();
     if(goalPreview){goalPreview.scene.traverse(object=>{object.geometry?.dispose();if(Array.isArray(object.material))object.material.forEach(m=>m.dispose());else object.material?.dispose();});goalPreview.target.dispose();goalPreview=undefined;}
@@ -444,7 +446,7 @@ export function createScene(canvas) {
       viewPosition.set(7,5,9);viewTarget.set(.2,.2,0);
     } else if (kind === 'shirt' || kind === 'shirt-smash' || kind === 'shirt-reasons' || kind === 'shirt-requirements' || kind==='shirt-output' || kind==='shirt-hierarchy' || kind.startsWith('shirt-intro-')) {
       const introStage=kind.startsWith('shirt-intro-')?Number(kind.at(-1)):null;
-      const updateIroning = createIroningScene(group, {introStage,smash: kind === 'shirt-smash', lookLeft:kind==='shirt-reasons', nod:kind==='shirt-requirements'||kind==='shirt-output', requirements:kind==='shirt-requirements', hierarchy:kind==='shirt-hierarchy', flow:kind==='shirt-output', laptopColor:laptopPreview?.kind==='architecture'?0xc5a0ff:0x425c66, screenTexture:['shirt-reasons','shirt-requirements','shirt-output'].includes(kind)?laptopPreview?.target.texture:null, pointingTarget:()=>{
+      const updateIroning = createIroningScene(group, {introStage,smash: kind === 'shirt-smash', lookLeft:kind==='shirt-reasons', nod:kind==='shirt-requirements'||kind==='shirt-output', requirements:kind==='shirt-requirements', hierarchy:kind==='shirt-hierarchy', flow:kind==='shirt-output', laptopColor:laptopPreview?.kind==='architecture'?0xc5a0ff:0x425c66, screenTexture:['shirt-reasons','shirt-requirements','shirt-output','shirt-hierarchy'].includes(kind)?laptopPreview?.target.texture:null, pointingTarget:()=>{
         if (!reasonsPoint) return null;
         const canvasRect=canvas.getBoundingClientRect();
         const pointRect=reasonsPoint.getBoundingClientRect();
@@ -585,13 +587,21 @@ export function createScene(canvas) {
             outputFutureJoints.children.forEach((marker,i)=>{marker.position.copy(positions[i]);marker.children[0].quaternion.copy(camera.quaternion);});
           }
         } else {
-          const phase=reduced.matches ? 0 : kind === 'shirt-requirements' ? t : kind === 'shirt-smash' ? Math.min(t - started, 7) : introStage!==null ? Math.min(t - started, 5.5) : (t - started) % (kind==='shirt-hierarchy'?8:5.5);
+          const phase=reduced.matches ? 0 : kind==='shirt-hierarchy' ? (hierarchyPlaying?(t-(hierarchyStart??=t))%8:0) : kind === 'shirt-requirements' ? t : kind === 'shirt-smash' ? Math.min(t - started, 7) : introStage!==null ? Math.min(t - started, 5.5) : (t - started) % (kind==='shirt-hierarchy'?8:5.5);
           updateIroning(phase);
           if(introStage!==null) updateIroning.setIronSmokeTime(reduced.matches ? 0 : t-started);
           if(kind==='shirt-hierarchy'){
             const thought=canvas.parentElement?.querySelector('.hierarchy-thought');const execution=canvas.parentElement?.querySelector('.hierarchy-execution');
-            if(thought){const p=new THREE.Vector3(-3.2,-.6,1.04).project(camera);thought.style.left=`${THREE.MathUtils.clamp((p.x*.5+.5)*100,18,82)}%`;thought.style.top=`${THREE.MathUtils.clamp((-p.y*.5+.5)*100,30,85)}%`;}
-            if(execution){const step=phase<2.4?1:2;execution.textContent=`System 1 · VLA führt Schritt ${step} aus: ${step===1?'Greifen':'Bügeln'}`;}
+            const placeOverlay=(node,point,side)=>{
+              const p=point.project(camera),width=canvas.clientWidth,height=canvas.clientHeight;
+              const x=(p.x*.5+.5)*width,y=(-p.y*.5+.5)*height;
+              const left=side==='below'?x-node.offsetWidth/2:x+24;
+              const top=side==='below'?y+34:y-node.offsetHeight-85;
+              node.style.left=`${Math.max(12,Math.min(left,width-node.offsetWidth-12))}px`;
+              node.style.top=`${Math.max(12,Math.min(top,height-node.offsetHeight-12))}px`;
+            };
+            if(thought)placeOverlay(thought,new THREE.Vector3(-3.2,-1.2,1.25),'below');
+            if(execution){const step=phase<2.4?1:2;execution.textContent=`System 1 · VLA führt Schritt ${step} aus: ${step===1?'Bügeleisen greifen':'Hemd bügeln'}`;placeOverlay(execution,new THREE.Vector3(0,1.2,0),'right');}
           }
         }
       };
@@ -780,7 +790,7 @@ export function createScene(canvas) {
     tick(t);
     if(putDownTransition && ms-putDownTransition.start>=2350){const done=putDownTransition.done;putDownTransition=null;done();}
     renderer.setScissorTest(false);
-    if(laptopPreview && (laptopPreview.kind==='architecture'||['shirt-reasons','shirt-requirements','shirt-output'].includes(currentKind))) {
+    if(laptopPreview && (laptopPreview.kind==='architecture'||laptopPreview.kind==='architecture-overview'||['shirt-reasons','shirt-requirements','shirt-output','shirt-hierarchy'].includes(currentKind))) {
       renderer.setRenderTarget(laptopPreview.target);
       renderer.setClearColor(0x101b22,1);
       renderer.clear();
@@ -971,6 +981,12 @@ export function createScene(canvas) {
       laptopPreview.scene.traverse(object=>{object.geometry?.dispose();if(typeof object.userData.ownedTexture?.dispose==='function')object.userData.ownedTexture.dispose();if(Array.isArray(object.material)) object.material.forEach(m=>m.dispose());else object.material?.dispose();});
       laptopPreview.target.dispose();
     }
+    if(kind==='architecture-overview'&&stackData?.surface){
+      const texture=new THREE.CanvasTexture(stackData.surface);texture.colorSpace=THREE.SRGBColorSpace;
+      const previewScene=new THREE.Scene();const plane=new THREE.Mesh(new THREE.PlaneGeometry(2,1.23),new THREE.MeshBasicMaterial({map:texture}));plane.userData.ownedTexture=texture;previewScene.add(plane);
+      const previewCamera=new THREE.OrthographicCamera(-1,1,.615,-.615,.1,10);previewCamera.position.z=2;
+      laptopPreview={kind,scene:previewScene,camera:previewCamera,target:new THREE.WebGLRenderTarget(1560,960)};laptopPreview.target.texture.colorSpace=THREE.SRGBColorSpace;return;
+    }
     if(kind==='architecture'&&stackData){
       // Read the opening state from the same slide data used by the HTML slide.
       const surface=document.createElement('canvas');surface.width=975;surface.height=600;
@@ -1066,5 +1082,5 @@ export function createScene(canvas) {
     return externalCameraImage;
   }
   function setActCameras(mode){actCameras.forEach((item,index)=>item.visible=(mode==='act'&&index<3)||(mode==='diffusion'&&index===2)||(mode==='rt1'&&index===3));}
-  return {getExternalCameraImage, setSlide, setCameraFocus, setIOFocus, setReasonsPoint, setInputCamera, setInputKinematics, setInputRepresentation, setOutputMode, setActCameras, nodForRequirement, setRequirementSmoke, putDownIron, putIronDownImmediately, liftIron, zoomIntoLaptop, zoomOutOfLaptop, prepareLaptopPreview};
+  return {setHierarchyPlayback, getExternalCameraImage, setSlide, setCameraFocus, setIOFocus, setReasonsPoint, setInputCamera, setInputKinematics, setInputRepresentation, setOutputMode, setActCameras, nodForRequirement, setRequirementSmoke, putDownIron, putIronDownImmediately, liftIron, zoomIntoLaptop, zoomOutOfLaptop, prepareLaptopPreview};
 }

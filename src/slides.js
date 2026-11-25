@@ -169,7 +169,7 @@ export const slides = [
   {
     layout:'hierarchy', section:'Modelltypen', title:'Hierarchische Modelle',
     lead:'Lange Aufgaben erfordern Planung, Ausführung und Rückmeldung.',
-    introPoints:['Lange Aufgaben bleiben schwierig: Fehler erkennen, Fortschritt verfolgen und Teilaufgaben koordinieren.','System 2 plant Teilaufgaben; System 1 setzt sie in Aktionen um.'],
+    introPoints:['Lange Aufgaben bleiben schwierig.','Bei LLMs setzt man Agents ein (Loops mit Denkpausen und Tool Usage).','System 2 plant Teilaufgaben; System 1 setzt sie in Aktionen um.'],
     points:[], scene:'arm', label:'ILLUSTRATION · KEINE MODELLAUSGABE',
     notes:'Lange Aufgaben können durch Fehlerakkumulation und fehlende Fortschrittsüberwachung schwierig sein. Das Diagramm ist ein vereinfachtes Entwurfsmuster: Ein VLM plant semantische Teilaufgaben und prüft Beobachtungen; eine ausführende Policy setzt ein Teilziel in Aktionen um. System 1 und System 2 sind anschauliche Rollenbezeichnungen, keine festen Architekturklassen oder Garantien für Zuverlässigkeit. Gemini Robotics-ER 1.5 orchestriert das Gemini Robotics 1.5 VLA über Teilaufgaben und Feedback. Ein World-Action Model kann prinzipiell ebenfalls als Ausführungspolicy eingesetzt werden; dies ist keine Behauptung über Gemini Robotics 1.5. Die Hemd-Teilaufgaben sind illustrativ.',
     sources:[['Gemini Robotics 1.5 · Bericht','https://arxiv.org/abs/2510.03342']]
@@ -414,3 +414,15 @@ const vlaSlide=slides.find(slide=>slide.layout==='vla-survey');
 architectureSlide.notes+=' Nach Diffusion Policy zurück zur Übersicht, dann die VLA-Ebene. RT-2 und π₀ öffnen sich jeweils aus ihren Boxen; dazwischen und danach folgt die Gesamtübersicht. '+vlaSlide.notes;
 for(const source of vlaSlide.sources)if(!architectureSlide.sources.some(([,url])=>url===source[1]))architectureSlide.sources.push(source);
 for(let i=slides.length-1;i>=0;i--)if(['policy-survey','vla-survey'].includes(slides[i].layout))slides.splice(i,1);
+
+const worldSlide=slides.find(slide=>slide.layout==='world-survey');
+architectureSlide.notes+=' Nach der World-Action-Models-Ebene wächst die rechte Box; darin erscheint das Diagramm zu Video Prediction Policy. '+worldSlide.notes;
+for(const source of worldSlide.sources)if(!architectureSlide.sources.some(([,url])=>url===source[1]))architectureSlide.sources.push(source);
+
+slides.splice(slides.indexOf(worldSlide),1);
+
+const hierarchySlide=slides.find(slide=>slide.layout==='hierarchy');
+const hierarchyExample=slides.find(slide=>slide.layout==='hierarchy-example');
+hierarchySlide.scene='shirt-hierarchy';
+hierarchySlide.notes+=' Die Roboterszene bleibt zunächst in der Startpose. Erst der letzte Schritt startet das animierte Beispiel. '+hierarchyExample.notes;
+slides.splice(slides.indexOf(hierarchyExample),1);

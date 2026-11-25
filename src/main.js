@@ -1,3 +1,4 @@
+import { createSlidePreview } from './slide-preview.js';
 import { mountArchitecture } from './architecture.js';
 import { syncPresentationMode } from './presentation-mode.js';
 import { mountLocalDemo } from './local-demo.js';
@@ -84,7 +85,7 @@ function render() {
   $('presentation').classList.toggle('policy-survey-slide', ['policy-survey','vla-survey','world-survey'].includes(slide.layout));
   $('presentation').classList.toggle('eval-cards-slide', ['eval-cards','eval-leaderboard','eval-comparison'].includes(slide.layout));
   $('presentation').classList.toggle('hierarchy-slide', slide.layout==='hierarchy');
-  $('presentation').classList.toggle('hierarchy-example-slide', slide.layout==='hierarchy-example');
+  $('presentation').classList.toggle('hierarchy-example-slide', slide.layout==='hierarchy-example'||(slide.layout==='hierarchy'&&hierarchyStep===slide.introPoints.length+3));
   $('presentation').classList.toggle('try-it-slide', slide.layout==='try-it');
   $('presentation').classList.toggle('closing-slide', !!slide.linkedinQr);
   $('presentation').classList.toggle('about-me-slide', slide.layout==='about-me');
@@ -246,21 +247,22 @@ function render() {
     content.push(cards);
   }
   if (slide.layout === 'hierarchy') {
-    const list=element('ul','','vla-intro-points');slide.introPoints.forEach((point,index)=>{const item=element('li',point);if(hierarchyStep===0||hierarchyStep>=3||index>=hierarchyStep){item.style.visibility='hidden';item.setAttribute('aria-hidden','true');}list.append(item);});content.push(list);
-    const diagram=element('div','','policy-survey-diagram');
+    const diagramStep=slide.introPoints.length+1,exampleStep=diagramStep+1;
+    const list=element('ul','','vla-intro-points');slide.introPoints.forEach((point,index)=>{const item=element('li',point);if(hierarchyStep===0||index>=hierarchyStep){item.style.visibility='hidden';item.setAttribute('aria-hidden','true');}list.append(item);});content.push(list);
+    const diagram=element('div','','policy-survey-diagram hierarchy-flow');
     const input=element('section','','survey-column survey-input');input.append(element('h2','Eingabe'),element('p','📷 Beobachtung','hierarchy-io'),element('p','◬ Auftrag','hierarchy-io'));
     const model=element('section','','survey-model');
-    if(hierarchyStep<3)model.append(element('h2','Modell'),element('div','?','survey-question'));
-    if(hierarchyStep>=3){
-      model.append(element('h2',hierarchyStep===4?'Gemini Robotics 1.5':'Hierarchisches Modell'));
+    if(hierarchyStep>=diagramStep){
+      model.append(element('h2',hierarchyStep>=exampleStep?'Gemini Robotics 1.5':'Hierarchisches Modell'));
       const blocks=element('div','','architecture-blocks');
-      const planner=element('div','','architecture-block');planner.append(element('strong','System 2 · VLM-Planer'),element('div',hierarchyStep===4?'Gemini Robotics-ER 1.5':'Ziel verstehen · Teilaufgaben planen','hierarchy-block-detail'));
+      const planner=element('div','','architecture-block hierarchy-planner');planner.append(element('strong','System 2 · VLM-Planer'),element('div',hierarchyStep>=exampleStep?'Gemini Robotics-ER 1.5':'Ziel verstehen · Teilaufgaben planen','hierarchy-block-detail'));
       const bridge=element('div','','hierarchy-bridge');bridge.append(element('span','↓ Teilziel'),element('span','↑ Beobachtung und Ergebnis'));
-      const executor=element('div','','architecture-block');executor.append(element('strong','System 1 · ausführende Policy'),element('div',hierarchyStep===4?'Gemini Robotics 1.5 · VLA':'VLA oder World-Action Model','hierarchy-block-detail'));
+      const executor=element('div','','architecture-block hierarchy-executor');executor.append(element('strong','System 1 · ausführende Policy'),element('div',hierarchyStep>=exampleStep?'Gemini Robotics 1.5 · VLA':'VLA oder World-Action Model','hierarchy-block-detail'));
       blocks.append(planner,bridge,executor);model.append(blocks,element('p','Beispiel: Hemd greifen → ausrichten → bügeln','hierarchy-example'));
     }
     const output=element('section','','survey-column survey-output');output.append(element('h2','Ausgabe'),element('p','⇢ Aktionen','hierarchy-io'));
-    diagram.append(input,element('span','→','survey-arrow'),model,element('span','→','survey-arrow'),output);
+    diagram.append(input,element('span','→','survey-arrow hierarchy-input-arrow'),model,element('span','→','survey-arrow hierarchy-output-arrow'),output);
+    diagram.hidden=hierarchyStep<diagramStep;
     content.push(diagram);
   }
   if(slide.layout==='about-me') {
@@ -506,6 +508,7 @@ function render() {
   [...$('slide-grid').children].forEach((button,i)=>button.setAttribute('aria-current',String(i===current)));
   if(['Gründe','Anforderungen'].includes(slide.title)) scene?.prepareLaptopPreview(slides.find(s=>s.title==='KI-Modell').scene);
   if(slide.title==='KI-Modell') scene?.prepareLaptopPreview('architecture',0,slides[current+1]);
+  scene?.setHierarchyPlayback(slide.layout==='hierarchy'&&hierarchyStep===slide.introPoints.length+3);
   scene?.setSlide(slide.scene==='shirt'?`shirt-intro-${ironingIntroStep}`:slide.scene);
   if(slide.scene==='classic-conveyor') {
     const log=element('section','','conveyor-log');
@@ -522,7 +525,7 @@ function render() {
     const video=document.createElement('video');video.className='try-it-video';video.src='/assets/finetune_gr00t.mp4';video.controls=true;video.muted=true;video.loop=true;video.playsInline=true;video.preload='auto';video.autoplay=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;video.setAttribute('aria-label','Video zum Fine-Tuning von GR00T');
     $('visual').append(video);
   }
-  if(slide.layout==='hierarchy-example') {
+  if(slide.layout==='hierarchy-example'||(slide.layout==='hierarchy'&&hierarchyStep===slide.introPoints.length+3)) {
     const thought=element('div','','hierarchy-thought');
     thought.append(element('strong','System 2 · Plan am Computer'),element('div','1  Bügeleisen greifen'),element('div','2  Hemd bügeln'));
     const execution=element('div','System 1 · VLA führt Schritt 1 aus','hierarchy-execution');
@@ -584,7 +587,23 @@ function setAgendaStep(step){
 }
 function updateTrainingStep(){document.querySelectorAll('[data-training-index]').forEach(node=>{const index=Number(node.dataset.trainingIndex);node.classList.toggle('training-pending',index>trainingStep);node.classList.toggle('training-active',index===trainingStep);node.classList.toggle('training-dimmed',index<trainingStep);node.setAttribute('aria-hidden',String(index>trainingStep));});const overlay=document.querySelector('.training-cost-overlay');if(overlay){overlay.hidden=trainingStep<3;overlay.querySelector('.training-cost-check').hidden=trainingStep<4;overlay.querySelector('.training-cost-simple').hidden=trainingStep<5;}}
 function advance(direction) {
+  if(transitioningToModel) return;
   if(architecture?.advance(direction))return;
+  if(direction>0&&slides[current].layout==='architecture'&&slides[current+1]?.layout==='hierarchy'&&scene){
+    const preview=createSlidePreview($('copy'));
+    scene.prepareLaptopPreview('architecture-overview',0,{surface:preview});
+    transitioningToModel=true;
+    go(current+1);
+    const visual=$('visual'),bounds=visual.getBoundingClientRect();
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const animation=!reduced?visual.animate([
+      {position:'fixed',left:'0px',top:'0px',width:`${innerWidth}px`,height:`${innerHeight}px`,zIndex:20},
+      {position:'fixed',left:`${bounds.left}px`,top:`${bounds.top}px`,width:`${bounds.width}px`,height:`${bounds.height}px`,zIndex:20}
+    ],{duration:850,easing:'ease-in-out'}):null;
+    scene.zoomOutOfLaptop(()=>{animation?.cancel();transitioningToModel=false;});
+    return;
+  }
+
   if(slides[current].layout==='agenda-recap'){
     const next=recapStep+direction;
     if(next>=0&&next<=slides[current].agenda.length+1){recapStep=next;render();return;}
@@ -624,7 +643,7 @@ function advance(direction) {
   }
   if(slides[current].layout==='hierarchy'){
     const next=hierarchyStep+direction;
-    if(next>=0&&next<=4){hierarchyStep=next;render();return;}
+    if(next>=0&&next<=slides[current].introPoints.length+3){hierarchyStep=next;render();return;}
   }
   if(slides[current].layout==='classic-stack'){
     const next=classicStackStep+direction;
@@ -748,7 +767,7 @@ function go(index, step = 0, start = false) {
     vlaSurveyStep=backwards&&destination.layout==='vla-survey'?2:0;
     vlaIntroPointsVisible=backwards&&destination.layout==='vla-survey'?destination.introPoints.length:0;
     worldSurveyStep=backwards&&destination.layout==='world-survey'?2:0;
-    hierarchyStep=backwards&&destination.layout==='hierarchy'?4:0;
+    hierarchyStep=backwards&&destination.layout==='hierarchy'?destination.introPoints.length+3:0;
     classicStackStep=backwards&&destination.layout==='classic-stack'?destination.points.length-1:-1;
     evaluationCardStep=backwards&&['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(destination.title)?(destination.title==='Wie geht es weiter?'?destination.cards.reduce((sum,card)=>sum+1+(card.items?.length??0),0):destination.cards.length)-1:-1;
     worldIntroPointsVisible=backwards&&destination.layout==='world-survey'?destination.introPoints.length:0;

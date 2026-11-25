@@ -23,7 +23,7 @@ test('architecture steps show overview before zoom, restore it backwards, and re
   const observation=node(),sequence=node(),output=node();
   const textCondition=node(),robotCondition=node();
   const elements={'.architecture-diffusion-thumbnail':slot,'.architecture-optional-text':node(),'.architecture-projection':node(),'.architecture-conditioning-label':node(),'.architecture-denoiser-label':node(),'.architecture-diffusion-step':node(),'.architecture-matrix-surface':matrix,'.architecture-matrix-noise':noise,'.architecture-text-conditioning':textCondition,'.architecture-robot-conditioning':robotCondition,'.architecture-diffusion-kind':node(),'.architecture-ntp-thumbnail':slot,'.architecture-observation':observation,'.architecture-sequence':sequence,'.architecture-token-output':output,'.architecture-attention-lines':node(),'.architecture-overview-card':{getBoundingClientRect:()=>({left:0,top:150,width:400,height:450}),nextElementSibling:{getBoundingClientRect:()=>({bottom:600})}},'.architecture-input-vectors':inputVectors,'.architecture-output-vectors':outputVectors,'.architecture-root':node(),'.architecture-overview':overview,'.architecture-tree':tree,'.architecture-matrix':matrix,'.architecture-denoising-image > canvas':canvas,'.architecture-noise-preview canvas':canvas,'.architecture-phase':{},'.architecture-laptop-screen':{getBoundingClientRect:()=>({left:0,top:0,width:200,height:100})}};
-  for(const selector of ['.architecture-task-rt2-detail','.architecture-task-pi0-detail','.architecture-world-layer','.architecture-vlm-layer','.architecture-task-links','.architecture-task-cards','.architecture-task-stage','.architecture-task-map','.architecture-task-act-detail','.architecture-task-dp-detail'])elements[selector]=node();
+  for(const selector of ['.architecture-task-rt2-detail','.architecture-task-pi0-detail','.architecture-world-model-title','.architecture-world-backbone','.architecture-world-action','.architecture-world-input p','.architecture-world-output p','.architecture-world-caption','.architecture-task-world-detail','.architecture-world-layer','.architecture-vlm-layer','.architecture-task-links','.architecture-task-cards','.architecture-task-stage','.architecture-task-map','.architecture-task-act-detail','.architecture-task-dp-detail'])elements[selector]=node();
   for(const selector of ['.architecture-task-act-preview','.architecture-task-dp-preview','.architecture-task-dp-detail .architecture-task-full-body'])elements[selector]={clientWidth:350,clientHeight:200,firstElementChild:{style:{}},replaceChildren(child){this.firstElementChild=child;}};
   const classes=new Map();
   const host={removeAttribute(){},style:{setProperty(){}},classList:{toggle:(name,on)=>classes.set(name,on)},querySelector:selector=>elements[selector],querySelectorAll:selector=>selector==='[data-intro]'?intro:selector==='[data-reveal]'?reveals:selector==='.architecture-matrix td'?[matrixCell]:[]};
@@ -170,10 +170,21 @@ test('architecture steps show overview before zoom, restore it backwards, and re
     assert.equal(presentation.advance(1),true);
     assert.equal(elements['.architecture-world-layer'].hidden,false);
     assert.equal(overview.hidden,false);
+    assert.equal(presentation.advance(1),true);
+    assert.equal(elements['.architecture-task-world-detail'].hidden,false);
+    assert.equal(overview.hidden,true);
+    assert.equal(presentation.advance(1),true);
+    assert.equal(elements['.architecture-world-model-title'].textContent,'DreamZero');
+    assert.equal(elements['.architecture-task-world-detail'].hidden,false);
+    assert.equal(classes.get('architecture-dreamzero'),true);
+    assert.equal(presentation.advance(1),true);
+    assert.equal(overview.hidden,false);
+    assert.equal(elements['.architecture-task-world-detail'].hidden,true);
+    assert.equal(elements['.architecture-world-layer'].hidden,false);
     assert.equal(presentation.advance(1),false);
     const generatedVectors=outputVectors.innerHTML;
     assert.match(generatedVectors,/illustrative Zufallswerte/);
-    for(let step=40;step>0;step--)assert.equal(presentation.advance(-1),true);
+    for(let step=43;step>0;step--)assert.equal(presentation.advance(-1),true);
     assert.equal(presentation.advance(-1),false);
     assert.equal(canvas.hidden,false);
     assert.equal(matrix.hidden,true);
@@ -188,7 +199,7 @@ test('architecture steps show overview before zoom, restore it backwards, and re
     assert.equal(backwards.advance(1),false);
     assert.equal(classes.get('architecture-diffusion-focus'),true);
     assert.equal(matrix.hidden,false);
-    for(let step=40;step>0;step--){
+    for(let step=43;step>0;step--){
       assert.equal(backwards.advance(-1),true);
       if(step-1===22){
         assert.equal(overview.hidden,false);

@@ -1042,3 +1042,82 @@ main.architecture-slide:has(.architecture-task-focused){align-content:start;alig
 .architecture-host article.architecture-ntp-detail,
 .architecture-host article.architecture-diffusion-detail,
 .architecture-split-ghost{border:4px double var(--architecture-border)}
+
+.architecture-task-world-detail{min-height:max(560px,62svh)}
+.architecture-task-world-detail>h2{margin-bottom:28px}
+.architecture-task-world-detail .architecture-task-full-body{height:auto;overflow:visible}
+.architecture-task-world-detail>.architecture-world-model-title{margin-bottom:28px}
+
+.architecture-world-diagram{grid-template-rows:auto 28px auto auto;row-gap:8px}
+.architecture-world-input{grid-column:1;grid-row:1}
+.architecture-world-input-arrow{grid-column:2;grid-row:1}
+.architecture-world-backbone{grid-column:3;grid-row:1}
+.architecture-world-down{grid-column:3;grid-row:2}
+.architecture-world-generation{grid-column:3;grid-row:3;display:flex;flex-direction:column;gap:8px;transition:gap .85s ease}
+.architecture-world-output-arrow{grid-column:4;grid-row:3}
+.architecture-world-output{grid-column:5;grid-row:3}
+.architecture-world-caption{grid-column:3;grid-row:4}
+.architecture-world-future{max-height:160px;overflow:hidden;transition:max-height .85s ease,padding .85s ease,opacity .85s ease,border-width .85s ease}
+.architecture-world-between{max-height:40px;overflow:hidden;transition:max-height .85s ease,opacity .85s ease}
+.architecture-dreamzero .architecture-world-generation{gap:0}
+.architecture-dreamzero .architecture-world-future{max-height:0;padding-top:0;padding-bottom:0;border-width:0;opacity:0}
+.architecture-dreamzero .architecture-world-between{max-height:0;opacity:0}
+@media(max-width:800px){.architecture-world-diagram{grid-template-rows:none}.architecture-world-diagram>*{grid-column:1;grid-row:auto}.architecture-world-diagram>.architecture-world-down{transform:none}}
+
+/* Der Ausgabepfeil liegt auf derselben Zeile wie der Aktionsgenerator. */
+@media(min-width:801px){
+  .architecture-world-diagram{grid-template-rows:auto 28px auto auto auto auto}
+  .architecture-world-generation{display:contents}
+  .architecture-world-future{grid-column:3;grid-row:3}
+  .architecture-world-between{grid-column:3;grid-row:4}
+  .architecture-world-action{grid-column:3;grid-row:5}
+  .architecture-world-output-arrow{grid-column:4;grid-row:5}
+  .architecture-world-output{grid-column:5;grid-row:5}
+  .architecture-world-caption{grid-column:3;grid-row:6}
+}
+
+/* Durchgehende Verbinder statt kurzer Schriftzeichen. */
+.architecture-world-input-arrow,.architecture-world-output-arrow,.architecture-world-down,.architecture-world-between{position:relative;display:block;color:var(--architecture-accent)}
+.architecture-world-input-arrow,.architecture-world-output-arrow{width:calc(100% + 36px);height:16px;margin:0 -18px}
+.architecture-world-input-arrow::before,.architecture-world-output-arrow::before{content:"";position:absolute;left:0;right:2px;top:50%;border-top:2px solid currentColor}
+.architecture-world-input-arrow::after,.architecture-world-output-arrow::after{content:"";position:absolute;right:2px;top:calc(50% - 5px);width:9px;height:9px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
+.architecture-world-down,.architecture-world-between{height:44px;max-height:44px;margin:-8px 0;overflow:visible}
+.architecture-world-down::before,.architecture-world-between::before{content:"";position:absolute;left:50%;top:0;bottom:2px;border-left:2px solid currentColor}
+.architecture-world-down::after,.architecture-world-between::after{content:"";position:absolute;left:calc(50% - 4px);bottom:2px;width:9px;height:9px;border-bottom:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
+.architecture-world-backbone,.architecture-world-action{align-self:stretch;display:flex;align-items:center;justify-content:center}
+.architecture-dreamzero .architecture-world-between{height:0;max-height:0;opacity:0}
+@media(max-width:800px){.architecture-world-input-arrow,.architecture-world-output-arrow{width:44px;margin:8px auto}.architecture-world-down,.architecture-world-between{margin:0}}
+
+.hierarchy-slide h1{color:#e8eeed}
+main#presentation.hierarchy-slide .vla-intro-points li{font-size:clamp(18px,1.5vw,26px)}
+
+/* Gemeinsame Zeilen verbinden die Eingabe mit System 2 und die Ausgabe mit System 1. */
+.hierarchy-flow{grid-template-rows:auto auto auto auto auto}
+.hierarchy-flow>.survey-model{grid-column:3;grid-row:1/6;display:grid;grid-template-rows:subgrid;align-items:center;justify-items:stretch}
+.hierarchy-flow>.survey-model>h2{grid-row:1}
+.hierarchy-flow .architecture-blocks{display:contents}
+.hierarchy-flow .hierarchy-planner{grid-row:2}
+.hierarchy-flow .hierarchy-bridge{grid-row:3}
+.hierarchy-flow .hierarchy-executor{grid-row:4}
+.hierarchy-flow .hierarchy-example{grid-row:5}
+.hierarchy-flow>.survey-input{grid-column:1;grid-row:2}
+.hierarchy-flow>.hierarchy-input-arrow{grid-column:2;grid-row:2}
+.hierarchy-flow>.hierarchy-output-arrow{grid-column:4;grid-row:4}
+.hierarchy-flow>.survey-output{grid-column:5;grid-row:4}
+@media(max-width:800px){
+  .hierarchy-flow{grid-template-columns:minmax(0,1fr) 24px minmax(0,1.7fr) 24px minmax(0,1fr)}
+  .hierarchy-flow>.survey-arrow{transform:none;font-size:24px}
+  .hierarchy-flow>.survey-model{padding:8px}
+}
+
+main#presentation.hierarchy-slide{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1vw}
+main#presentation.hierarchy-slide>#visual{height:clamp(340px,57vh,780px);align-self:center}
+.hierarchy-example-slide .hierarchy-thought{transform:none;right:auto;font-size:clamp(15px,1.2vw,20px);max-width:42%}
+.hierarchy-example-slide .hierarchy-thought::after{left:auto;right:-7px;top:50%;bottom:auto;transform:none}
+.hierarchy-example-slide .hierarchy-execution{right:auto;bottom:auto;max-width:42%;font-size:clamp(15px,1.2vw,20px)}
+@media(max-width:800px){main#presentation.hierarchy-slide{grid-template-columns:1fr}main#presentation.hierarchy-slide>#visual{height:310px;min-height:0}.hierarchy-example-slide .hierarchy-thought,.hierarchy-example-slide .hierarchy-execution{font-size:14px}}
+
+@media(min-width:1600px){main#presentation.hierarchy-slide{gap:3vw}}
+@media(max-width:800px){main#presentation.hierarchy-slide{gap:20px}}
+
+.hierarchy-example-slide .hierarchy-thought::after{left:50%;right:auto;top:-7px;bottom:auto;transform:translateX(-50%)}

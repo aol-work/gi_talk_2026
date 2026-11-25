@@ -1,8 +1,8 @@
 export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, cameraImage=null, {startAtEnd=false}={}) {
-  let step=startAtEnd?40:0,frame,thumbnail,thumbnailSize,diffusionThumbnail,diffusionThumbnailSize,hasZoomed=false,actionDiffusion=false;
+  let step=startAtEnd?43:0,frame,thumbnail,thumbnailSize,diffusionThumbnail,diffusionThumbnailSize,hasZoomed=false,actionDiffusion=false;
   let splitAnimations=[],splitGhosts=[],collapseContents=[];
   let taskPanelsReady=false;
-  const taskViews={31:'act',33:'dp',36:'rt2',38:'pi0'};
+  const taskViews={31:'act',33:'dp',36:'rt2',38:'pi0',41:'world',42:'world'};
   const vlaDiagram=(pi)=>`<div class="architecture-vla-diagram">
     <section><h3>Eingabe</h3><p>${pi?'2–3 aktuelle Kamerabilder<br>Roboterzustand<br>Sprachanweisung':'Aktuelles Kamerabild<br>Sprachanweisung'}</p></section>
     <span aria-hidden="true">→</span><div class="architecture-vla-blocks">${(pi?['Vortrainiertes VLM · PaliGemma (3B)','Action Expert · Flow Matching','Kontinuierlicher Action-Chunk']:['Kamerabild + Sprachanweisung','Vortrainiertes VLM · z. B. PaLI-X','Transformer erzeugt Aktionstokens','Dekodierung → Aktion']).map((label,i)=>(i?'<span aria-hidden="true">↓</span>':'')+`<div class="architecture-act-block">${label}</div>`).join('')}</div>
@@ -106,13 +106,28 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
           <div class="architecture-world-description"><h3>World-Action Models</h3><ul><li>Zukünftiger Weltzustand wird vorhergesagt und daraus die Aktion abgeleitet</li><li>Weltzustand = Beobachtung, vorhergesagt durch ein Videomodell (World Model)</li></ul></div>
           <span aria-hidden="true">↓</span>
         </div>
-        <div class="architecture-task-cards"><article class="architecture-task-card architecture-world-card"><h2>VPP, DreamZero</h2></article></div>
+        <div class="architecture-task-cards"><article class="architecture-task-card architecture-world-card architecture-task-world-card"><h2>VPP, DreamZero</h2></article></div>
       </div>
     </div>
     <article class="architecture-task-card architecture-task-act-detail" hidden><h2>ACT</h2><div class="architecture-task-full-body">${actDiagram}</div></article>
     <article class="architecture-task-card architecture-task-dp-detail" hidden><h2>Diffusion Policy</h2><div class="architecture-task-full-body"></div></article>
     <article class="architecture-task-card architecture-task-rt2-detail" hidden><h2>RT-2</h2><div class="architecture-task-full-body">${vlaDiagram(false)}</div></article>
     <article class="architecture-task-card architecture-task-pi0-detail" hidden><h2>π₀</h2><div class="architecture-task-full-body">${vlaDiagram(true)}</div></article>
+    <article class="architecture-task-card architecture-task-world-detail" hidden><h2 class="architecture-world-model-title">VPP</h2><div class="architecture-task-full-body">
+      <div class="architecture-vla-diagram architecture-world-diagram">
+        <section class="architecture-world-input"><h3>Eingabe</h3><p>Kamerabilder<br>Sprachanweisung</p></section>
+        <span class="architecture-world-input-arrow" aria-hidden="true"></span>
+        <div class="architecture-act-block architecture-world-backbone">Videodiffusionsmodell</div>
+        <span class="architecture-world-down" aria-hidden="true"></span>
+        <div class="architecture-world-generation">
+          <div class="architecture-act-block architecture-world-future">Zukünftige visuelle Repräsentation</div>
+          <span class="architecture-world-between" aria-hidden="true"></span>
+          <div class="architecture-act-block architecture-world-action">Inverse Dynamics · Aktionen entrauschen</div>
+        </div>
+        <span class="architecture-world-output-arrow" aria-hidden="true"></span><section class="architecture-world-output"><h3>Ausgabe</h3><p>Action-Chunk<br>(10 zukünftige Schritte · Beispiel)</p></section>
+        <p class="architecture-world-caption">Zukunftsmerkmale leiten die Aktionsvorhersage</p>
+      </div>
+    </div></article>
   </div>`;
   host.querySelector('.architecture-root').textContent=slide.policyLabel;
   const canvas=host.querySelector('.architecture-denoising-image > canvas'),ctx=canvas.getContext('2d');
@@ -241,7 +256,7 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
     host.classList.toggle('architecture-image-tokenized',robotMode&&detailStep>=12);
     root.style.visibility=step===0?'visible':'hidden';
     root.setAttribute('aria-hidden',String(step!==0));
-    const taskOverview=(step>=28&&step<=30)||step===32||step===34||step===35||step===37||step>=39;
+    const taskOverview=(step>=28&&step<=30)||step===32||step===34||step===35||step===37||step===39||step===40||step===43;
     const recap=step===27||taskOverview;
     overview.hidden=step>3&&step!==22&&!recap;
     tree.hidden=step<=3||step===22||step>=27;
@@ -257,7 +272,15 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
       node.style.visibility=visible?'visible':'hidden';
       node.setAttribute('aria-hidden',String(!visible));
     }
-    for(const [detailStep,kind] of Object.entries(taskViews))host.querySelector(`.architecture-task-${kind}-detail`).hidden=step!==Number(detailStep);
+    for(const kind of new Set(Object.values(taskViews)))host.querySelector(`.architecture-task-${kind}-detail`).hidden=taskViews[step]!==kind;
+    const dream=step>=42;
+    host.classList.toggle('architecture-dreamzero',dream);
+    host.querySelector('.architecture-world-model-title').textContent=dream?'DreamZero':'VPP';
+    host.querySelector('.architecture-world-backbone').textContent=dream?'Vortrainiertes Videomodell · Wan 2.1':'Videodiffusionsmodell';
+    host.querySelector('.architecture-world-action').textContent=dream?'Video + Aktionen gemeinsam entrauschen ↻':'Inverse Dynamics · Aktionen entrauschen';
+    host.querySelector('.architecture-world-input p').innerHTML=dream?'Bilder und Verlauf<br>Roboterzustand<br>Sprachanweisung':'Kamerabilder<br>Sprachanweisung';
+    host.querySelector('.architecture-world-output p').innerHTML=dream?'Zukünftiges Video + Action-Chunk<br>48 Aktionsschritte · Beispiel':'Action-Chunk<br>(10 zukünftige Schritte · Beispiel)';
+    host.querySelector('.architecture-world-caption').textContent=dream?'Gemeinsame Vorhersage von Weltzustand und Aktionen':'Zukunftsmerkmale leiten die Aktionsvorhersage';
     host.classList.toggle('architecture-task-overview',taskOverview);
     for(const selector of ['.architecture-ntp-thumbnail','.architecture-diffusion-thumbnail']){
       host.querySelector(selector).hidden=step>=28;
@@ -362,7 +385,7 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
     layout,
     advance(direction){
       const next=step+direction;
-      if(next<0||next>40)return false;
+      if(next<0||next>43)return false;
       clearSplit();
       const collapsing=step===27&&next===28&&!reduced?[...overview.querySelectorAll('section')].map(card=>({
         card,height:card.getBoundingClientRect().height,
@@ -378,8 +401,8 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
       const closingHeading=closingPanel?.querySelector('h2').getBoundingClientRect();
       let taskOrigin,taskGhost,taskSelector,taskHeading,taskBackdropBottom=0;
       const taskBackdrops=[];
-      if(taskViews[next]&&!reduced){
-        const previous=step;step=next>=36?35:30;update();fitTaskPanels();
+      if(taskViews[next]&&taskViews[next]!==taskViews[step]&&!reduced){
+        const previous=step;step=next>=41?40:next>=36?35:30;update();fitTaskPanels();
         taskSelector=taskViews[next];
         const card=host.querySelector(`.architecture-task-${taskSelector}-card`);
         taskOrigin=card.getBoundingClientRect();taskGhost=snapshot(card);taskHeading=card.querySelector('h2').getBoundingClientRect();
@@ -492,7 +515,7 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
       }
       if(taskGhost){
         const target=host.querySelector(`.architecture-task-${taskSelector}-detail`);
-        if(taskSelector==='rt2'||taskSelector==='pi0'){
+        if(taskSelector==='rt2'||taskSelector==='pi0'||taskSelector==='world'){
           const bottom=Math.max(taskBackdropBottom,taskOrigin.bottom)+40;
           target.style.minHeight=`${Math.max(560,bottom-target.getBoundingClientRect().top)}px`;
           // Growing the panel can move the grid's vertical origin. Measure the
