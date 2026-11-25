@@ -1474,3 +1474,16 @@ main#presentation.local-demo-slide .demo-caveat li{font-size:clamp(18px,1.5vw,26
   .model-slide:not(.io-middleware) .io-equation>.output,
   .model-slide:not(.io-middleware) .interface-output{position:relative;left:1vw}
 }
+
+/* Folie 15: kompakte Aussagen und separat ausgerichtete Evidenzboxen. */
+.takeaway-slide .eval-cards{grid-template-rows:auto auto;row-gap:14px;margin-top:18px}
+.takeaway-column{display:grid;grid-template-rows:subgrid;grid-row:span 2;min-width:0;gap:14px}
+.takeaway-slide .eval-card{padding:clamp(12px,1.2vw,18px);gap:8px}
+.takeaway-slide .eval-text{min-height:0}
+.takeaway-evidence{min-height:190px;background:#152624}
+.takeaway-formula{font-size:clamp(26px,2.4vw,38px);line-height:1.2;font-weight:650;color:#ffb58e;margin:4px 0}
+@media(max-width:800px){.takeaway-column{grid-template-rows:auto auto;grid-row:auto}.takeaway-evidence{min-height:140px}}
+
+.takeaway-slide .eval-card-active{animation:takeaway-reveal .3s ease-out both}
+@keyframes takeaway-reveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.takeaway-slide .eval-card-active{animation:none}}

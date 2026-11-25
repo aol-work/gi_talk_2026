@@ -1,3 +1,4 @@
+import { evaluationStepCount } from './evaluation-reveal.js';
 import { ioRevealStages, ioRevealState } from './io-reveal.js';
 import { createSlidePreview } from './slide-preview.js';
 import { mountArchitecture } from './architecture.js';
@@ -99,7 +100,7 @@ function render() {
   $('presentation').classList.toggle('about-me-slide', slide.layout==='about-me');
   $('presentation').classList.toggle('agenda-slide', ['agenda','agenda-recap'].includes(slide.layout));
   $('presentation').classList.toggle('training-slide', slide.layout==='training-pyramid');
-  $('presentation').classList.toggle('center-main-content',['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Wer führt die RoboArena an?','Dieselben Modelle, gleicher Test','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slide.title)||slide.revealCards||slide.revealItems||slide.layout==='local-demo');
+  $('presentation').classList.toggle('center-main-content',['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Wer führt die RoboArena an?','Dieselben Modelle, gleicher Test','Wie geht es weiter?'].includes(slide.title)||slide.revealCards||slide.revealItems||slide.layout==='local-demo');
   $('presentation').classList.toggle('classic-stack-slide', slide.layout==='classic-stack');
   $('presentation').classList.toggle('model-slide', slide.title === 'KI-Modell');
   $('presentation').classList.toggle('camera-slide', slide.scene === 'cameras');
@@ -244,10 +245,10 @@ function render() {
     const cards=element('div','',`eval-cards${slide.compactCards?' eval-cards-compact':''}`);
     let revealOffset=0;
     slide.cards.forEach((data,index)=>{
-      const start=slide.revealItems?revealOffset:index;
+      const start=slide.revealItems?revealOffset:slide.takeawayCards?index*2:index;
       const end=slide.revealItems?start+(data.items?.length??0):start;
       if(slide.revealItems)revealOffset=end+1;
-      const card=element('section','','eval-card');if((slide.revealCards||slide.revealItems||['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slide.title))){card.classList.add('eval-card-selectable');card.classList.toggle('eval-card-active',evaluationCardStep>=start&&evaluationCardStep<=end);card.classList.toggle('eval-card-pending',start>evaluationCardStep);}card.append(element('h2',data.title));
+      const card=element('section','','eval-card');if((slide.revealCards||slide.revealItems||slide.takeawayCards||['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Wie geht es weiter?'].includes(slide.title))){card.classList.add('eval-card-selectable');card.classList.toggle('eval-card-active',evaluationCardStep>=start&&evaluationCardStep<=end);card.classList.toggle('eval-card-pending',start>evaluationCardStep);}card.append(element('h2',data.title));
       if(data.example)card.append(element('p',data.example,'eval-example'));
       if(data.items){const list=element('ul','','eval-subpoints');data.items.forEach((item,itemIndex)=>{const point=element('li',item);if(slide.revealItems){const pending=evaluationCardStep<start+itemIndex+1;point.classList.toggle('eval-subpoint-pending',pending);point.setAttribute('aria-hidden',String(pending));}list.append(point);});card.append(list);}
       if(data.big)card.append(element('p',data.big,'eval-big'));
@@ -261,9 +262,24 @@ function render() {
       }
 
       if(data.bars){const chart=element('div','','eval-bars');data.bars.forEach(([label,value])=>{const row=element('div','','eval-bar-row');const caption=element('div','','eval-bar-label');caption.append(element('span',label),element('strong',`${value} %`));const track=element('div','','eval-bar-track');const fill=element('div','','eval-bar-fill');fill.style.width=`${value}%`;track.append(fill);row.append(caption,track);chart.append(row);});card.append(chart);}
-      if(data.mediaSpace&&!data.video&&!data.bars){const space=element('div','','eval-media-space');space.setAttribute('aria-hidden','true');card.append(space);}
+      if(data.mediaSpace&&!slide.takeawayCards&&!data.video&&!data.bars){const space=element('div','','eval-media-space');space.setAttribute('aria-hidden','true');card.append(space);}
       if(data.detail)card.append(element('p',data.detail,'eval-detail'));
-      cards.append(card);
+      if(slide.takeawayCards){
+        const column=element('div','','takeaway-column');
+        const evidence=element('section','','eval-card takeaway-evidence');
+        evidence.setAttribute('aria-label',`Evidenz zu ${data.title}`);
+        card.setAttribute('aria-hidden',String(evaluationCardStep<start));
+        evidence.classList.add('eval-card-selectable');
+        evidence.classList.toggle('eval-card-active',evaluationCardStep===start+1);
+        evidence.classList.toggle('eval-card-pending',evaluationCardStep<start+1);
+        evidence.setAttribute('aria-hidden',String(evaluationCardStep<start+1));
+        if(data.evidence){
+          evidence.append(element('p',data.evidence.assumption,'eval-text'));
+          evidence.append(element('p',data.evidence.formula,'takeaway-formula'));
+          evidence.append(element('p',data.evidence.result,'eval-text'));
+        }
+        column.append(card,evidence);cards.append(column);
+      } else cards.append(card);
     });
     content.push(cards);
   }
@@ -760,9 +776,9 @@ function advance(direction) {
     const next=classicStackStep+direction;
     if(next>=-1&&next<slides[current].points.length){classicStackStep=next;render();return;}
   }
-  if((slides[current].revealCards||slides[current].revealItems||['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slides[current].title))){
+  if((slides[current].revealCards||slides[current].revealItems||slides[current].takeawayCards||['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Wie geht es weiter?'].includes(slides[current].title))){
     const next=evaluationCardStep+direction;
-    const total=slides[current].revealItems?slides[current].cards.reduce((sum,card)=>sum+1+(card.items?.length??0),0):slides[current].cards.length;
+    const total=evaluationStepCount(slides[current]);
     if(next>=-1&&next<total){evaluationCardStep=next;render();return;}
   }
   if(slides[current].layout==='model-variants'){
@@ -881,7 +897,7 @@ function go(index, step = 0, start = false, immediate = false) {
     worldSurveyStep=backwards&&destination.layout==='world-survey'?2:0;
     hierarchyStep=backwards&&destination.layout==='hierarchy'?destination.introPoints.length+3:0;
     classicStackStep=backwards&&destination.layout==='classic-stack'?destination.points.length-1:-1;
-    evaluationCardStep=backwards&&(destination.revealCards||destination.revealItems||['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(destination.title))?(destination.revealItems?destination.cards.reduce((sum,card)=>sum+1+(card.items?.length??0),0):destination.cards.length)-1:-1;
+    evaluationCardStep=backwards&&(destination.revealCards||destination.revealItems||destination.takeawayCards||['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Wie geht es weiter?'].includes(destination.title))?evaluationStepCount(destination)-1:-1;
     worldIntroPointsVisible=backwards&&destination.layout==='world-survey'?destination.introPoints.length:0;
     outputStep=backwards&&destination.focusGroup==='output'?outputSteps.length-1:0;
     inputStep=backwards&&destination.scene==='ironing-wireframe'?inputSteps.length-1:0;
