@@ -71,7 +71,7 @@ export const slides = [
   {
     "section": "Von der Lücke zum Modell",
     "title": "Anforderungen",
-    "lead": "Welche Fähigkeiten muss ein Modell für verlässliche Robotersteuerung verbinden?",
+    "lead": "Welche Fähigkeiten muss ein KI-Modell für verlässliche Robotersteuerung verbinden?",
     "points": [
       "Reaktion auf Veränderungen · Abweichungen erkennen und den nächsten Schritt anpassen.",
       "Echtzeitfähigkeit · schnell genug reagieren, während die Welt sich weiter verändert.",
@@ -91,7 +91,7 @@ export const slides = [
     "focusGroup": null,
     "focusSection": "all",
     "showAllDetails": true,
-    "lead": "Wir bauen ein Modell (Action Model), das Aktionen erzeugt auf Basis von aktuellen Zuständen und einem gewünschten Zielzustand",
+    "lead": "Wir trainieren ein Modell (Action Model), das Aktionen erzeugt auf Basis von aktuellen Zuständen und einem gewünschten Zielzustand",
     "equation": "Eingabe → Modell → Ausgabe",
     "points": [],
     "scene": "pipeline",

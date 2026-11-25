@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 // Choreographed slapstick, not a cloth or robot physics simulation.
-export function createIroningScene(root, {smash = false, lookLeft = false, nod = false, hierarchy = false, requirements = false, flow = false, introStage = null, screenTexture = null, pointingTarget = () => null} = {}) {
+export function createIroningScene(root, {smash = false, lookLeft = false, nod = false, hierarchy = false, requirements = false, flow = false, introStage = null, screenTexture = null, laptopColor = 0x425c66, pointingTarget = () => null} = {}) {
   const mint=0xa0f0cf, pale=0xd9e5e9, orange=0xff9b69;
   const mesh=(geometry,color,parent=root)=>{
     const object=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color,roughness:.5,metalness:.15}));
@@ -44,8 +44,8 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
   const base=mesh(new THREE.CylinderGeometry(.4,.55,.24,24),pale);base.position.set(-2.6,-1.2,-.6);
   // Computer and a fixed camera remain independent of the animated board.
   const laptopParts=[];
-  laptopParts.push(box([.9,.12,.65],0x425c66,[-3.2,-1.2,1.25]));
-  laptopParts.push(box([.78,.55,.08],0x425c66,[-3.2,-.86,.97]));
+  laptopParts.push(box([.9,.12,.65],laptopColor,[-3.2,-1.2,1.25]));
+  laptopParts.push(box([.78,.55,.08],laptopColor,[-3.2,-.86,.97]));
   if(screenTexture) {
     const display=new THREE.Mesh(new THREE.PlaneGeometry(.65,.4),new THREE.MeshBasicMaterial({map:screenTexture}));
     display.position.set(-3.2,-.86,1.04);root.add(display);
@@ -80,22 +80,23 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
     return {puff,index:i,x,y:source===0?-.48:1.35,z:source===0?1.05:-.6};
   })):[];
   const spectator=new THREE.Group();root.add(spectator);
-  spectator.position.set(2.9,-1.28,-.4);spectator.scale.setScalar(.72);spectator.visible=smash;
-  box([.6,.8,.32],0x7b9ab0,[0,1.05,0],spectator);
-  for(const x of [-.16,.16]) box([.17,.65,.2],0x455866,[x,.34,0],spectator);
-  const head=mesh(new THREE.SphereGeometry(.3,20,14),0xe4b798,spectator);head.position.set(0,1.84,0);
+  spectator.position.set(introStage===3?-1.8:2.9,introStage===3?-1.45:-1.28,introStage===3?3.4:-.4);spectator.scale.setScalar(introStage===3?.9:.72);spectator.visible=smash;
+  const personBody=new THREE.Group();spectator.add(personBody);
+  box([.6,.8,.32],0x7b9ab0,[0,1.05,0],personBody);
+  for(const x of [-.16,.16]) box([.17,.65,.2],0x455866,[x,.34,0],personBody);
+  const head=mesh(new THREE.SphereGeometry(.3,20,14),0xe4b798,personBody);head.position.set(0,1.84,0);
   const questionCanvas=document.createElement('canvas');questionCanvas.width=128;questionCanvas.height=128;
   const questionContext=questionCanvas.getContext('2d');questionContext.fillStyle='#ffb58e';questionContext.font='bold 100px sans-serif';questionContext.textAlign='center';questionContext.textBaseline='middle';questionContext.fillText('?',64,65);
   const questionTexture=new THREE.CanvasTexture(questionCanvas);questionTexture.colorSpace=THREE.SRGBColorSpace;
-  const spectatorQuestion=new THREE.Sprite(new THREE.SpriteMaterial({map:questionTexture,transparent:true,depthWrite:false}));spectatorQuestion.userData.ownedTexture=questionTexture;spectatorQuestion.position.set(0,2.5,0);spectatorQuestion.scale.set(.65,.65,1);spectatorQuestion.visible=false;spectator.add(spectatorQuestion);
-  const glasses=new THREE.Group();glasses.position.set(0,1.87,.27);spectator.add(glasses);
+  const spectatorQuestion=new THREE.Sprite(new THREE.SpriteMaterial({map:questionTexture,transparent:true,depthWrite:false}));spectatorQuestion.userData.ownedTexture=questionTexture;spectatorQuestion.position.set(0,2.5,0);spectatorQuestion.scale.set(.65,.65,1);spectatorQuestion.visible=false;personBody.add(spectatorQuestion);
+  const glasses=new THREE.Group();glasses.position.set(0,1.87,.27);personBody.add(glasses);
   for(const x of [-.13,.13]) {
     const rim=mesh(new THREE.TorusGeometry(.105,.014,8,20),0x1b3038,glasses);rim.position.x=x;
   }
   box([.08,.025,.02],0x1b3038,[0,0,0],glasses);
   function limb(a,b,width,color) {
     const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),delta=end.clone().sub(start);
-    const segment=mesh(new THREE.CylinderGeometry(width,width,delta.length(),12),color,spectator);
+    const segment=mesh(new THREE.CylinderGeometry(width,width,delta.length(),12),color,personBody);
     segment.position.copy(start).lerp(end,.5);segment.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
   }
   limb([-.32,1.3,0],[-.55,.85,.02],.08,0x7b9ab0);
@@ -106,7 +107,7 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
   const humanIron=new THREE.Group();spectator.add(humanIron);
   box([.38,.12,.2],pale,[0,0,0],humanIron);
   box([.2,.1,.08],orange,[0,.11,0],humanIron);
-  const humanArm=mesh(new THREE.CylinderGeometry(.065,.08,1,12),0x7b9ab0,spectator);
+  const humanArm=mesh(new THREE.CylinderGeometry(.065,.08,1,12),0x7b9ab0,personBody);
   const notes=Array.from({length:3},(_,i)=>{
     const note=new THREE.Group();spectator.add(note);
     const head=mesh(new THREE.SphereGeometry(.075,12,8),mint,note);head.scale.set(1,.7,.55);
@@ -247,13 +248,14 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
       impacts.forEach(ray=>{ray.visible=false;});
       return;
     }
-    if(smash) {
+    if(smash || introStage===3) {
       spectator.visible=true;
-      spectatorQuestion.visible=t>=3.95;
-      const glance=smooth((t-3.7)/.5);
+      spectatorQuestion.visible=smash?t>=3.95:introStage===3&&t>=4.8;
+      const glance=smash?smooth((t-3.7)/.5):0;
       glasses.position.set(-.25*glance,1.87,.27-.15*glance);glasses.rotation.y=-1.15*glance;
-      spectator.scale.setScalar(.72);
+      spectator.scale.setScalar(introStage===3?.9:.72);
       spectator.rotation.y=-.35;
+      personBody.rotation.y=introStage===3?(1.45+Math.PI/2)*smooth((t-4)/.8):0;
       const ironX=.6+Math.sin(t*2)*.35;
       humanIron.position.set(ironX,.99,.65);
       const shoulder=new THREE.Vector3(.32,1.3,0),hand=new THREE.Vector3(ironX,1.09,.65),armDelta=hand.clone().sub(shoulder);

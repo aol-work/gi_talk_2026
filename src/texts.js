@@ -53,10 +53,10 @@ export const carouselText = {
   proof: {
     nav: 'Forschung',
     label: 'Frontier-Forschung 2026',
-    heading: 'Wissenschaft und Ingenieurswesen kommen als nächstes',
-    imageAlt: 'Artikel-Collage zu Wissenschaft und Ingenieurswesen bei OpenAI und Anthropic im Jahr 2026.',
-    credit: 'Frontier-Forschung 2026 · Forschungsberichte auf Deutsch zusammengefasst',
-    articleLabel: 'Forschungsbericht ↗',
+    heading: 'Wissenschaft, Ingenieurswesen, und "die Kreativen" kommen als nächstes',
+    imageAlt: 'Artikel-Collage zu Wissenschaft, Ingenieurswesen und Animation im Jahr 2026.',
+    credit: 'Forschung und Kreativbranche 2026 · Berichte auf Deutsch zusammengefasst',
+    articleLabel: 'Artikel ↗',
     researchLabel: 'Forschungsquelle ↗',
     articles: [
       {
@@ -67,10 +67,10 @@ export const carouselText = {
         research: 'https://leanprover-community.github.io/blog/posts/riemann-hypothesis/',
       },
       {
-        field: 'Mathematik', outlet: 'OpenAI', date: '06.10.2026',
-        headline: 'Ein Frontier-Modell liefert neue mathematische Resultate',
-        detail: 'OpenAI veröffentlicht Beweise; viele sind in Lean formalisiert.',
-        url: 'https://openai.com/index/sharing-ai-progress-in-mathematics/',
+        field: 'Animation', outlet: 'Adobe', date: '30.01.2026',
+        headline: '„Wink“: Animationsfilm mit generativer KI',
+        detail: 'Momo Wang verbindet klassische Filmarbeit mit KI für Bilder, Video und Stimmen.',
+        url: 'https://blog.adobe.com/en/publish/2026/01/30/sundance-dispatch-expanding-creative-expression-filmmaking-generative-ai',
       },
       {
         field: 'Biologie', outlet: 'Anthropic', date: '04.11.2026',
@@ -111,7 +111,7 @@ export const carouselText = {
     imageAlt: 'Singularitätsgraph neben Artikeln über Coding und rekursive Selbstverbesserung.',
     graphAlt: 'Schematische Beschleunigungskurve mit offener Zukunft hinter einer Prognosegrenze. Keine Messdaten oder Vorhersage.',
     credit: 'Hard Takeoff? · Beschleunigung ist sichtbar; eine Singularität bleibt eine offene Frage.',
-    articleLabel: 'Forschungsbericht ↗',
+    articleLabel: 'Artikel ↗',
     researchLabel: 'Forschungsquelle ↗',
     articles: [
       {

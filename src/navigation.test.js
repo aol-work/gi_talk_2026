@@ -24,7 +24,7 @@ test('navigation stays within the presentation boundaries', () => {
   assert.deepEqual(advancePresentation(0,0,-1,slides.length), {slide:0,step:0});
   assert.deepEqual(advancePresentation(slides.length-1,0,1,slides.length), {slide:slides.length-1,step:0});
 });
-test('the expanded modality tour remains traversable forward and backward', () => {
+test('the presentation remains traversable forward and backward without the detailed input slide', () => {
   const forward = [{slide:0,step:0}];
   while (forward.at(-1).slide < slides.length-1) {
     const last=forward.at(-1);
@@ -33,7 +33,7 @@ test('the expanded modality tour remains traversable forward and backward', () =
   }
   const visited=forward.map(p=>slides[p.slide]);
   assert.deepEqual(inputSteps.filter(s=>s.camera!==undefined).map(s=>s.camera),[0,1,2,3,4]);
-  assert.equal(visited.filter(s=>s.scene==='ironing-wireframe').length,1);
+  assert.equal(visited.filter(s=>s.scene==='ironing-wireframe').length,0);
   let current=forward.at(-1);
   for (const expected of forward.slice(0,-1).reverse()) {
     current=advancePresentation(current.slide,current.step,-1,slides.length);

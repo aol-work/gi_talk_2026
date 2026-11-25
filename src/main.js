@@ -1,3 +1,4 @@
+import { mountArchitecture } from './architecture.js';
 import { syncPresentationMode } from './presentation-mode.js';
 import { mountLocalDemo } from './local-demo.js';
 import { uiText, diagramText } from './texts.js';
@@ -13,6 +14,8 @@ import { mountTitleRobots } from './title-robots.js';
 
 bindText(document, uiText);
 const $ = id => document.getElementById(id);
+let architecture;
+let architectureStartAtEnd=false;
 let current = indexFromHash(location.hash, slides.length);
 let scene;
 let titleStep = 0;
@@ -57,6 +60,7 @@ function element(tag, text, className) {
   return node;
 }
 function render() {
+  architecture?.destroy();architecture=undefined;
   localDemo?.destroy();
   localDemo = undefined;
   titleCarousel?.destroy();
@@ -65,6 +69,7 @@ function render() {
   disposeTitleRobots?.();
   disposeTitleRobots = undefined;
   const slide = slides[current];
+  $('presentation').classList.toggle('architecture-slide',slide.layout==='architecture');
   const isTitle = slide.layout === 'title';
   const isCarousel = slide.layout === 'carousel';
   $('presentation').classList.toggle('title-slide', isTitle);
@@ -87,13 +92,15 @@ function render() {
   $('presentation').classList.toggle('training-slide', slide.layout==='training-pyramid');
   $('presentation').classList.toggle('center-main-content',['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Wer führt die RoboArena an?','Dieselben Modelle, gleicher Test','Was zeigen die Ergebnisse?','Was bedeuten 90 % im Alltag?','Wie geht es weiter?'].includes(slide.title)||slide.layout==='local-demo');
   $('presentation').classList.toggle('classic-stack-slide', slide.layout==='classic-stack');
-  $('presentation').classList.toggle('model-slide', slide.title === 'Modell');
+  $('presentation').classList.toggle('model-slide', slide.title === 'KI-Modell');
   $('presentation').classList.toggle('camera-slide', slide.scene === 'cameras');
   $('presentation').classList.toggle('ironing-intro-slide', slide.scene === 'shirt');
   $('visual').querySelector('.camera-labels')?.remove();
   $('visual').querySelector('.human-camera-reference')?.remove();
   $('visual').querySelector('.input-visual-overlay')?.remove();
   $('visual').querySelector('.output-visual-overlay')?.remove();
+  $('visual').querySelector('.model-goal-overlay')?.remove();
+  $('visual').querySelector('.model-goal-arrow')?.remove();
   $('visual').querySelector('.latent-matrix')?.remove();
   $('visual').querySelector('.hierarchy-thought')?.remove();
   $('visual').querySelector('.hierarchy-execution')?.remove();
@@ -209,6 +216,7 @@ function render() {
     diagram.append(input,element('span','→','survey-arrow'),model,element('span','→','survey-arrow'),output);
     content.push(diagram);
   }
+  if(slide.layout==='architecture'){const host=element('div','','architecture-host');architecture=mountArchitecture(host,slide,scene?.getExternalCameraImage(),{startAtEnd:architectureStartAtEnd});content.push(host);}
   if (slide.layout === 'local-demo') {
     localDemo = mountLocalDemo(slide);
     content.push(localDemo.element);
@@ -273,10 +281,18 @@ function render() {
   }
   if(slide.layout==='training-pyramid'){
     const layout=element('div','','training-layout');const descriptions=element('div','','training-stages');const pyramidWrap=element('div','','training-pyramid-wrap');const pyramid=element('div','','training-pyramid');pyramid.setAttribute('aria-label','Datenpyramide: von allgemeinen zu spezialisierten Daten');
+    const pyramidSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');pyramidSvg.setAttribute('viewBox','0 0 420 380');pyramidSvg.setAttribute('aria-hidden','true');
+    const apex=[200,15],left=[15,290],middle=[230,360],right=[405,285];
+    const interpolate=(end,fraction)=>apex.map((value,i)=>value+(end[i]-value)*fraction);
+    const facePoints=(a,b,top,bottom)=>[interpolate(a,top),interpolate(b,top),interpolate(b,bottom),interpolate(a,bottom)].map(point=>point.join(',')).join(' ');
+    const levels=[{top:.68,bottom:1,front:'#275b49',side:'#193d32',label:'Internet-Daten',x:126,y:265},{top:.37,bottom:.68,front:'#514270',side:'#352b4b',label:'Robotik-Daten',x:158,y:172},{top:0,bottom:.37,front:'#8e5b41',side:'#603c30',label:'Zieldaten',x:188,y:84}];
     slide.stages.forEach((stage,index)=>{
       const card=element('section','','training-stage');card.dataset.trainingIndex=String(index);card.append(element('h2',stage.title),element('p',stage.data,'training-data'),element('p',stage.detail,'training-detail'));descriptions.append(card);
-      const tier=element('div',index===2?'Zieldaten':stage.data,`training-tier training-tier-${index+1}`);tier.dataset.trainingIndex=String(index);pyramid.prepend(tier);
+      const data=levels[index],tier=document.createElementNS(pyramidSvg.namespaceURI,'g');tier.setAttribute('class','training-pyramid-tier');tier.dataset.trainingIndex=String(index);
+      for(const [a,b,color] of [[middle,right,data.side],[left,middle,data.front]]){const face=document.createElementNS(pyramidSvg.namespaceURI,'polygon');face.setAttribute('points',facePoints(a,b,data.top,data.bottom));face.setAttribute('fill',color);face.setAttribute('stroke','#cde5d6');face.setAttribute('stroke-opacity','.35');tier.append(face);}
+      const label=document.createElementNS(pyramidSvg.namespaceURI,'text');label.setAttribute('x',data.x);label.setAttribute('y',data.y);label.setAttribute('text-anchor','middle');label.textContent=data.label;tier.append(label);pyramidSvg.append(tier);
     });
+    pyramid.append(pyramidSvg);
     const overlay=element('div','','training-cost-overlay');overlay.hidden=true;
     const warning=element('section','','training-cost-warning');warning.append(element('span','⚠','training-cost-symbol'),element('div','','training-cost-copy'));
     warning.lastChild.append(element('h2','Auch mit vortrainiertem Backbone kann das Robotik-Training sehr aufwendig sein.'),element('p','π₀: über 10.000 Stunden Roboterdaten; GPU-Stunden im Paper nicht angegeben.'),element('p','OpenVLA: ca. 21.500 A100-Stunden für das Robotik-Training des gesamten Modells.'));
@@ -303,7 +319,7 @@ function render() {
     example.append(video);
     layout.append(results,example);content.push(layout);
   }
-  if (slide.equation && slide.title === 'Modell') {
+  if (slide.equation && slide.title === 'KI-Modell') {
     const flow = element('div', '', 'equation io-equation');
     [[diagramText.middleware,'input-middleware-heading'],['Eingabe','input'],['Programm','model'],['Ausgabe','output'],[diagramText.middleware,'middleware']].forEach(([label,kind]) => flow.append(element('span',label,kind)));
     const layout=element('div','','io-layout');layout.append(flow);
@@ -359,9 +375,9 @@ function render() {
       const panel = element('section', '', 'interface-panel');
       panel.classList.toggle('focused', slide.focusGroup === group.id);
       panel.classList.toggle('muted', !!slide.focusGroup && slide.focusGroup !== group.id);
-      if (slide.title === 'Modell') panel.dataset.ioGroup = group.id;
+      if (slide.title === 'KI-Modell') panel.dataset.ioGroup = group.id;
       if (group.color) panel.classList.add(`interface-${group.color}`);
-      if(slide.title!=='Modell' && slide.scene!=='ironing-wireframe' && slide.focusGroup!=='output') panel.append(element('h2', group.title));
+      if(slide.title!=='KI-Modell' && slide.scene!=='ironing-wireframe' && slide.focusGroup!=='output') panel.append(element('h2', group.title));
       else panel.setAttribute('aria-label',group.title);
       const addWords = (container, words, focused) => {
         const list = element('div', '', 'interface-words');
@@ -391,7 +407,7 @@ function render() {
         group.sections.forEach(section => {
           const part = element('section', '', 'interface-subsection');
           const focused = slide.focusGroup === group.id && slide.focusSection === section.id;
-          if (slide.title === 'Modell') part.dataset.ioDetail = section.id;
+          if (slide.title === 'KI-Modell') part.dataset.ioDetail = section.id;
           part.classList.toggle('focused', focused);
           part.classList.toggle('muted', !!slide.focusSection && slide.focusSection !== 'all' && !focused);
           part.append(element('h3', section.title));
@@ -416,11 +432,11 @@ function render() {
         }));
         figure.append(svg);
         panel.append(figure);
-        if(slide.title==='Modell')panel.append(element('div','?','io-question'));
+        if(slide.title==='KI-Modell')panel.append(element('div','?','io-question'));
       }
       tour.append(panel);
     });
-    if(slide.title==='Modell') {
+    if(slide.title==='KI-Modell') {
       const inputMiddleware=element('section','','interface-panel input-middleware');inputMiddleware.dataset.ioGroup='input-middleware';
       inputMiddleware.setAttribute('aria-label',diagramText.inputMiddleware);
       inputMiddleware.append(element('p',diagramText.inputMiddlewareDetail));tour.append(inputMiddleware);
@@ -430,7 +446,7 @@ function render() {
       const safety=element('div',diagramText.safety,'controller-safety');safety.dataset.ioSafety='';
       safety.title=diagramText.safetyDetail;controller.append(safety);tour.append(controller);
     }
-    if(slide.title==='Modell') content.find(node=>node.classList.contains('io-viewport')).querySelector('.io-layout').append(tour);
+    if(slide.title==='KI-Modell') content.find(node=>node.classList.contains('io-viewport')).querySelector('.io-layout').append(tour);
     else content.push(tour);
   }
   if (slide.layout === 'cameras') {
@@ -451,6 +467,7 @@ function render() {
       if(probabilityPanel && probabilityStep>=1) pointText=pointText.replace('Rechts: bisheriger Verlauf und Ziel.', 'Rechts: Startzustand und Ziel.');
       if(probabilityPanel && probabilityStep===2) pointText=pointText.replace('g: Ziel', 'l: sprachlich beschriebener Zielzustand');
       const point=element('li',pointText);
+      if(slide.scene==='shirt') {point.dataset.introPoint=String(index);const hidden=index>0&&ironingIntroStep<3;point.style.visibility=hidden?'hidden':'visible';point.setAttribute('aria-hidden',String(hidden));}
       if(['Gründe','Anforderungen'].includes(slide.title)) {
         const separator=pointText.indexOf(' · ');
         if(separator>0) point.replaceChildren(element('strong',pointText.slice(0,separator)),document.createTextNode(pointText.slice(separator)));
@@ -475,9 +492,10 @@ function render() {
   }
   $('copy').querySelectorAll('video').forEach(video=>video.pause());
   $('copy').replaceChildren(...content);
+  architecture?.layout();
   if(slide.layout==='agenda') setAgendaStep(agendaStep);
   if(slide.layout==='training-pyramid') updateTrainingStep();
-  if (slide.title === 'Modell') applyIoReveal();
+  if (slide.title === 'KI-Modell') applyIoReveal();
   if(slide.scene==='ironing-wireframe') updateInputStep();
   if (isTitle) disposeTitleRobots = mountTitleRobots($('presentation'), heading.querySelector('.title-headline'));
   $('position').textContent=`${String(current+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
@@ -486,7 +504,8 @@ function render() {
   $('notes').textContent=slide.notes;
   document.title=formatText(uiText.documentTitle, {number:current+1,title:slide.title.replace('\n',' ')});
   [...$('slide-grid').children].forEach((button,i)=>button.setAttribute('aria-current',String(i===current)));
-  if(['Gründe','Anforderungen'].includes(slide.title)) scene?.prepareLaptopPreview(slides.find(s=>s.title==='Modell').scene);
+  if(['Gründe','Anforderungen'].includes(slide.title)) scene?.prepareLaptopPreview(slides.find(s=>s.title==='KI-Modell').scene);
+  if(slide.title==='KI-Modell') scene?.prepareLaptopPreview('architecture',0,slides[current+1]);
   scene?.setSlide(slide.scene==='shirt'?`shirt-intro-${ironingIntroStep}`:slide.scene);
   if(slide.scene==='classic-conveyor') {
     const log=element('section','','conveyor-log');
@@ -537,7 +556,7 @@ function render() {
   }
   if(slide.title==='Anforderungen') {scene?.setRequirementSmoke((reasonsStep+1)/slide.points.length);scene?.nodForRequirement();}
   if(slide.title==='Gründe') scene?.setReasonsPoint(document.querySelector('.reason-point.is-current'));
-  if(slide.title==='Modell') scene?.setIOFocus(ioRevealStep<=4?ioRevealStep:ioRevealStep<=6?4:ioRevealStep-2,ioRevealStep>=6,ioRevealStep===5||ioRevealStep===6);
+  if(slide.title==='KI-Modell') scene?.setIOFocus(ioRevealStep<=4?ioRevealStep:ioRevealStep<=6?4:Math.min(8,ioRevealStep-2),ioRevealStep>=5,ioRevealStep===5||ioRevealStep===6,ioRevealStep>=11);
   if(slide.scene==='ironing-wireframe') {updateInputStep();scene?.setInputCamera(inputSteps[inputStep].camera ?? -1);scene?.setInputKinematics(inputKinematicMode(inputSteps[inputStep].word));}
   if (slide.scene === 'cameras') {
     const labels = element('div', '', 'camera-labels');
@@ -565,6 +584,7 @@ function setAgendaStep(step){
 }
 function updateTrainingStep(){document.querySelectorAll('[data-training-index]').forEach(node=>{const index=Number(node.dataset.trainingIndex);node.classList.toggle('training-pending',index>trainingStep);node.classList.toggle('training-active',index===trainingStep);node.classList.toggle('training-dimmed',index<trainingStep);node.setAttribute('aria-hidden',String(index>trainingStep));});const overlay=document.querySelector('.training-cost-overlay');if(overlay){overlay.hidden=trainingStep<3;overlay.querySelector('.training-cost-check').hidden=trainingStep<4;overlay.querySelector('.training-cost-simple').hidden=trainingStep<5;}}
 function advance(direction) {
+  if(architecture?.advance(direction))return;
   if(slides[current].layout==='agenda-recap'){
     const next=recapStep+direction;
     if(next>=0&&next<=slides[current].agenda.length+1){recapStep=next;render();return;}
@@ -629,27 +649,35 @@ function advance(direction) {
     if(next>=0&&next<inputSteps.length){inputStep=next;updateInputStep();return;}
   }
   if(slides[current].scene==='shirt'){
-    if(direction>0&&ironingIntroStep<3){ironingIntroStep++;scene?.setSlide(`shirt-intro-${ironingIntroStep}`);return;}
-    if(direction<0&&ironingIntroStep>0){ironingIntroStep--;scene?.setSlide(`shirt-intro-${ironingIntroStep}`);return;}
+    if((direction>0&&ironingIntroStep<3)||(direction<0&&ironingIntroStep>0)){
+      ironingIntroStep+=direction;
+      document.querySelectorAll('[data-intro-point]').forEach(point=>{const hidden=Number(point.dataset.introPoint)>0&&ironingIntroStep<3;point.style.visibility=hidden?'hidden':'visible';point.setAttribute('aria-hidden',String(hidden));});
+      scene?.setSlide(`shirt-intro-${ironingIntroStep}`);return;
+    }
   }
   if (['Gründe','Anforderungen'].includes(slides[current].title)) {
     const maxStep=slides[current].points.length-1;
     if(direction>0&&reasonsStep<maxStep){reasonsStep++;updateReasonsHighlight(direction);return;}
     if(direction<0&&reasonsStep>0){reasonsStep--;updateReasonsHighlight(direction);return;}
   }
-  if (slides[current].title === 'Modell') {
-    const maxStep = 10;
+  if (slides[current].title === 'KI-Modell') {
+    const maxStep = 11;
     if (direction > 0 && ioRevealStep < maxStep) { ioRevealStep++; applyIoReveal(); return; }
     if (direction < 0 && ioRevealStep > 0) { ioRevealStep--; applyIoReveal(); return; }
   }
-  if (localDemo?.advance(direction)) return;
-  if (titleCarousel?.advance(direction)) return;
-  if(direction>0 && slides[current].title==='Anforderungen' && slides[current+1]?.title==='Modell' && scene){
+  if(direction>0 && slides[current].title==='KI-Modell' && slides[current+1]?.layout==='architecture' && scene){
     transitioningToModel=true;
     scene.zoomIntoLaptop(()=>{transitioningToModel=false;go(current+1);});
     return;
   }
-  if(direction<0 && slides[current].title==='Modell' && slides[current-1]?.title==='Anforderungen' && scene){
+  if (localDemo?.advance(direction)) return;
+  if (titleCarousel?.advance(direction)) return;
+  if(direction>0 && slides[current].title==='Anforderungen' && slides[current+1]?.title==='KI-Modell' && scene){
+    transitioningToModel=true;
+    scene.zoomIntoLaptop(()=>{transitioningToModel=false;go(current+1);});
+    return;
+  }
+  if(direction<0 && slides[current].title==='KI-Modell' && slides[current-1]?.title==='Anforderungen' && scene){
     transitioningToModel=true;
     $('presentation').classList.add('transition-bridge');
     scene.prepareLaptopPreview(slides[current].scene);
@@ -663,7 +691,7 @@ function advance(direction) {
     scene.putDownIron(()=>scene.zoomIntoLaptop(()=>{transitioningToModel=false;go(current+1);}));
     return;
   }
-  if(direction>0 && slides[current].layout==='classic-stack' && slides[current+1]?.title==='Modell' && scene){
+  if(direction>0 && slides[current].layout==='classic-stack' && slides[current+1]?.title==='KI-Modell' && scene){
     transitioningToModel=true;
     $('presentation').classList.add('transition-bridge');
     scene.prepareLaptopPreview('classic-stack',0,slides[current]);
@@ -674,7 +702,7 @@ function advance(direction) {
     });
     return;
   }
-  if(direction<0 && slides[current].title==='Modell' && slides[current-1]?.layout==='classic-stack' && scene){
+  if(direction<0 && slides[current].title==='KI-Modell' && slides[current-1]?.layout==='classic-stack' && scene){
     transitioningToModel=true;
     $('presentation').classList.add('transition-bridge');
     const finish=()=>{$('presentation').classList.remove('transition-bridge');transitioningToModel=false;go(current-1);};
@@ -707,6 +735,7 @@ function go(index, step = 0, start = false) {
   const animateIntro=slideBetweenIntroAndCarousel && typeof document.startViewTransition==='function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (index !== current) {
     const backwards=index<current && !start;
+    architectureStartAtEnd=backwards&&slides[target].layout==='architecture';
     const destination=slides[Math.max(0,Math.min(slides.length-1,index))];
     trainingStep=backwards&&destination.layout==='training-pyramid'?destination.stages.length+2:-1;
     tryItStep=backwards&&destination.layout==='try-it'?destination.points.length-1:-1;
@@ -726,7 +755,7 @@ function go(index, step = 0, start = false) {
     outputStep=backwards&&destination.focusGroup==='output'?outputSteps.length-1:0;
     inputStep=backwards&&destination.scene==='ironing-wireframe'?inputSteps.length-1:0;
     ironingIntroStep=backwards&&destination.scene==='shirt'?3:0;
-    ioRevealStep=backwards&&destination.title==='Modell'?10:0;
+    ioRevealStep=backwards&&destination.title==='KI-Modell'?11:0;
     reasonsStep=backwards&&['Gründe','Anforderungen'].includes(destination.title)?destination.points.length-1:0;
   }
   titleStep = step;
@@ -784,14 +813,14 @@ function updateReasonsHighlight(direction=1) {
 }
 
 function applyIoReveal() {
-  const modelName=ioRevealStep>=6?'Learned Policy':ioRevealStep>=5?'Policy':'Programm';
-  const sceneStep=ioRevealStep<=4?ioRevealStep:ioRevealStep<=6?4:ioRevealStep-2;
+  const modelName=ioRevealStep>=6?'Learned Policy':ioRevealStep>=5?'KI-Modell':'Programm';
+  const sceneStep=ioRevealStep<=4?ioRevealStep:ioRevealStep<=6?4:Math.min(8,ioRevealStep-2);
   const modelHeading=document.querySelector('.model-slide .io-equation > .model');if(modelHeading)modelHeading.textContent=modelName;
   const modelPanel=document.querySelector('[data-io-group="model"]');
   if(modelPanel){
     const title=modelPanel.querySelector('h2');if(title)title.textContent=modelName;
-    const figure=modelPanel.querySelector('.mlp-illustration');if(figure)figure.hidden=ioRevealStep<6;
-    const question=modelPanel.querySelector('.io-question');if(question)question.hidden=ioRevealStep>=6;
+    const figure=modelPanel.querySelector('.mlp-illustration');if(figure)figure.hidden=ioRevealStep<5;
+    const question=modelPanel.querySelector('.io-question');if(question)question.hidden=ioRevealStep>=5;
   }
   const groups = document.querySelectorAll('[data-io-group]');
   groups.forEach(panel => {
@@ -811,11 +840,22 @@ function applyIoReveal() {
     part.hidden = !visible;
     part.classList.toggle('io-open', visible);
   });
-  $('presentation').classList.toggle('io-unfolding', slides[current]?.title === 'Modell' && ioRevealStep > 0);
-  $('presentation').classList.toggle('io-middleware', slides[current]?.title === 'Modell' && ioRevealStep >= 7);
-  $('presentation').classList.toggle('io-input-middleware', slides[current]?.title === 'Modell' && ioRevealStep >= 9);
+  $('presentation').classList.toggle('io-unfolding', slides[current]?.title === 'KI-Modell' && ioRevealStep > 0);
+  $('presentation').classList.toggle('io-middleware', slides[current]?.title === 'KI-Modell' && ioRevealStep >= 7);
+  $('presentation').classList.toggle('io-input-middleware', slides[current]?.title === 'KI-Modell' && ioRevealStep >= 9);
+  $('presentation').classList.toggle('io-overview', slides[current]?.title === 'KI-Modell' && ioRevealStep >= 10);
+  let goalOverlay=$('visual').querySelector('.model-goal-overlay');
+  if(ioRevealStep>=10){
+    if(!goalOverlay){
+      goalOverlay=element('div','','model-goal-overlay');$('visual').append(goalOverlay);
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','model-goal-arrow');svg.setAttribute('aria-hidden','true');
+      const shaft=document.createElementNS(svg.namespaceURI,'line');shaft.setAttribute('class','model-goal-arrow-line');
+      const head=document.createElementNS(svg.namespaceURI,'polygon');head.setAttribute('class','model-goal-arrow-head');svg.append(shaft,head);$('visual').append(svg);
+    }
+    goalOverlay.textContent='Greife das Bügeleisen';
+  } else {goalOverlay?.remove();$('visual').querySelector('.model-goal-arrow')?.remove();}
   requestAnimationFrame(alignInputMiddleware);
-  if(slides[current]?.title==='Modell') scene?.setIOFocus(sceneStep,ioRevealStep>=6,ioRevealStep===5||ioRevealStep===6);
+  if(slides[current]?.title==='KI-Modell') scene?.setIOFocus(sceneStep,ioRevealStep>=5,ioRevealStep===5||ioRevealStep===6,ioRevealStep>=11);
 }
 function alignInputMiddleware(){
   const middleware=document.querySelector('.input-middleware:not(.io-placeholder)');
@@ -839,7 +879,7 @@ async function fullscreen() {
 $('overview-button').onclick=toggleOverview; $('close-overview').onclick=()=>picker.close();
 $('previous').onclick=()=>advance(-1); $('next').onclick=()=>advance(1);
 $('notes-button').onclick=toggleNotes; $('fullscreen-button').onclick=fullscreen;
-window.addEventListener('hashchange',()=>{current=indexFromHash(location.hash,slides.length);render();});
+window.addEventListener('hashchange',()=>{const target=indexFromHash(location.hash,slides.length);if(target!==current)architectureStartAtEnd=target<current&&slides[target].layout==='architecture';current=target;render();});
 window.addEventListener('keydown',event=>{
   if(event.altKey||event.ctrlKey||event.metaKey||event.target.closest('input,textarea,select,[contenteditable]')) return;
   if(picker.open) return;
