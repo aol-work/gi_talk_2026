@@ -1487,3 +1487,45 @@ main#presentation.local-demo-slide .demo-caveat li{font-size:clamp(18px,1.5vw,26
 .takeaway-slide .eval-card-active{animation:takeaway-reveal .3s ease-out both}
 @keyframes takeaway-reveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.takeaway-slide .eval-card-active{animation:none}}
+
+.original-example-media{position:relative;min-width:0;margin-top:auto}
+.original-example-score{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;background:#081914c9;text-align:center;pointer-events:none;border-radius:6px}
+.original-example-score strong{font-size:clamp(42px,4.5vw,74px);line-height:1;color:#ffb58e}
+.original-example-score span,.original-example-caption{font-size:clamp(18px,1.5vw,24px);line-height:1.35}
+.original-example-caption{margin:0;color:#bccbd0}
+.original-example-expanded{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.8fr);column-gap:28px;align-items:start}
+.original-example-expanded>h2,.original-example-expanded>.eval-example,.original-example-expanded>.eval-text,.original-example-expanded>.original-example-caption{grid-column:1}
+.original-example-expanded>.original-example-media{grid-column:2;grid-row:1/7;margin:0;align-self:center}
+.original-example-expanded video{max-height:56vh}
+.original-example-zoom>.eval-card:not(.original-example){display:none}
+@media(max-width:800px){.original-example-expanded{display:flex}.original-example-expanded video{max-height:45vh}.original-example-score strong{font-size:48px}}
+
+.slide-lead-link{font-size:clamp(20px,1.7vw,28px);line-height:1.4;margin:-12px 0 24px;overflow-wrap:anywhere}.slide-lead-link a{color:#a0f0cf;text-underline-offset:4px}
+
+.benchmark-table-expanded{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,.85fr);gap:18px 28px}
+.benchmark-table-expanded>h2{grid-column:1/-1}
+.benchmark-table-expanded>.benchmark-table-content{grid-column:1;grid-row:2/7;align-self:start}
+.benchmark-table-expanded>.eval-example,.benchmark-table-expanded>.eval-text,.benchmark-table-expanded>.eval-card-video{grid-column:2}
+.benchmark-table-expanded>.eval-card-video{width:100%;max-width:340px;justify-self:center;align-self:start;margin:0}
+.benchmark-table-zoom>.eval-card:not(.benchmark-table-expanded){display:none}
+.benchmark-results-table{border-collapse:separate;border-spacing:0;width:100%;font-size:clamp(20px,1.7vw,28px);font-variant-numeric:tabular-nums}
+.benchmark-results-table caption{text-align:left;font-size:clamp(24px,2.2vw,36px);font-weight:600;color:#a0f0cf;margin-bottom:20px}
+.benchmark-results-table th,.benchmark-results-table td{padding:18px 16px;border-bottom:1px solid #47665e;text-align:right}
+.benchmark-results-table th:first-child{text-align:left}
+.benchmark-results-table thead{color:#a0f0cf;background:#132724}
+.benchmark-results-table tbody tr:nth-child(even){background:#203a33}
+.benchmark-results-table tbody tr:last-child{background:#294a40;font-weight:700;color:#ffb58e}
+.benchmark-results-table tbody tr:last-child th,.benchmark-results-table tbody tr:last-child td{border-top:2px solid #a0f0cf}
+.benchmark-table-note{font-size:clamp(18px,1.5vw,24px);line-height:1.4;color:#bccbd0;margin:18px 0 0}
+.benchmark-table-expanded{animation:takeaway-reveal .35s ease-out both}
+@media(prefers-reduced-motion:reduce){.benchmark-table-expanded{animation:none}}
+@media(max-width:800px){.benchmark-table-expanded{display:flex}.benchmark-table-content{overflow-x:auto}.benchmark-results-table th,.benchmark-results-table td{padding:12px}.benchmark-table-expanded>.eval-card-video{align-self:center}}
+
+.arena-screenshot-expanded{grid-column:1/-1;animation:takeaway-reveal .35s ease-out both}
+.arena-screenshot-zoom>.eval-card:not(.arena-screenshot-expanded){display:none}
+.arena-screenshot-expanded>.eval-example,.arena-screenshot-expanded>.eval-text,.arena-screenshot-expanded>.eval-card-video{display:none}
+.arena-card-screenshot{margin:0;min-width:0}
+.arena-card-screenshot img{display:block;width:100%;max-height:54vh;object-fit:contain;border-radius:6px}
+.arena-card-screenshot figcaption{font-size:clamp(16px,1.3vw,22px);color:#bccbd0;line-height:1.35;margin-top:10px}
+.arena-screenshot-expanded .arena-card-screenshot{animation:takeaway-reveal .3s .35s ease-out both}
+@media(prefers-reduced-motion:reduce){.arena-screenshot-expanded,.arena-screenshot-expanded .arena-card-screenshot{animation:none}}

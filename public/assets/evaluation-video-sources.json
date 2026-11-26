@@ -19,5 +19,40 @@
     "project": "https://research.nvidia.com/labs/srl/projects/robolab/",
     "description": "Simulierte Beispielaufgabe: Zwiebel in eine Holzschüssel, vollständiger Clip, 3-fache Geschwindigkeit bereits im Original",
     "processing": "H.264, 960 Pixel breit, ohne Ton"
+  },
+  {
+    "file": "dreamzero-ironing.mp4",
+    "source": "https://dreamzero0.github.io/labs/gear/videos/agi_unseen/hsl/NEWUNSEEN_051.m3u8",
+    "project": "https://dreamzero0.github.io/",
+    "description": "Erstes reales Ausführungsvideo unter Unseen Tasks → Iron the Clothes. Vollständiger Clip, Original bereits 4-fach beschleunigt.",
+    "processing": "HLS nach H.264 MP4, 1280×720, ohne Ton, unveränderte Dauer 11,5 Sekunden",
+    "metrics": {
+      "ironing_task_progress_percent": 28.57,
+      "unseen_average_task_progress_percent": 39.49,
+      "source": "https://dreamzero0.github.io/_next/static/chunks/dafefddb10878518.js",
+      "retrieved": "2026-11-26",
+      "note": "Aufgabenfortschritt, keine binäre Erfolgsquote."
+    }
+  },
+  {
+    "file": "dreamzero-remove-hat.mp4",
+    "source": "https://dreamzero0.github.io/labs/gear/videos/agi_unseen/hsl/NEWUNSEEN_016.m3u8",
+    "project": "https://dreamzero0.github.io/",
+    "description": "Hut von der Schaufensterpuppe abnehmen; reales Ausführungsvideo",
+    "processing": "HLS nach H.264 MP4, ohne Ton, keine Kürzung oder zusätzliche Beschleunigung"
+  },
+  {
+    "file": "dreamzero-untie-shoelaces.mp4",
+    "source": "https://dreamzero0.github.io/labs/gear/videos/agi_unseen/hsl/NEWUNSEEN_006_02.m3u8",
+    "project": "https://dreamzero0.github.io/",
+    "description": "Schnürsenkel lösen; reales Ausführungsvideo",
+    "processing": "HLS nach H.264 MP4, ohne Ton, keine Kürzung oder zusätzliche Beschleunigung"
+  },
+  {
+    "file": "dreamzero-shirt-folding.mp4",
+    "source": "https://dreamzero0.github.io/labs/gear/videos/agi_post_train/hsl/DreamZero_AgiBotPostTrain_ShirtFolding_2x.m3u8",
+    "project": "https://dreamzero0.github.io/",
+    "description": "Post-Training: Shirt Folding; vollständiges Video, Original 2×",
+    "processing": "HLS nach H.264 MP4, ohne Ton, keine Kürzung oder zusätzliche Beschleunigung"
   }
 ]

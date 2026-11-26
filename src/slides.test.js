@@ -51,7 +51,8 @@ test('evaluation examples reveal three locally available videos in presentation 
   }
 });
 
-test('arena ranking follows the evaluation overview',()=>{
+test('arena ranking is integrated into the evaluation overview',()=>{
   const index=slides.findIndex(slide=>slide.revealCards);
-  assert.equal(slides[index+1].layout,'eval-leaderboard');
+  assert.ok(slides[index].cards[2].screenshot.src.includes('roboarena'));
+  assert.ok(!slides.some(slide=>slide.layout==='eval-leaderboard'));
 });

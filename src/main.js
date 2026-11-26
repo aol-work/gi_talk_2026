@@ -1,4 +1,5 @@
-import { evaluationStepCount } from './evaluation-reveal.js';
+import { originalExampleState, buildOriginalExample } from './evaluation-examples.js';
+import { evaluationStepCount, evaluationCardRange } from './evaluation-reveal.js';
 import { ioRevealStages, ioRevealState } from './io-reveal.js';
 import { createSlidePreview } from './slide-preview.js';
 import { mountArchitecture } from './architecture.js';
@@ -67,6 +68,12 @@ function element(tag, text, className) {
   return node;
 }
 function render() {
+  const previousExample=document.querySelector('.original-example');
+  const previousExampleBounds=previousExample?.getBoundingClientRect();
+  const previousExamplePhase=previousExample?.dataset.phase;
+  const previousExampleVideo=previousExample?.querySelector('video');
+  const previousExampleSrc=previousExampleVideo?.getAttribute('src');
+  const previousExampleTime=previousExampleVideo?.currentTime??0;
   architecture?.destroy();architecture=undefined;
   localDemo?.destroy();
   localDemo = undefined;
@@ -76,6 +83,7 @@ function render() {
   disposeTitleRobots?.();
   disposeTitleRobots = undefined;
   const slide = slides[current];
+  if(slide.originalExamples && evaluationCardStep<0)evaluationCardStep=0;
   $('presentation').classList.toggle('architecture-slide',slide.layout==='architecture');
   const isTitle = slide.layout === 'title';
   const isCarousel = slide.layout === 'carousel';
@@ -127,6 +135,11 @@ function render() {
   let probabilityPanel;
   if (slide.layout === 'policy-survey' && policySurveyStep < 2) content.push(element('p', policySurveyStep === 0 ? 'Wir vereinfachen die Eingaben auf ein Minimum.' : slide.lead, 'lead'));
   else if (slide.lead && !slide.hideLead && !['policy-survey','vla-survey','world-survey','hierarchy','training-pyramid'].includes(slide.layout)) content.push(element('p', slide.lead, 'lead'));
+  if(slide.leadLink){
+    const paragraph=element('p','','slide-lead-link');
+    const link=element('a',slide.leadLink);link.href=slide.leadLink;link.target='_blank';link.rel='noopener noreferrer';
+    paragraph.append(link);content.push(paragraph);
+  }
   if(slide.layout==='eval-leaderboard'&&!leaderboardRevealed){
     const lead=content.find(node=>node.classList.contains('lead'));
     if(lead){lead.style.visibility='hidden';lead.setAttribute('aria-hidden','true');}
@@ -245,10 +258,31 @@ function render() {
     const cards=element('div','',`eval-cards${slide.compactCards?' eval-cards-compact':''}`);
     let revealOffset=0;
     slide.cards.forEach((data,index)=>{
-      const start=slide.revealItems?revealOffset:slide.takeawayCards?index*2:index;
-      const end=slide.revealItems?start+(data.items?.length??0):start;
+      if(slide.originalExamples&&index===0){cards.append(buildOriginalExample(slide,evaluationCardStep));return;}
+      const start=slide.revealItems?revealOffset:slide.takeawayCards?index*2:slide.originalExamples?evaluationCardRange(slide,index).start:index;
+      const end=slide.revealItems?start+(data.items?.length??0):slide.originalExamples?evaluationCardRange(slide,index).end:start;
       if(slide.revealItems)revealOffset=end+1;
       const card=element('section','','eval-card');if((slide.revealCards||slide.revealItems||slide.takeawayCards||['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Wie geht es weiter?'].includes(slide.title))){card.classList.add('eval-card-selectable');card.classList.toggle('eval-card-active',evaluationCardStep>=start&&evaluationCardStep<=end);card.classList.toggle('eval-card-pending',start>evaluationCardStep);}card.append(element('h2',data.title));
+      if(data.table){
+        const expanded=evaluationCardStep===start+1;
+        card.classList.add('benchmark-table-card');card.classList.toggle('benchmark-table-expanded',expanded);
+        if(expanded)cards.classList.add('benchmark-table-zoom');
+        const wrapper=element('div','','benchmark-table-content');wrapper.hidden=!expanded;
+        const table=element('table','','benchmark-results-table');
+        table.append(element('caption',data.table.title));
+        const head=element('thead');const headings=element('tr');
+        data.table.columns.forEach(title=>{const cell=element('th',title);cell.scope='col';headings.append(cell);});head.append(headings);table.append(head);
+        const body=element('tbody');data.table.rows.forEach(row=>{const tr=element('tr');row.forEach((value,i)=>{const cell=element(i?'td':'th',value);if(!i)cell.scope='row';tr.append(cell);});body.append(tr);});table.append(body);
+        wrapper.append(table,element('p',data.table.note,'benchmark-table-note'));card.append(wrapper);
+      }
+      if(data.screenshot){
+        const expanded=evaluationCardStep===start+1;
+        card.classList.toggle('arena-screenshot-expanded',expanded);
+        if(expanded)cards.classList.add('arena-screenshot-zoom');
+        const figure=element('figure','','arena-card-screenshot');figure.hidden=!expanded;
+        const image=document.createElement('img');image.src=data.screenshot.src;image.alt=data.screenshot.alt;
+        figure.append(image,element('figcaption',data.screenshot.caption));card.append(figure);
+      }
       if(data.example)card.append(element('p',data.example,'eval-example'));
       if(data.items){const list=element('ul','','eval-subpoints');data.items.forEach((item,itemIndex)=>{const point=element('li',item);if(slide.revealItems){const pending=evaluationCardStep<start+itemIndex+1;point.classList.toggle('eval-subpoint-pending',pending);point.setAttribute('aria-hidden',String(pending));}list.append(point);});card.append(list);}
       if(data.big)card.append(element('p',data.big,'eval-big'));
@@ -257,7 +291,7 @@ function render() {
         const video=document.createElement('video');video.className='eval-card-video';
         video.src=data.video.src;video.poster=data.video.poster;video.setAttribute('aria-label',data.video.label);
         video.muted=true;video.loop=true;video.playsInline=true;video.controls=true;video.preload='metadata';
-        video.dataset.evalActive=String(evaluationCardStep===start);
+        video.dataset.evalActive=String(data.table?evaluationCardStep>=start&&evaluationCardStep<=end:evaluationCardStep===start);
         card.append(video);
       }
 
@@ -274,13 +308,15 @@ function render() {
         evidence.classList.toggle('eval-card-pending',evaluationCardStep<start+1);
         evidence.setAttribute('aria-hidden',String(evaluationCardStep<start+1));
         if(data.evidence){
-          evidence.append(element('p',data.evidence.assumption,'eval-text'));
-          evidence.append(element('p',data.evidence.formula,'takeaway-formula'));
-          evidence.append(element('p',data.evidence.result,'eval-text'));
+          if(data.evidence.text)evidence.append(element('p',data.evidence.text,'eval-text'));
+          if(data.evidence.assumption)evidence.append(element('p',data.evidence.assumption,'eval-text'));
+          if(data.evidence.formula)evidence.append(element('p',data.evidence.formula,'takeaway-formula'));
+          if(data.evidence.result)evidence.append(element('p',data.evidence.result,'eval-text'));
         }
         column.append(card,evidence);cards.append(column);
       } else cards.append(card);
     });
+    if(slide.originalExamples)cards.classList.toggle('original-example-zoom',originalExampleState(slide,evaluationCardStep).phase==='playing');
     content.push(cards);
   }
   if (slide.layout === 'hierarchy') {
@@ -550,6 +586,19 @@ function render() {
   }
   $('copy').querySelectorAll('video').forEach(video=>video.pause());
   $('copy').replaceChildren(...content);
+  const nextExample=$('copy').querySelector('.original-example');
+  const nextExampleVideo=nextExample?.querySelector('video');
+  if(nextExampleVideo&&previousExampleSrc===nextExampleVideo.getAttribute('src')){
+    nextExampleVideo.addEventListener('loadedmetadata',()=>{nextExampleVideo.currentTime=Math.min(previousExampleTime,nextExampleVideo.duration||previousExampleTime);},{once:true});
+  }
+  if(nextExample&&previousExampleBounds&&previousExamplePhase!==nextExample.dataset.phase&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const bounds=nextExample.getBoundingClientRect();
+    if(bounds.width&&bounds.height)nextExample.animate([
+      {transformOrigin:'top left',transform:`translate(${previousExampleBounds.left-bounds.left}px,${previousExampleBounds.top-bounds.top}px) scale(${previousExampleBounds.width/bounds.width},${previousExampleBounds.height/bounds.height})`},
+      {transformOrigin:'top left',transform:'none'}
+    ],{duration:420,easing:'cubic-bezier(.2,.75,.25,1)'});
+  }
+
   if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     $('copy').querySelectorAll('.eval-card-video[data-eval-active="true"]').forEach(video=>video.play().catch(()=>{}));
   }
@@ -779,7 +828,7 @@ function advance(direction) {
   if((slides[current].revealCards||slides[current].revealItems||slides[current].takeawayCards||['Wie evaluieren wir die Modelle?','Erfolg hängt vom Test ab','Wie geht es weiter?'].includes(slides[current].title))){
     const next=evaluationCardStep+direction;
     const total=evaluationStepCount(slides[current]);
-    if(next>=-1&&next<total){evaluationCardStep=next;render();return;}
+    if(next>=(slides[current].originalExamples?0:-1)&&next<total){evaluationCardStep=next;render();return;}
   }
   if(slides[current].layout==='model-variants'){
     const next=variantsStep+direction;
@@ -877,7 +926,13 @@ function go(index, step = 0, start = false, immediate = false) {
   const target=Math.max(0,Math.min(slides.length-1,index));
   const fromLayout=slides[current].layout,toLayout=slides[target].layout;
   const reverseTransition=target<current;
-  const slideBetweenIntroAndCarousel=!start && (((slides[current].revealCards&&toLayout==='eval-leaderboard')||(fromLayout==='eval-leaderboard'&&slides[target].revealCards)||(fromLayout==='eval-leaderboard'&&slides[target].takeawayCards)||(slides[current].takeawayCards&&toLayout==='eval-leaderboard'))||(Math.abs(target-current)===1&&Math.min(current,target)>=slides.findIndex(slide=>slide.revealItems)&&Math.max(current,target)<slides.length)||(fromLayout==='about-me'&&toLayout==='agenda')||(fromLayout==='agenda'&&toLayout==='about-me')||(fromLayout==='agenda'&&toLayout==='carousel')||(fromLayout==='carousel'&&toLayout==='agenda')||(current===3&&target===4)||(current===4&&target===3)||(fromLayout==='hierarchy'&&toLayout==='training-pyramid')||(fromLayout==='training-pyramid'&&toLayout==='hierarchy')||(fromLayout==='training-pyramid'&&toLayout==='eval-cards'&&target===current+1)||(fromLayout==='eval-cards'&&toLayout==='training-pyramid'&&target===current-1));
+  const evaluationSlideTransition=Math.abs(target-current)===1&&(
+    (slides[current].revealCards&&slides[target].takeawayCards)||
+    (slides[current].takeawayCards&&slides[target].revealCards)||
+    (slides[current].takeawayCards&&slides[target].revealItems)||
+    (slides[current].revealItems&&slides[target].takeawayCards)
+  );
+  const slideBetweenIntroAndCarousel=!start && (evaluationSlideTransition||((slides[current].revealCards&&toLayout==='eval-leaderboard')||(fromLayout==='eval-leaderboard'&&slides[target].revealCards)||(fromLayout==='eval-leaderboard'&&slides[target].takeawayCards)||(slides[current].takeawayCards&&toLayout==='eval-leaderboard'))||(Math.abs(target-current)===1&&Math.min(current,target)>=slides.findIndex(slide=>slide.revealItems)&&Math.max(current,target)<slides.length)||(fromLayout==='about-me'&&toLayout==='agenda')||(fromLayout==='agenda'&&toLayout==='about-me')||(fromLayout==='agenda'&&toLayout==='carousel')||(fromLayout==='carousel'&&toLayout==='agenda')||(current===3&&target===4)||(current===4&&target===3)||(fromLayout==='hierarchy'&&toLayout==='training-pyramid')||(fromLayout==='training-pyramid'&&toLayout==='hierarchy')||(fromLayout==='training-pyramid'&&toLayout==='eval-cards'&&target===current+1)||(fromLayout==='eval-cards'&&toLayout==='training-pyramid'&&target===current-1));
   const animateIntro=slideBetweenIntroAndCarousel && typeof document.startViewTransition==='function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (index !== current) {
     const backwards=index<current && !start;
