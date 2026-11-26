@@ -47,6 +47,7 @@ let evaluationCardStep = -1;
 let leaderboardRevealed = false;
 let worldIntroPointsVisible = 0;
 let ironingIntroStep = 0;
+let ironingVideoStep = 0;
 let transitioningToModel = false;
 let titleCarousel;
 let localDemo;
@@ -746,6 +747,32 @@ function updateTrainingStep(){
   const overlay=document.querySelector('.training-cost-overlay');if(overlay){overlay.hidden=![2,3,6].includes(trainingStep);overlay.querySelector('.training-cost-warning').hidden=trainingStep!==2;overlay.querySelector('.training-cost-check').hidden=trainingStep!==6;overlay.querySelector('.training-cost-simple').hidden=trainingStep!==3;}
 }
 
+function removeIroningVideo(){
+  const overlay=document.querySelector('.ironing-demo-overlay');
+  overlay?.querySelector('video')?.pause();overlay?.remove();
+}
+function updateIroningVideo(){
+  if(ironingVideoStep===0||ironingVideoStep===3){removeIroningVideo();return;}
+  let overlay=document.querySelector('.ironing-demo-overlay');
+  if(!overlay){
+    const example=slides.find(slide=>slide.originalExamples)?.originalExamples[0];
+    overlay=element('section','','ironing-demo-overlay');overlay.setAttribute('aria-label','DreamZero: reale Bügeldemonstration');
+    const panel=element('div','','ironing-demo-panel');
+    panel.append(element('h2','DreamZero (2026) · Autonomes Bügeln'));
+    const media=element('div','','ironing-demo-media');
+    const video=document.createElement('video');video.src=example.src;video.poster=example.poster;
+    video.muted=true;video.playsInline=true;video.controls=true;video.loop=true;
+    video.setAttribute('aria-label','DreamZero bügelt · autonome Ausführung · 4×');
+    const score=element('div','','original-example-score');score.setAttribute('role','status');
+    score.append(element('strong',example.score),element('span',example.metric));
+    media.append(video,score);panel.append(media,element('p','Reale Ausführung · 4× · 8 Testversuche · Aufgabenfortschritt einschließlich Teilerfolgen'));
+    overlay.append(panel);$('presentation').append(overlay);
+  }
+  const score=overlay.querySelector('.original-example-score');const video=overlay.querySelector('video');
+  score.hidden=ironingVideoStep!==2;
+  if(ironingVideoStep===1){video.play().catch(()=>{});}else video.pause();
+}
+
 function advance(direction) {
   if(transitioningToModel) return;
   if(architecture?.advance(direction))return;
@@ -844,6 +871,9 @@ function advance(direction) {
     if(next>=0&&next<inputSteps.length){inputStep=next;updateInputStep();return;}
   }
   if(slides[current].scene==='shirt'){
+    if(ironingIntroStep===3&&((direction>0&&ironingVideoStep<3)||(direction<0&&ironingVideoStep>0))){
+      ironingVideoStep+=direction;updateIroningVideo();return;
+    }
     if((direction>0&&ironingIntroStep<3)||(direction<0&&ironingIntroStep>0)){
       ironingIntroStep+=direction;
       document.querySelectorAll('[data-intro-point]').forEach(point=>{const hidden=Number(point.dataset.introPoint)>0&&ironingIntroStep<3;point.style.visibility=hidden?'hidden':'visible';point.setAttribute('aria-hidden',String(hidden));});
@@ -957,6 +987,8 @@ function go(index, step = 0, start = false, immediate = false) {
     outputStep=backwards&&destination.focusGroup==='output'?outputSteps.length-1:0;
     inputStep=backwards&&destination.scene==='ironing-wireframe'?inputSteps.length-1:0;
     ironingIntroStep=backwards&&destination.scene==='shirt'?3:0;
+    ironingVideoStep=backwards&&destination.scene==='shirt'?3:0;
+    removeIroningVideo();
     ioRevealStep=backwards&&destination.title==='KI-Modell'?ioRevealStages.length-1:0;
     reasonsStep=backwards&&['Gründe','Anforderungen'].includes(destination.title)?destination.points.length-1:0;
   }

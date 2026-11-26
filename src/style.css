@@ -1529,3 +1529,11 @@ main#presentation.local-demo-slide .demo-caveat li{font-size:clamp(18px,1.5vw,26
 .arena-card-screenshot figcaption{font-size:clamp(16px,1.3vw,22px);color:#bccbd0;line-height:1.35;margin-top:10px}
 .arena-screenshot-expanded .arena-card-screenshot{animation:takeaway-reveal .3s .35s ease-out both}
 @media(prefers-reduced-motion:reduce){.arena-screenshot-expanded,.arena-screenshot-expanded .arena-card-screenshot{animation:none}}
+
+.ironing-demo-overlay{position:fixed;inset:95px 0 92px;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px 5vw;background:#09151de8;animation:takeaway-reveal .3s ease-out both}
+.ironing-demo-panel{width:min(1050px,100%);padding:18px;background:#192d2c;border:1px solid #a0f0cf;border-radius:12px}
+.ironing-demo-panel h2{font-size:clamp(24px,2vw,34px);color:#a0f0cf;margin:0 0 12px}
+.ironing-demo-media{position:relative}.ironing-demo-media video{display:block;width:100%;max-height:57vh;object-fit:contain;background:#08151a}
+.ironing-demo-media .original-example-score[hidden]{display:none}
+.ironing-demo-panel p{font-size:clamp(18px,1.4vw,24px);line-height:1.35;margin:12px 0 0;color:#bccbd0}
+@media(prefers-reduced-motion:reduce){.ironing-demo-overlay{animation:none}}

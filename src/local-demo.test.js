@@ -51,6 +51,7 @@ test('demo reveals observation and caveat together, reverses, replays and dispos
     video.pause();assert.equal(prompt.hidden,true);
     demo.controlVideo('stop');assert.equal(prompt.hidden,false);
     assert.equal(caveat.hidden,true);
+    assert.equal(demo.advance(1),true);assert.equal(video.paused,false);assert.equal(prompt.hidden,true);assert.equal(caveat.hidden,true);
     assert.equal(demo.advance(1),true);assert.equal(caveat.hidden,false);
     assert.equal(demo.advance(1),false);
     assert.equal(demo.advance(-1),true);assert.equal(caveat.hidden,true);
@@ -76,11 +77,11 @@ test('attempt carousel preserves caveats, pauses inactive video and supports rev
     const firstVideo=find(first,node=>node.tagName==='video');
     const secondVideo=find(second,node=>node.tagName==='video');
     assert.equal(first.inert,false);assert.equal(second.inert,true);
-    carousel.controlVideo('togglePlayback');assert.equal(firstVideo.paused,false);
+    assert.equal(carousel.advance(1),true);assert.equal(firstVideo.paused,false);
     assert.equal(carousel.advance(1),true); // first caveat
     assert.equal(carousel.advance(1),true); // second attempt
     assert.equal(firstVideo.paused,true);assert.equal(first.inert,true);assert.equal(second.inert,false);
-    carousel.controlVideo('togglePlayback');assert.equal(secondVideo.paused,false);
+    assert.equal(carousel.advance(1),true);assert.equal(secondVideo.paused,false);
     assert.equal(carousel.advance(-1),true); // back to first, with caveat retained
     assert.equal(secondVideo.paused,true);assert.equal(first.inert,false);
     assert.equal(carousel.advance(-1),true); // hide first caveat
