@@ -91,7 +91,7 @@ export const slides = [
     ],
     "scene": "shirt-reasons",
     "label": "KOMPLEXITÄT · SINNE · IMPLIZITES KÖNNEN · KONTINUIERLICHE WELT",
-    "notes": "Computerspiel als anschaulichen Vergleich verwenden, nicht als Behauptung, Spiele seien grundsätzlich einfach oder hätten nur diskrete Zustände. Auch Spiele können komplexe kontinuierliche Simulationen enthalten. Der entscheidende Unterschied: Für unsere reale Aufgabe erhalten wir kein vollständiges Zustandsmodell und keinen fertig definierten Aktionsraum. Die Aussage zur Kontinuität betrifft die für Robotersteuerung relevante makroskopische Beschreibung, nicht eine metaphysische Behauptung über die fundamentale Natur der Welt. Kameras und Controller tasten diskret ab; Auflösung, Koordinaten, Zeitraster und Aktionsdarstellung sind Modellierungsentscheidungen. Implizites Können heißt, dass erfolgreiche Handlung nicht automatisch eine vollständige verbale Regelbeschreibung voraussetzt. Die Informationsdichte nicht mit erfundenen Bitraten quantifizieren. Auf dem Laptop ist eine Vorschau der Modellgrafik zu sehen. Überleitung zur Schnittstelle: Welche Beobachtungen und Ziele wählen wir aus, und wie stellen wir Aktionen dar?"
+    "notes": "Die illustrative Animation beginnt ohne Stichpunkte mit dem Roboter in Bereitschaft. Beim ersten Weiter glättet ein Mann das Hemd; der Roboter stoppt das Absenken des Bügeleisens oberhalb der Hand. Das ist eine schematische Darstellung, keine trainierte Policy oder Physiksimulation. Computerspiel als anschaulichen Vergleich verwenden, nicht als Behauptung, Spiele seien grundsätzlich einfach oder hätten nur diskrete Zustände. Auch Spiele können komplexe kontinuierliche Simulationen enthalten. Der entscheidende Unterschied: Für unsere reale Aufgabe erhalten wir kein vollständiges Zustandsmodell und keinen fertig definierten Aktionsraum. Die Aussage zur Kontinuität betrifft die für Robotersteuerung relevante makroskopische Beschreibung, nicht eine metaphysische Behauptung über die fundamentale Natur der Welt. Kameras und Controller tasten diskret ab; Auflösung, Koordinaten, Zeitraster und Aktionsdarstellung sind Modellierungsentscheidungen. Implizites Können heißt, dass erfolgreiche Handlung nicht automatisch eine vollständige verbale Regelbeschreibung voraussetzt. Die Informationsdichte nicht mit erfundenen Bitraten quantifizieren. Auf dem Laptop ist eine Vorschau der Modellgrafik zu sehen. Überleitung zur Schnittstelle: Welche Beobachtungen und Ziele wählen wir aus, und wie stellen wir Aktionen dar?"
   },
 
   {
@@ -117,10 +117,10 @@ export const slides = [
     stackFeedback:'↺ Sensorfeedback und erneute Planung',
     stackSafety:'Schutzeinrichtung → Schutzstopp bei Person im Schutzfeld',
     points: [
+      'Der Arbeitsbereich wird von möglichen Störungen abgetrennt und gegen Risiken abgesichert.',
+      'Spezialisierte Werkzeuge passen genau zum Ablauf.',
       'Fest Trajektorien werden (sub-)millimetergenau eingehalten und wiederholt.',
       'Getrennte Module übernehmen evtl. Wahrnehmung, Planung und Regelung.',
-      'Spezialisierte Werkzeuge passen genau zum Ablauf.',
-      'Der Arbeitsbereich wird von möglichen Störungen abgetrennt und gegen Risiken abgesichert.',
       'Wird einmal programmiert und läuft dann zuverlässig 24/7.',
     ],
     scene:'classic-conveyor', label:'Illustrative Animation · keine Physiksimulation',

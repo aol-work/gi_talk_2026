@@ -27,6 +27,7 @@ export function createScene(canvas) {
   let showProjection = false;
   let currentKind, sensors = [], cameraLabels = [], depthPoints, ioBoxes = [];
   let reasonsPoint = null;
+  let reasonsStage=-1;
   let nodRobot;
   let outputMode=null, outputAxes, outputJointOverlay, outputFutureAxes, outputFutureJoints;
   let outputMaterials=[], outputExternalCamera, outputCone, outputFlow, actCameras=[];
@@ -446,7 +447,7 @@ export function createScene(canvas) {
       viewPosition.set(7,5,9);viewTarget.set(.2,.2,0);
     } else if (kind === 'shirt' || kind === 'shirt-smash' || kind === 'shirt-reasons' || kind === 'shirt-requirements' || kind==='shirt-output' || kind==='shirt-hierarchy' || kind.startsWith('shirt-intro-')) {
       const introStage=kind.startsWith('shirt-intro-')?Number(kind.at(-1)):null;
-      const updateIroning = createIroningScene(group, {introStage,smash: kind === 'shirt-smash', lookLeft:kind==='shirt-reasons', nod:kind==='shirt-requirements'||kind==='shirt-output', requirements:kind==='shirt-requirements', hierarchy:kind==='shirt-hierarchy', flow:kind==='shirt-output', laptopColor:laptopPreview?.kind==='architecture'?0xc5a0ff:0x425c66, screenTexture:['shirt-reasons','shirt-requirements','shirt-output','shirt-hierarchy'].includes(kind)?laptopPreview?.target.texture:null, pointingTarget:()=>{
+      const updateIroning = createIroningScene(group, {introStage,smash: kind === 'shirt-smash', lookLeft:kind==='shirt-reasons', reasonStep:()=>reasonsStage, reducedMotion:()=>reduced.matches, nod:kind==='shirt-requirements'||kind==='shirt-output', requirements:kind==='shirt-requirements', hierarchy:kind==='shirt-hierarchy', flow:kind==='shirt-output', laptopColor:laptopPreview?.kind==='architecture'?0xc5a0ff:0x425c66, screenTexture:['shirt-reasons','shirt-requirements','shirt-output','shirt-hierarchy'].includes(kind)?laptopPreview?.target.texture:null, pointingTarget:()=>{
         if (!reasonsPoint) return null;
         const canvasRect=canvas.getBoundingClientRect();
         const pointRect=reasonsPoint.getBoundingClientRect();
@@ -587,7 +588,7 @@ export function createScene(canvas) {
             outputFutureJoints.children.forEach((marker,i)=>{marker.position.copy(positions[i]);marker.children[0].quaternion.copy(camera.quaternion);});
           }
         } else {
-          const phase=reduced.matches ? 0 : kind==='shirt-hierarchy' ? (hierarchyPlaying?(t-(hierarchyStart??=t))%8:0) : kind === 'shirt-requirements' ? t : kind === 'shirt-smash' ? Math.min(t - started, 7) : introStage!==null ? Math.min(t - started, 5.5) : (t - started) % (kind==='shirt-hierarchy'?8:5.5);
+          const phase=reduced.matches ? 0 : kind==='shirt-hierarchy' ? (hierarchyPlaying?(t-(hierarchyStart??=t))%8:0) : kind==='shirt-reasons'?t-started:kind === 'shirt-requirements' ? t : kind === 'shirt-smash' ? Math.min(t - started, 7) : introStage!==null ? Math.min(t - started, 5.5) : (t - started) % (kind==='shirt-hierarchy'?8:5.5);
           updateIroning(phase);
           if(introStage!==null) updateIroning.setIronSmokeTime(reduced.matches ? 0 : t-started);
           if(kind==='shirt-hierarchy'){
@@ -959,7 +960,7 @@ export function createScene(canvas) {
       if(question)question.visible=step>=3&&!learned;
     });
   }
-  function setReasonsPoint(point) { reasonsPoint=point; }
+  function setReasonsPoint(point,step=-1) { reasonsPoint=point;reasonsStage=step; }
   function setOutputMode(mode){
     outputMode=mode;
     if(outputCone)outputCone.visible=mode==='model-overview';

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 // Choreographed slapstick, not a cloth or robot physics simulation.
-export function createIroningScene(root, {smash = false, lookLeft = false, nod = false, hierarchy = false, requirements = false, flow = false, introStage = null, screenTexture = null, laptopColor = 0x425c66, pointingTarget = () => null} = {}) {
+export function createIroningScene(root, {smash = false, lookLeft = false, nod = false, hierarchy = false, requirements = false, flow = false, introStage = null, screenTexture = null, laptopColor = 0x425c66, pointingTarget = () => null, reasonStep = () => -1, reducedMotion = () => false} = {}) {
   const mint=0xa0f0cf, pale=0xd9e5e9, orange=0xff9b69;
   const mesh=(geometry,color,parent=root)=>{
     const object=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color,roughness:.5,metalness:.15}));
@@ -155,6 +155,46 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
   const tactilePads=[-1,1].map(side=>{
     const pad=box([.085,.2,.008],0xffb36c,[0,0,side*.041],gripper);pad.visible=false;return pad;
   });
+  const smoothingHand=lookLeft?mesh(new THREE.SphereGeometry(.1,16,10),0xe4b798,personBody):null;
+  if(smoothingHand){smoothingHand.scale.set(1.35,.4,1);smoothingHand.visible=false;}
+  let robotStop=null,robotQuestion=null;
+  if(lookLeft){
+    const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;
+    const context=canvas.getContext('2d');context.fillStyle='#ff9b69';context.font='bold 110px sans-serif';context.textAlign='center';context.textBaseline='middle';context.fillText('!',64,64);
+    const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+    robotStop=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false,depthWrite:false}));
+    robotQuestion=new THREE.Sprite(new THREE.SpriteMaterial({map:questionTexture,transparent:true,depthTest:false,depthWrite:false}));
+    robotQuestion.scale.set(.8,.8,1);robotQuestion.visible=false;root.add(robotQuestion);
+    robotStop.userData.ownedTexture=texture;robotStop.scale.set(.8,.8,1);robotStop.visible=false;root.add(robotStop);
+  }
+  const baby=lookLeft?new THREE.Group():null;
+  const babyLimbs=[];
+  const babyData=[];
+  if(baby){
+    root.add(baby);baby.visible=false;
+    for(let i=0;i<3;i++){
+      const canvas=document.createElement('canvas');canvas.width=256;canvas.height=128;
+      const context=canvas.getContext('2d');context.font='bold 64px sans-serif';context.textAlign='center';context.textBaseline='middle';
+      context.lineWidth=7;context.strokeStyle='#172b32';context.strokeText('1 GB',128,64);
+      context.fillStyle='#a0f0cf';context.fillText('1 GB',128,64);
+      const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+      const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false,depthWrite:false}));
+      sprite.userData.ownedTexture=texture;sprite.scale.set(.85,.425,1);baby.add(sprite);babyData.push(sprite);
+    }
+    const torso=mesh(new THREE.SphereGeometry(.25,20,14),0xf0c279,baby);
+    torso.scale.set(1.5,.7,.9);torso.position.y=.37;
+    const head=mesh(new THREE.SphereGeometry(.22,20,14),0xe4b798,baby);head.position.set(.39,.53,0);
+    for(const z of [-.09,.09]){
+      const eye=mesh(new THREE.SphereGeometry(.025,10,8),0x263f4a,baby);eye.position.set(.59,.56,z);
+    }
+    for(const x of [-.23,.23])for(const z of [-.17,.17]){
+      const limb=new THREE.Group();limb.position.set(x,.32,z);baby.add(limb);
+      const segment=mesh(new THREE.CylinderGeometry(.065,.075,.25,12),0xf0c279,limb);segment.position.y=-.1;
+      const hand=mesh(new THREE.SphereGeometry(.075,12,8),0xe4b798,limb);hand.position.set(.05,-.23,0);
+      babyLimbs.push(limb);
+    }
+  }
+  let previousReason=-2,reasonStarted=0;
   let previewReach=0;
   let previewGrip=0;
   function gripIron(open=0, rest=0) {
@@ -269,13 +309,126 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
       puff.material.opacity=.45*(1-phase);
     });
     if (lookLeft) {
-      const target=pointingTarget();
+      const stage=reasonStep();
+      if(stage!==previousReason){
+        reasonStarted=t;previousReason=stage;
+        geometry.attributes.position.array.set(original);geometry.attributes.position.needsUpdate=true;
+        geometry.computeVertexNormals();geometry.computeBoundingSphere();
+      }
+      spectator.visible=stage===0||stage===4;
+      baby.visible=stage===3;
+      smoke.visible=stage===3;
+      if(stage===3)smokePuffs.forEach((puff,i)=>{
+        const phase=reducedMotion()?i/4:((t-reasonStarted)*.35+i/4)%1;
+        puff.position.set(-3.2+Math.sin(phase*5+i)*.12,-.48+phase*.8,1.02);
+        puff.scale.setScalar(.7+phase*1.4);puff.material.opacity=.65*(1-phase);
+      });
+      if(stage===3){
+        const crawl=reducedMotion()?2:Math.max(0,t-reasonStarted);
+        baby.position.set(-1.1+2.2*smooth((crawl%8)/7),-1.3,2.05);
+        babyLimbs.forEach((limb,i)=>{limb.rotation.z=reducedMotion()?0:Math.sin(crawl*5+(i===0||i===3?0:Math.PI))*.35;});
+        babyData.forEach((sprite,i)=>{
+          const age=crawl-i*.8;
+          const phase=((age%2.4)+2.4)%2.4/2.4;
+          sprite.visible=reducedMotion()?i===0:age>=0;
+          sprite.position.set(.39,.95+(reducedMotion()?0:phase*1.15),0);
+          sprite.material.opacity=reducedMotion()?1:Math.min(1,phase*10)*(1-phase);
+        });
+      }
+      robotStop.visible=false;
+      robotQuestion.visible=false;
+      cloth.material.color.setHex(stage>=1?0x82b7f2:mint);
+      cloth.position.set(stage>=1?.35:0,.055,stage>=1?.15:0);
+      cloth.rotation.set(0,stage>=1?Math.PI/6:0,0);
+      if(stage===4){
+        const cheerfulTime=reducedMotion()?0:t-reasonStarted;
+        spectator.position.set(.65,-1.3,-1.55);spectator.scale.setScalar(1.1);spectator.rotation.y=0;
+        spectator.children.forEach(child=>{child.visible=child===personBody||child===humanIron||notes.includes(child);});
+        spectatorQuestion.visible=false;smoothingHand.visible=false;
+        root.updateMatrixWorld(true);
+        const ironOnShirt=new THREE.Vector3(.15+Math.sin(cheerfulTime*2)*.4,.13,-.35);
+        humanIron.position.copy(spectator.worldToLocal(root.localToWorld(ironOnShirt)));
+        humanIron.rotation.set(0,0,0);
+        const hand=humanIron.position.clone().add(new THREE.Vector3(0,.1,0));
+        const shoulder=new THREE.Vector3(.32,1.3,0),delta=hand.clone().sub(shoulder);
+        humanArm.position.copy(shoulder).lerp(hand,.5);humanArm.scale.y=delta.length();
+        humanArm.quaternion.setFromUnitVectors(up,delta.normalize());
+        notes.forEach((note,i)=>{
+          const phase=(cheerfulTime*.2+i/3)%1;
+          note.position.set(-.5+i*.45,2.05+phase*.6,.12);note.scale.setScalar(.65);
+        });
+      }
+      if(stage<=1){
+        const elapsed=reducedMotion()?1:Math.max(0,t-reasonStarted);
+        // Das Eisen hält oberhalb des Arbeitsbereichs, während die Hand den Stoff glättet.
+        iron.visible=true;iron.rotation.set(0,.35,0);
+        const approach=stage===0?smooth(elapsed/.8):0;
+        iron.position.set(-1.65+1.4*approach,1.25-.55*approach,.2+.35*approach);
+        joints[0].position.set(-2.6,-1.05,-.6);joints[1].position.set(-2.6,1.1,-.6);
+        const baseDelta=joints[1].position.clone().sub(joints[0].position);
+        links[0].position.copy(joints[0].position).lerp(joints[1].position,.5);
+        links[0].scale.y=baseDelta.length();links[0].quaternion.setFromUnitVectors(up,baseDelta.normalize());
+        gripIron();face.rotation.set(0,-.65,0);
+        robotStop.visible=stage===0&&elapsed>=.8;
+        robotStop.position.copy(joints[2].position).add(new THREE.Vector3(0,.65,0));
+        robotQuestion.visible=stage===1;
+        robotQuestion.position.copy(joints[2].position).add(new THREE.Vector3(-.8,0,0));
+        cloth.position.y=.055;
+        cloth.material.polygonOffset=true;cloth.material.polygonOffsetFactor=-1;cloth.material.polygonOffsetUnits=-1;
+        impacts.forEach(ray=>{ray.visible=false;});
+        if(stage===0){
+          spectator.position.set(.65,-1.3,-1.55);spectator.scale.setScalar(1.1);spectator.rotation.y=0;
+          spectator.children.forEach(child=>{child.visible=child===personBody;});
+          spectatorQuestion.visible=false;
+          root.updateMatrixWorld(true);
+          const reach=smooth(elapsed/.7);
+          const stroke=Math.sin(Math.max(0,elapsed-.7)*2)*.28;
+          const handWorld=root.localToWorld(new THREE.Vector3(.22+stroke,.13,-.45));
+          const hand=personBody.worldToLocal(handWorld);
+          const shoulder=new THREE.Vector3(.32,1.3,0);
+          hand.lerpVectors(new THREE.Vector3(.5,.85,.1),hand,reach);
+          const delta=hand.clone().sub(shoulder);
+          humanArm.position.copy(shoulder).lerp(hand,.5);humanArm.scale.y=delta.length();
+          humanArm.quaternion.setFromUnitVectors(up,delta.normalize());
+          smoothingHand.visible=true;smoothingHand.position.copy(hand);
+        }
+        return;
+      }
+      if(stage===2){
+        const elapsed=reducedMotion()?3:Math.max(0,t-reasonStarted);
+        const lower=smooth(elapsed/.8),stroke=smooth((elapsed-.8)/1.2);
+        const curl=smooth((elapsed-.8)/.25);
+        // Illustrative Stauchung: Eine lokale Stoffwelle baut sich direkt vor dem Eisen auf.
+        const positions=geometry.attributes.position;
+        const waveCenter=-.8+.5*stroke+.8; // Folgt dem Eisen mit festem Abstand.
+        for(let i=0;i<positions.count;i++){
+          const x=original[i*3],y=original[i*3+1],z=original[i*3+2];
+          const distance=x-waveCenter;
+          const across=Math.exp(-Math.pow((z-.15)/.55,4));
+          const wave=Math.exp(-Math.pow(distance/.23,2))*across*curl;
+          positions.setXYZ(i,x-.07*wave*Math.tanh(distance/.12),y+.32*wave,z);
+        }
+        positions.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingSphere();
+        iron.visible=true;iron.rotation.set(0,Math.PI/6,0);
+        iron.position.copy(new THREE.Vector3(-.8+.5*stroke,.06+.95*(1-lower),.15).applyEuler(cloth.rotation).add(cloth.position));
+        joints[0].position.set(-2.6,-1.05,-.6);joints[1].position.set(-2.6,1.1,-.6);
+        const baseDelta=joints[1].position.clone().sub(joints[0].position);
+        links[0].position.copy(joints[0].position).lerp(joints[1].position,.5);
+        links[0].scale.y=baseDelta.length();links[0].quaternion.setFromUnitVectors(up,baseDelta.normalize());
+        gripIron();
+        robotQuestion.visible=elapsed>=2;
+        robotQuestion.position.copy(joints[2].position).add(new THREE.Vector3(-.8,0,0));
+        impacts.forEach(ray=>{ray.visible=false;});
+        return;
+      }
+      const target=stage===3?baby.position.clone().add(new THREE.Vector3(.39,.53,0)):pointingTarget();
       const start=new THREE.Vector3(-2.6,1.1,-.6);
       const desired=target ? target.clone().sub(start).normalize() : new THREE.Vector3(-1,.3,0).normalize();
       pointingDirection.lerp(desired,.12).normalize();
       const direction=pointingDirection;
       const wiggle=.2*Math.sin(t*3.2);
       const wrist=start.clone().addScaledVector(direction,1.9+wiggle);
+      if(stage===3)wrist.y=Math.max(.85,wrist.y);
       const elbow=start.clone().lerp(wrist,.5).add(new THREE.Vector3(0,.35,0));
       const points=[new THREE.Vector3(-2.6,-1.05,-.6),start,elbow,wrist];
       joints.forEach((joint,i)=>joint.position.copy(points[i]));
@@ -283,6 +436,7 @@ export function createIroningScene(root, {smash = false, lookLeft = false, nod =
       iron.visible=true;
       iron.position.copy(wrist);
       iron.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),direction);
+      if(stage===3)iron.rotation.set(0,Math.atan2(-direction.z,direction.x),0);
       gripIron();
       impacts.forEach(ray=>{ray.visible=false;});
       face.position.copy(wrist);face.rotation.set(0,-.65,0);

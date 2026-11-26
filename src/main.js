@@ -24,7 +24,8 @@ let current = indexFromHash(location.hash, slides.length);
 let scene;
 let titleStep = 0;
 let ioRevealStep = 0;
-let reasonsStep = 0;
+let reasonsStep = -1;
+const reasonsPointIndex=(slide,step)=>slide.title==='Gründe'&&step>=1?step-1:step;
 let inputStep = 0;
 let outputStep = 0;
 let probabilityStep = 0;
@@ -569,11 +570,12 @@ function render() {
       }
       if(slide.layout==='try-it') {point.classList.add('try-it-point');point.classList.toggle('is-current',index===tryItStep);point.style.visibility=index<=tryItStep?'visible':'hidden';point.setAttribute('aria-hidden',String(index>tryItStep));}
       if(['Gründe','Anforderungen'].includes(slide.title)) {
+        const pointIndex=reasonsPointIndex(slide,reasonsStep);
         point.classList.add('reason-point');
-        point.classList.toggle('is-current',index===reasonsStep);
-        point.style.visibility=index<=reasonsStep?'visible':'hidden';
-        point.setAttribute('aria-hidden',String(index>reasonsStep));
-        point.setAttribute('aria-current',String(index===reasonsStep));
+        point.classList.toggle('is-current',index===pointIndex);
+        point.style.visibility=index<=pointIndex?'visible':'hidden';
+        point.setAttribute('aria-hidden',String(index>pointIndex));
+        point.setAttribute('aria-current',String(index===pointIndex));
       }
       list.append(point);
     });
@@ -668,7 +670,7 @@ function render() {
     const overlay=element('div','','output-visual-overlay');overlay.setAttribute('aria-live','polite');$('visual').append(overlay);updateOutputStep();
   }
   if(slide.title==='Anforderungen') {scene?.setRequirementSmoke((reasonsStep+1)/slide.points.length);scene?.nodForRequirement();}
-  if(slide.title==='Gründe') scene?.setReasonsPoint(document.querySelector('.reason-point.is-current'));
+  if(slide.title==='Gründe') scene?.setReasonsPoint(document.querySelector('.reason-point.is-current'),reasonsStep);
   if(slide.title==='KI-Modell') applyIoReveal();
   if(slide.scene==='ironing-wireframe') {updateInputStep();scene?.setInputCamera(inputSteps[inputStep].camera ?? -1);scene?.setInputKinematics(inputKinematicMode(inputSteps[inputStep].word));}
   if (slide.scene === 'cameras') {
@@ -881,9 +883,9 @@ function advance(direction) {
     }
   }
   if (['Gründe','Anforderungen'].includes(slides[current].title)) {
-    const maxStep=slides[current].points.length-1;
+    const maxStep=slides[current].points.length-1+(slides[current].title==='Gründe'?1:0);
     if(direction>0&&reasonsStep<maxStep){reasonsStep++;updateReasonsHighlight(direction);return;}
-    if(direction<0&&reasonsStep>0){reasonsStep--;updateReasonsHighlight(direction);return;}
+    if(direction<0&&reasonsStep>(slides[current].title==='Gründe'?-1:0)){reasonsStep--;updateReasonsHighlight(direction);return;}
   }
   if (slides[current].title === 'KI-Modell') {
     const maxStep = ioRevealStages.length-1;
@@ -990,7 +992,7 @@ function go(index, step = 0, start = false, immediate = false) {
     ironingVideoStep=backwards&&destination.scene==='shirt'?3:0;
     removeIroningVideo();
     ioRevealStep=backwards&&destination.title==='KI-Modell'?ioRevealStages.length-1:0;
-    reasonsStep=backwards&&['Gründe','Anforderungen'].includes(destination.title)?destination.points.length-1:0;
+    reasonsStep=backwards&&['Gründe','Anforderungen'].includes(destination.title)?destination.points.length-1+(destination.title==='Gründe'?1:0):destination.title==='Gründe'?-1:0;
   }
   titleStep = step;
   current=target;
@@ -1036,14 +1038,15 @@ function updateInputStep(){
   scene?.setInputKinematics(inputKinematicMode(stage.word));
 }
 function updateReasonsHighlight(direction=1) {
+  const pointIndex=reasonsPointIndex(slides[current],reasonsStep);
   document.querySelectorAll('.reason-point').forEach((point,index)=>{
-    const active=index===reasonsStep;
-    point.style.visibility=index<=reasonsStep?'visible':'hidden';
-    point.setAttribute('aria-hidden',String(index>reasonsStep));
+    const active=index===pointIndex;
+    point.style.visibility=index<=pointIndex?'visible':'hidden';
+    point.setAttribute('aria-hidden',String(index>pointIndex));
     point.classList.toggle('is-current',active);
     point.setAttribute('aria-current',String(active));
   });
-  scene?.setReasonsPoint(document.querySelector('.reason-point.is-current'));
+  scene?.setReasonsPoint(document.querySelector('.reason-point.is-current'),reasonsStep);
   if(slides[current].title==='Anforderungen') {scene?.setRequirementSmoke((reasonsStep+1)/slides[current].points.length);scene?.nodForRequirement(direction);}
 }
 
