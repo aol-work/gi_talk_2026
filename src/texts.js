@@ -175,8 +175,7 @@ export const carouselOrder = ['vibe', 'proof', 'singularity', 'utopia', 'optimus
 export const videoMedia = {
   optimus: {
     id: 'ZKHJH2QW9yQ',
-    src: '/assets/tesla-optimus-miami.mp4',
-    poster: '/assets/tesla-optimus-miami.jpg',
+    url: 'https://www.youtube.com/watch?v=ZKHJH2QW9yQ',
     title: 'Tesla Optimus – kurzer Demo-Clip aus Miami',
     credit: 'Cybernews / Publikumsaufnahme · Miami 2025 · Teleoperation nicht bestätigt',
     prompt: 'Teleoperation?',

@@ -1,3 +1,4 @@
+import { externalMediaLink } from './external-media.js';
 import {evaluationCardRange,evaluationStepCount} from './evaluation-reveal.js';
 export function originalExampleState(slide, step){
   const count=slide.originalExamples.length;
@@ -27,6 +28,6 @@ export function buildOriginalExample(slide,step){
     const score=el('div','','original-example-score');score.setAttribute('role','status');
     score.append(el('strong',data.score),el('span',data.metric));media.append(score);
   }
-  card.append(media,el('p',state.phase==='score'?data.protocol:data.caption,'original-example-caption'));
+  card.append(media,externalMediaLink(data.src),el('p',state.phase==='score'?data.protocol:data.caption,'original-example-caption'));
   return card;
 }

@@ -63,6 +63,7 @@ export function createTitleMedia({ initialStep = 0, onChange = () => {}, onVideo
   const cards = [...section.querySelectorAll('.carousel-card')];
   const nav = section.querySelector('.carousel-nav');
   let step = initialStep;
+  let optimusPhase=0;
 
   const buttons = labels.map((label, i) => {
     const button = document.createElement('button');
@@ -80,7 +81,12 @@ export function createTitleMedia({ initialStep = 0, onChange = () => {}, onVideo
     }));
   });
 
+  function setOptimusPhase(phase){
+    optimusPhase=phase;
+    section.classList.toggle('optimus-expanded',phase===1||phase===2);
+  }
   function setStep(index) {
+    setOptimusPhase(0);
     step = Math.max(0, Math.min(cards.length - 1, index));
     cards.forEach((card, i) => {
       const active = i === step;
@@ -101,6 +107,13 @@ export function createTitleMedia({ initialStep = 0, onChange = () => {}, onVideo
   setStep(initialStep);
   return { element: section, setStep,
     advance(direction) {
+      if(carouselOrder[step]==='optimus'){
+        const frame=cards[step].querySelector('[data-video]');
+        if(direction>0&&optimusPhase===0){setOptimusPhase(1);return true;}
+        if(direction>0&&optimusPhase===1){setOptimusPhase(2);videos.get(frame).togglePlayback();return true;}
+        if(direction>0&&optimusPhase===2){videos.get(frame).pause();setOptimusPhase(3);return true;}
+        if(direction<0&&optimusPhase>0){videos.get(frame).stop();setOptimusPhase(optimusPhase-1);return true;}
+      }
       const next = advanceCarousel(step, direction);
       if (!next) return false;
       setStep(next.step); return true;

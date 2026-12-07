@@ -1,7 +1,9 @@
+import { mountYouTube } from './youtube.js';
 import { videoText } from './texts.js';
 import { formatText } from './text-utils.js';
 
 export function mountVideoControls(frame, media, onTime = () => {}) {
+  if(media.id) return mountYouTube(frame,media,onTime);
   const video=document.createElement('video');
   video.src=media.src;video.poster=media.poster;video.preload='metadata';video.playsInline=true;
   video.setAttribute('aria-label',media.title);video.tabIndex=-1;
@@ -31,5 +33,5 @@ export function mountVideoControls(frame, media, onTime = () => {}) {
   video.addEventListener('click',togglePlayback);preview.onclick=togglePlayback;
   toggle.setAttribute('aria-label',formatText(videoText.playLabel,{title:media.title}));
   toggle.onclick=togglePlayback;stop.onclick=reset;mute.onclick=toggleMute;updateLabels();
-  return {togglePlayback,stop:reset,toggleMute,cueFall(){onTime(video.currentTime,null,'fall');},destroy(){video.pause();video.removeAttribute('src');video.load();controls.remove();}};
+  return {togglePlayback,pause(){video.pause();},stop:reset,toggleMute,cueFall(){onTime(video.currentTime,null,'fall');},destroy(){video.pause();video.removeAttribute('src');video.load();controls.remove();}};
 }

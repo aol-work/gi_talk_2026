@@ -697,7 +697,7 @@ main#presentation > #copy > h1 .title-headline,main#presentation > #copy > h1 .t
 
 .about-me-slide .about-gallery{display:flex;flex-direction:column;justify-content:center;gap:12px}
 .about-me-slide .about-photo{position:relative;flex:none;height:82%}
-.about-photo-caption{margin:0;text-align:center;color:#bccbd0;font-size:clamp(15px,1.2vw,20px);line-height:1.3}
+.about-photo-caption{margin:0;text-align:center;color:#bccbd0;font-size:clamp(22px,1.7vw,28px);line-height:1.3}
 .about-point[aria-pressed=false]{opacity:1}
 @media(min-width:801px){
   main#presentation.about-me-slide{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2vw,36px)}
@@ -1537,3 +1537,26 @@ main#presentation.local-demo-slide .demo-caveat li{font-size:clamp(18px,1.5vw,26
 .ironing-demo-media .original-example-score[hidden]{display:none}
 .ironing-demo-panel p{font-size:clamp(18px,1.4vw,24px);line-height:1.35;margin:12px 0 0;color:#bccbd0}
 @media(prefers-reduced-motion:reduce){.ironing-demo-overlay{animation:none}}
+
+/* Die aktive Karte wächst um ihren bestehenden Mittelpunkt. */
+.carousel-slide .title-carousel.optimus-expanded .carousel-card.is-active{
+  width:90%;transform:translate(-50%,-50%) scale(1);background:#101b22;
+}
+.carousel-slide .title-carousel .carousel-card.reality{transition:width .5s ease,transform .65s cubic-bezier(.2,.7,.2,1),opacity .65s}
+.carousel-slide .title-carousel .carousel-card.reality .title-media-frame{transition:height .5s ease}
+.carousel-slide .title-carousel.optimus-expanded .carousel-card.is-active .title-media-frame{
+  height:clamp(240px,calc(100svh - 380px),800px);
+}
+.title-carousel.optimus-expanded .carousel-card:not(.is-active){visibility:hidden}
+@media(prefers-reduced-motion:reduce){
+  .carousel-slide .title-carousel .carousel-card.reality,
+  .carousel-slide .title-carousel .carousel-card.reality .title-media-frame{transition:none}
+}
+
+/* Externe Medien: sichtbarer Ausweg bei fehlendem Netzwerk oder Codec. */
+.external-media-link{display:block;font-size:.8rem;line-height:1.4;color:var(--accent,#8edbc4);padding:.35rem .5rem;overflow-wrap:anywhere}
+.external-media-link[hidden]{display:none}
+.video-frame iframe{pointer-events:auto}
+.original-example-expanded>.external-media-link{grid-column:2}
+.training-specific-media video[data-training-video="teleop"]{height:calc(100% - 24px)}
+.training-specific-media .external-media-link{font-size:10px;padding:2px 6px}

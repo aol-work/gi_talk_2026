@@ -4,55 +4,72 @@
     "source": "https://tonyzhaozh.github.io/aloha/resources/slot_battery.mp4",
     "project": "https://tonyzhaozh.github.io/aloha/",
     "description": "ACT policy rollout: slot battery, vollständiger Clip, Originalgeschwindigkeit",
-    "processing": "H.264, 960 Pixel breit, ohne Ton"
+    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS benötigt Browserunterstützung; alternativ Projektlink öffnen."
   },
   {
     "file": "eval-roboarena.mp4",
     "source": "https://robo-arena.github.io/assets/intro-Ddh-EWVB.mp4",
     "project": "https://robo-arena.github.io/",
     "description": "Projekt-Intro mit Montage realer Manipulationsaufgaben, vollständiger Clip; kein einzelner A/B-Vergleich",
-    "processing": "H.264, 1280 Pixel breit, ohne Ton, kein Beschnitt"
+    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS benötigt Browserunterstützung; alternativ Projektlink öffnen."
   },
   {
     "file": "eval-robolab-onion.mp4",
     "source": "https://research.nvidia.com/labs/srl/projects/robolab/static/videos/Put_the_onion_in_the_wood_bowl_0_viewport_3X.mp4",
     "project": "https://research.nvidia.com/labs/srl/projects/robolab/",
     "description": "Simulierte Beispielaufgabe: Zwiebel in eine Holzschüssel, vollständiger Clip, 3-fache Geschwindigkeit bereits im Original",
-    "processing": "H.264, 960 Pixel breit, ohne Ton"
+    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS benötigt Browserunterstützung; alternativ Projektlink öffnen."
   },
   {
     "file": "dreamzero-ironing.mp4",
     "source": "https://dreamzero0.github.io/labs/gear/videos/agi_unseen/hsl/NEWUNSEEN_051.m3u8",
     "project": "https://dreamzero0.github.io/",
     "description": "Erstes reales Ausführungsvideo unter Unseen Tasks → Iron the Clothes. Vollständiger Clip, Original bereits 4-fach beschleunigt.",
-    "processing": "HLS nach H.264 MP4, 1280×720, ohne Ton, unveränderte Dauer 11,5 Sekunden",
     "metrics": {
       "ironing_task_progress_percent": 28.57,
       "unseen_average_task_progress_percent": 39.49,
       "source": "https://dreamzero0.github.io/_next/static/chunks/dafefddb10878518.js",
       "retrieved": "2026-11-26",
       "note": "Aufgabenfortschritt, keine binäre Erfolgsquote."
-    }
+    },
+    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS benötigt Browserunterstützung; alternativ Projektlink öffnen."
   },
   {
     "file": "dreamzero-remove-hat.mp4",
     "source": "https://dreamzero0.github.io/labs/gear/videos/agi_unseen/hsl/NEWUNSEEN_016.m3u8",
     "project": "https://dreamzero0.github.io/",
     "description": "Hut von der Schaufensterpuppe abnehmen; reales Ausführungsvideo",
-    "processing": "HLS nach H.264 MP4, ohne Ton, keine Kürzung oder zusätzliche Beschleunigung"
+    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS benötigt Browserunterstützung; alternativ Projektlink öffnen."
   },
   {
     "file": "dreamzero-untie-shoelaces.mp4",
     "source": "https://dreamzero0.github.io/labs/gear/videos/agi_unseen/hsl/NEWUNSEEN_006_02.m3u8",
     "project": "https://dreamzero0.github.io/",
     "description": "Schnürsenkel lösen; reales Ausführungsvideo",
-    "processing": "HLS nach H.264 MP4, ohne Ton, keine Kürzung oder zusätzliche Beschleunigung"
+    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS benötigt Browserunterstützung; alternativ Projektlink öffnen."
   },
   {
     "file": "dreamzero-shirt-folding.mp4",
     "source": "https://dreamzero0.github.io/labs/gear/videos/agi_post_train/hsl/DreamZero_AgiBotPostTrain_ShirtFolding_2x.m3u8",
     "project": "https://dreamzero0.github.io/",
     "description": "Post-Training: Shirt Folding; vollständiges Video, Original 2×",
-    "processing": "HLS nach H.264 MP4, ohne Ton, keine Kürzung oder zusätzliche Beschleunigung"
+    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS benötigt Browserunterstützung; alternativ Projektlink öffnen."
+  },
+  {
+    "file": "teleop_restroom_10x_speed.mp4",
+    "source": "https://mobile-aloha.github.io/resources/teleop/teleop_restroom_10x_speed.mp4",
+    "project": "https://mobile-aloha.github.io/",
+    "delivery": "Extern eingebunden; keine lokale Videokopie."
+  },
+  {
+    "file": "robotwin-stack-blocks-two.mp4",
+    "source": "https://robotwin-platform.github.io/doc/tasks/task_video_clean/stack_blocks_two/aloha-agilex_world.mp4",
+    "project": "https://robotwin-platform.github.io/",
+    "delivery": "Extern eingebunden; keine lokale Videokopie."
+  },
+  {
+    "file": "tesla-optimus-miami.mp4",
+    "source": "https://www.youtube.com/watch?v=ZKHJH2QW9yQ",
+    "delivery": "YouTube-Einbettung nach Wiedergabeaktion und Original-Link; keine lokale Kopie."
   }
 ]

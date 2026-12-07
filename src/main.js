@@ -1,3 +1,4 @@
+import { externalMediaLink } from './external-media.js';
 import { originalExampleState, buildOriginalExample } from './evaluation-examples.js';
 import { evaluationStepCount, evaluationCardRange } from './evaluation-reveal.js';
 import { ioRevealStages, ioRevealState } from './io-reveal.js';
@@ -294,7 +295,7 @@ function render() {
         video.src=data.video.src;video.poster=data.video.poster;video.setAttribute('aria-label',data.video.label);
         video.muted=true;video.loop=true;video.playsInline=true;video.controls=true;video.preload='metadata';
         video.dataset.evalActive=String(data.table?evaluationCardStep>=start&&evaluationCardStep<=end:evaluationCardStep===start);
-        card.append(video);
+        card.append(video,externalMediaLink(data.video.src));
       }
 
       if(data.bars){const chart=element('div','','eval-bars');data.bars.forEach(([label,value])=>{const row=element('div','','eval-bar-row');const caption=element('div','','eval-bar-label');caption.append(element('span',label),element('strong',`${value} %`));const track=element('div','','eval-bar-track');const fill=element('div','','eval-bar-fill');fill.style.width=`${value}%`;track.append(fill);row.append(caption,track);chart.append(row);});card.append(chart);}
@@ -376,8 +377,8 @@ function render() {
     trainingSpecificPoints.forEach(text=>specificPoints.append(element('li',text)));
     specificCopy.append(specificPoints);descriptions.append(specificCopy);
     const media=document.createElementNS(pyramidSvg.namespaceURI,'foreignObject');media.setAttribute('x','2');media.setAttribute('y','2');media.setAttribute('width','416');media.setAttribute('height','232.25');media.classList.add('training-specific-media');
-    for(const [kind,src,label] of [['teleop','/assets/teleop_restroom_10x_speed.mp4','Teleoperation · Video mit zehnfacher Geschwindigkeit'],['formove','/assets/20260416_FORMOVE_ZDF_neu_geschnitten.mp4','Formove · Datenerfassung direkt vom Menschen']]){
-      const video=document.createElement('video');video.dataset.trainingVideo=kind;video.src=src;video.muted=true;video.loop=true;video.playsInline=true;video.controls=true;video.preload='metadata';video.setAttribute('aria-label',label);media.append(video);
+    for(const [kind,src,label] of [['teleop','https://mobile-aloha.github.io/resources/teleop/teleop_restroom_10x_speed.mp4','Teleoperation · Video mit zehnfacher Geschwindigkeit'],['formove','/assets/20260416_FORMOVE_ZDF_neu_geschnitten.mp4','Formove · Datenerfassung direkt vom Menschen']]){
+      const video=document.createElement('video');video.dataset.trainingVideo=kind;video.src=src;video.muted=true;video.loop=true;video.playsInline=true;video.controls=true;video.preload='metadata';video.setAttribute('aria-label',label);media.append(video);if(src.startsWith('https:')){const link=externalMediaLink(src);link.dataset.trainingLink=kind;media.append(link);}
     }
     pyramidSvg.append(media);pyramidSvg.removeAttribute('aria-hidden');pyramid.append(pyramidSvg);
     const mediaCaption=element('p','','training-specific-caption');mediaCaption.hidden=true;pyramid.append(mediaCaption);
@@ -406,8 +407,8 @@ function render() {
     const body=document.createElement('tbody');slide.rows.forEach(row=>{const tr=document.createElement('tr');row.forEach((value,index)=>tr.append(element(index===0?'th':'td',value)));body.append(tr);});table.append(body);wrapper.append(table);
     const layout=element('div','','comparison-layout');const results=element('div','','comparison-results');results.append(wrapper,element('p',slide.comparisonNote,'comparison-note'));
     const example=element('figure','','comparison-example');
-    const video=document.createElement('video');video.src='/assets/robotwin-stack-blocks-two.mp4';video.muted=true;video.loop=true;video.playsInline=true;video.controls=true;video.preload='auto';video.autoplay=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;video.setAttribute('aria-label','RoboTwin-Beispielvideo: Zwei Blöcke stapeln');
-    example.append(video);
+    const video=document.createElement('video');video.src='https://robotwin-platform.github.io/doc/tasks/task_video_clean/stack_blocks_two/aloha-agilex_world.mp4';video.muted=true;video.loop=true;video.playsInline=true;video.controls=true;video.preload='auto';video.autoplay=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;video.setAttribute('aria-label','RoboTwin-Beispielvideo: Zwei Blöcke stapeln');
+    example.append(video,externalMediaLink(video.src));
     layout.append(results,example);content.push(layout);
   }
   if (slide.equation && slide.title === 'KI-Modell') {
@@ -724,8 +725,8 @@ function morphTrainingShape(specific){
   });
 }
 function updateTrainingStep(){
-  // Backbone → Mid-Training → VLA-Aufwand → DP-Aufwand → Mid-Training → Post-Training → Fine-Tuning-Aufwand → Post-Training → einzelne Punkte → Videos.
-  const stage=trainingStep<0?-1:trainingStep===0?0:trainingStep<=4?1:2;
+  // Backbone → Mid-Training → VLA-Aufwand → Mid-Training → Post-Training → Fine-Tuning-Aufwand → DP-Aufwand → Post-Training → einzelne Punkte → Videos.
+  const stage=trainingStep<0?-1:trainingStep===0?0:trainingStep<=3?1:2;
   const specific=trainingStep===trainingVideoStep||trainingStep===trainingLastStep;
   const showPoints=trainingStep>=8;
   morphTrainingShape(specific);
@@ -742,11 +743,12 @@ function updateTrainingStep(){
   const caption=document.querySelector('.training-specific-caption');if(caption){caption.hidden=!specific;caption.textContent=trainingStep===trainingLastStep?'Formove · Daten direkt vom Menschen':'Teleoperation · 10× Geschwindigkeit';}
   document.querySelectorAll('[data-training-video]').forEach(video=>{
     const active=specific&&video.dataset.trainingVideo===(trainingStep===trainingLastStep?'formove':'teleop');
+    const link=video.parentElement.querySelector(`[data-training-link="${video.dataset.trainingVideo}"]`);if(link)link.hidden=!active;
     video.hidden=!active;
     if(active){if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)video.play().catch(()=>{});}
     else {video.pause();video.currentTime=0;}
   });
-  const overlay=document.querySelector('.training-cost-overlay');if(overlay){overlay.hidden=![2,3,6].includes(trainingStep);overlay.querySelector('.training-cost-warning').hidden=trainingStep!==2;overlay.querySelector('.training-cost-check').hidden=trainingStep!==6;overlay.querySelector('.training-cost-simple').hidden=trainingStep!==3;}
+  const overlay=document.querySelector('.training-cost-overlay');if(overlay){overlay.hidden=![2,5,6].includes(trainingStep);overlay.querySelector('.training-cost-warning').hidden=trainingStep!==2;overlay.querySelector('.training-cost-check').hidden=trainingStep!==5;overlay.querySelector('.training-cost-simple').hidden=trainingStep!==6;}
 }
 
 function removeIroningVideo(){
@@ -768,7 +770,7 @@ function updateIroningVideo(){
     const score=element('div','','original-example-score');score.setAttribute('role','status');
     score.append(element('strong',example.score),element('span',example.metric));
     media.append(video,score);panel.append(media,element('p','Reale Ausführung · 4× · 8 Testversuche · Aufgabenfortschritt einschließlich Teilerfolgen'));
-    overlay.append(panel);$('presentation').append(overlay);
+    panel.append(externalMediaLink(example.src));overlay.append(panel);$('presentation').append(overlay);
   }
   const score=overlay.querySelector('.original-example-score');const video=overlay.querySelector('video');
   score.hidden=ironingVideoStep!==2;
@@ -1141,7 +1143,7 @@ window.addEventListener('keydown',event=>{
     if (event.repeat) { event.preventDefault(); return; }
   }
   if(event.target.closest('button,a') && [' ','Enter'].includes(event.key)) return;
-  const actions={ArrowRight:()=>advance(1),PageDown:()=>{if(current<slides.length-1)go(current+1,0,true);},' ':()=>advance(1),ArrowLeft:()=>advance(-1),PageUp:()=>{if(current>0)go(current-1,0,true);},Home:()=>go(0),End:()=>go(slides.length-1),g:toggleOverview,n:toggleNotes,f:fullscreen};
+  const actions={ArrowRight:()=>advance(1),ArrowDown:()=>advance(1),PageDown:()=>{if(current<slides.length-1)go(current+1,0,true);},' ':()=>advance(1),ArrowLeft:()=>advance(-1),ArrowUp:()=>advance(-1),PageUp:()=>{if(current>0)go(current-1,0,true);},Home:()=>go(0),End:()=>go(slides.length-1),g:toggleOverview,n:toggleNotes,f:fullscreen};
   const action=actions[event.key]; if(action){event.preventDefault();action();}
 });
 render();

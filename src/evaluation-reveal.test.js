@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {evaluationStepCount} from './evaluation-reveal.js';
 import {slides} from './slides.js';
 
-test('Folie 15 behält einen eigenen Schritt für jedes Kästchen, auch ohne Inhalt',()=>{
+test('Die Einordnungsfolie behält einen eigenen Schritt für jedes Kästchen, auch ohne Inhalt',()=>{
   const slide=slides.find(slide=>slide.takeawayCards);
   assert.equal(evaluationStepCount(slide),8);
   assert.equal(slide.cards.filter(card=>!card.evidence).length,0);
@@ -27,7 +27,7 @@ test('Originalarbeit zeigt fünf Beispiele mit Vorschau, Wiedergabe und Kennzahl
       assert.deepEqual(originalExampleState(slide,exampleIndex*3+offset),{exampleIndex,phase,cardIndex:0});
     }
     const example=slide.originalExamples[exampleIndex];
-    assert.ok(existsSync(`public${example.src}`));
+    assert.equal(new URL(example.src).protocol,'https:');
     assert.ok(existsSync(`public${example.poster}`));
     assert.equal(example.metric,exampleIndex===4?'Vollständiger Aufgabenerfolg':'Aufgabenfortschritt');
   }

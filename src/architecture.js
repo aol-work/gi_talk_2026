@@ -5,7 +5,7 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
   const taskViews={31:'oat',33:'dp',36:'rt2',38:'pi0',41:'world',43:'world'};
   const vlaDiagram=(pi)=>`<div class="architecture-vla-diagram" style="--vla-rows:5;--vla-last:5">
     <section class="architecture-vla-input"><h3>Eingabe</h3><p>${pi?'2–3 aktuelle Kamerabilder<br>Gelenkwinkel (θ₀, θ₁, …)<br>Sprachanweisung':'Aktuelles Kamerabild<br>Sprachanweisung'}</p></section>
-    <span class="architecture-vla-input-arrow" aria-hidden="true"></span><div class="architecture-vla-blocks">${(pi?['Vortrainiertes VLM · PaliGemma (3B)','Action Expert · Denoiser','Kontinuierlicher Action-Chunk']:['Vortrainiertes VLM · PaLM‑E‑12B','Transformer erzeugt Aktionstokens','Dekodierung → Aktion']).map((label,i)=>(i?'<span class="architecture-vla-down-arrow" aria-hidden="true"></span>':'')+`<div class="architecture-act-block">${label}</div>`).join('')}</div>
+    <span class="architecture-vla-input-arrow" aria-hidden="true"></span><div class="architecture-vla-blocks">${(pi?['VLM · PaliGemma (3B)','Action Expert · Denoiser','Kontinuierlicher Action-Chunk']:['VLM · PaLM‑E‑12B','Transformer erzeugt Aktionstokens','Dekodierung → Aktion']).map((label,i)=>(i?'<span class="architecture-vla-down-arrow" aria-hidden="true"></span>':'')+`<div class="architecture-act-block">${label}</div>`).join('')}</div>
     <span class="architecture-vla-output-arrow" aria-hidden="true"></span><section class="architecture-vla-output"><h3>Ausgabe</h3><p>${pi?'Action-Chunk<br>50 Schritte':'Einzelne Aktion<br>1 Schritt'}</p><p>${pi?'Gelenk-Sollwerte (θ₀, θ₁, …)<br>+ Greifer, ggf. Basis':'Endeffektor-Poseänderung<br>Δx, Δy, Δz<br>Δrot<sub>x</sub>, Δrot<sub>y</sub>, Δrot<sub>z</sub><br>Greifer · Beenden'}</p></section>
   </div>`;
   const oatDiagram=`<div class="architecture-oat-diagram">
@@ -99,7 +99,7 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
 </section></div>
   <div class="architecture-task-stage" hidden>
     <div class="architecture-task-map">
-      <div class="architecture-task-links"><span aria-hidden="true">↓</span><div><h3>Task-spezifische Policies</h3><ul><li>Kein Text-Ziel</li><li>Trainiert "from scratch"</li></ul></div><span aria-hidden="true">↓</span></div>
+      <div class="architecture-task-links"><span aria-hidden="true">↓</span><div><h3>Task-spezifische Policies ("visuomotor policies")</h3><ul><li>Kein Text-Ziel</li><li>Trainiert "from scratch"</li></ul></div><span aria-hidden="true">↓</span></div>
       <div class="architecture-task-cards">
         <article class="architecture-task-card architecture-task-oat-card"><h2>OAT (2026)</h2><div class="architecture-task-oat-preview"></div></article>
         <article class="architecture-task-card architecture-task-dp-card"><h2>Diffusion Policy (2023)</h2><div class="architecture-task-dp-preview"></div></article>

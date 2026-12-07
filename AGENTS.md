@@ -1,34 +1,47 @@
 # Robot control presentation
 
-## Sprache
-Der Vortrag und alle sichtbaren Folientexte, Beschriftungen, Bedienelemente und Vortragsnotizen sind auf Deutsch. Auch die Zusammenarbeit in diesem Chat erfolgt auf Deutsch. Etablierte Fachbegriffe (z. B. Policy, VLA, Diffusion Policy, World-Action Model), Paper-Titel und Code-Bezeichner dürfen Englisch bleiben.
+## Sprache und Ziel
 
-## Intent
-Build a browser-based talk using Three.js, beginning with: “Why can AI prove new mathematical theorems, but a robot still isn’t ironing our shirts at home?” Treat this as a rhetorical question, not a claim that ironing demonstrations do not exist. Explain robot-control inputs and outputs before introducing model structures.
+Vortrag, sichtbare Beschriftungen, Bedienelemente, Notizen und Zusammenarbeit sind auf Deutsch. Etablierte Fachbegriffe, Paper-Titel und Code-Bezeichner dürfen Englisch bleiben.
 
-## Talk progression
-1. Symbols versus physical interaction: uncertainty, contact, deformation, feedback.
-2. Define observations, goals, action representations, frames, and horizons.
-3. Explain the closed-loop execution interface and low-level controller.
-4. Walk through direct policies, diffusion policies, VLAs, and world-action models.
-5. Compare design axes and return to household reliability.
+„Let's get physical: Wie KI einen Körper bekommt“ ist eine browserbasierte Präsentation, kein Robotercontroller. Die Leitfrage nach mathematischen Beweisen und dem Bügeln zu Hause ist rhetorisch: Bügeldemonstrationen existieren; es geht um zuverlässige physische Ausführung im Alltag. Keine Hardwareintegration, Konten oder Folieneditor-Frameworks ohne konkreten Auftrag.
 
-Diffusion is an action-generation approach; VLA describes modalities; world-action modeling includes future-world prediction. These categories overlap. Avoid presenting them as an exclusive taxonomy. Keep claims grounded in primary papers/project pages and include sources with slides. Mark toy animations as illustrative, never as trained model outputs or physics simulations. Verify specific theorem-proving examples before adding them.
+## Dramaturgie und fachliche Regeln
 
-## Implementation
-- Vite + vanilla JavaScript + Three.js; browser-only, no backend required.
-- `src/slides.js`: ordered slide content, notes, sources, and scene identifiers.
-- `src/scene.js`: shared renderer and procedural 3D diagrams. Dispose replaced geometry/materials.
-- `src/main.js`: navigation, hash links, overview, notes, fullscreen.
-- `src/style.css`: responsive presentation styling.
-- Preserve forward/back buttons, keyboard navigation, and direct slide selection.
-- Use readable HTML for text and accessible controls alongside Three.js canvas scenes.
-- Support reduced motion and a readable fallback if WebGL is unavailable.
-- Keep dependencies small and assets local; the presentation should work without network after build when served locally.
-- No remote deployment unless requested. Do not commit credentials, environment files, dependencies, or generated output.
+Der aktuelle Vortrag umfasst 19 Folien mit Einblendungen und Zoomschritten:
 
-## Development and validation
-`npm install`, then `npm run dev`. Run `npm test` and `npm run build` after functional changes. For navigation/rendering changes, check first/last boundaries, slide picker focus and Escape, hash links, notes, narrow screens, and browser console when browser tooling is available. Do not claim browser verification from a successful build alone.
+1. Titel, Vorstellung, fünf Leitfragen; Erwartung und Wirklichkeit im Karussell.
+2. Moravecs Paradoxon, klassische Steuerung, physische Herausforderungen und Anforderungen.
+3. Beobachtungen, Ziele, Aktionsräume, Bezugssysteme, Horizonte und geschlossener Regelkreis vor den Modellarchitekturen.
+4. Autoregression und Diffusion; OAT, Diffusion Policy, RT-2, π₀, VPP, DreamZero und hierarchische Planung.
+5. Training, Datenerfassung und Fine-Tuning; Evaluation durch Originalarbeiten, Simulation und Arena-Vergleiche.
+6. Alltagszuverlässigkeit, Ausblick, eigene Astra-Versuche, selbst ausprobieren, Rückblick und Fragen.
 
-## Scope
-This is a starter talk, not a robot controller. Prefer clear explanations and useful visuals over decorative animation. Do not add hardware integration, accounts, or a slide-editor framework without a concrete need.
+Diffusion bezeichnet ein Verfahren zur Aktionsgenerierung, VLA die Modalitäten, World-Action Modeling bezieht zukünftige Weltzustände ein. Diese Achsen überlappen; keine exklusive Taxonomie daraus machen. Quellen aus Originalarbeiten und Projektseiten bei den Folien pflegen. Neue konkrete Beispiele mathematischer Beweise vor Aufnahme verifizieren. Kennzahlen mit Protokoll und Datum einordnen; Aufgabenfortschritt, binäre Erfolgsrate und Arena-Rating unterscheiden. Eigene Versuche nicht als allgemeines Leistungsniveau darstellen.
+
+Prozedurale Animationen als Illustrationen kennzeichnen, niemals als Physiksimulation oder trainierte Modellausgabe. Notizen müssen zur tatsächlich exportierten Folienfolge und den sichtbaren Einblendungen passen; entfernte Stationen nicht weiter dokumentieren.
+
+## Umsetzung
+
+- Vite, Vanilla JavaScript, Three.js; nur Browser, kein Backend.
+- `src/slides.js`: Inhalte, Notizen, Quellen und endgültige Reihenfolge; `src/texts.js`: Karussell und Bedientexte.
+- `src/main.js`: Navigation, Layouts, Medien, Hash-Links, Auswahl, Notizen und Vollbild.
+- `src/scene.js`: gemeinsamer Renderer und prozedurale Diagramme; ersetzte Geometrien und Materialien freigeben.
+- `src/architecture.js`: zoombare Modellerklärung; `src/interface-tour.js`: Ein-/Ausgabe.
+- `src/local-demo.js`: eigene Versuche; `src/youtube.js` und `src/external-media.js`: Fremdmedien.
+- `src/style.css`: responsive Darstellung.
+- Vorwärts/rückwärts, Tastatursteuerung und direkte Auswahl erhalten. Lesbares HTML und zugängliche Bedienelemente neben Canvas anbieten.
+- Reduzierte Bewegung und einen lesbaren Fallback ohne WebGL unterstützen. Abhängigkeiten klein halten.
+- Kernvortrag und eigene Medien lokal bündeln. Externe Videos benötigen Internet; Original-Link als Alternative erhalten. YouTube erst bei Wiedergabeaktion laden.
+
+## Medien und Git
+
+Keine heruntergeladenen Fremdvideos einchecken. Originalquellen in `public/assets/evaluation-video-sources.json` und Herkunft in `public/assets/README.md` dokumentieren. Vom Vortragenden bestätigte eigene Astra-, GR00T- und FORMOVE-Videos dürfen lokal bleiben. Mobile-ALOHA-Teleoperation ist Fremdmaterial.
+
+Vor Aufnahme lokaler Rasterbilder und Videos beschreibende Metadaten mit `scripts/strip-media-metadata.py` entfernen. Farbprofile und technisch erforderliche Wiedergabeinformationen erhalten. Bei EXIF-Orientierung zuerst die sichtbare Ausrichtung sichern. Quellen-/Urheberangaben separat dokumentieren. Bei einer ausdrücklich beauftragten Verlaufsbereinigung auch alte Medienversionen berücksichtigen.
+
+Keine Zugangsdaten, Umgebungsdateien, Dependencies oder Build-Ausgaben committen. Kein Remote-Deployment ohne Auftrag. GitHub-Ziel ist `aol-work/gi_talk_2026`; Push erst nach Freigabe der lokalen Durchsicht durch den Nutzer.
+
+## Entwicklung und Prüfung
+
+`npm ci`, danach `npm run dev`. Nach Funktionsänderungen `npm test` und `npm run build` ausführen. Bei Navigation und Rendering zusätzlich erste/letzte Folie, Fokus und Escape in der Auswahl, Hash-Links, Notizen, schmale Fenster und Browserkonsole prüfen, sofern Browserwerkzeuge verfügbar sind. Externe Medien mit und ohne Netzwerk berücksichtigen. Keine Browserprüfung allein aus einem erfolgreichen Build ableiten.

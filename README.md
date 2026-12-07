@@ -1,17 +1,15 @@
 # Let's get physical: Wie KI einen Körper bekommt
 
-Browserbasierter deutscher Vortrag mit Vite, Vanilla JavaScript und einem gemeinsamen Three.js-Renderer.
+Deutscher Vortrag über KI in der Robotersteuerung, als browserbasierte Präsentation mit Vite, Vanilla JavaScript und Three.js. Die Leitfrage lautet: Warum kann KI neue mathematische Sätze beweisen, aber ein Roboter bügelt zu Hause noch nicht zuverlässig unsere Hemden? Das ist eine rhetorische Frage nach Alltagstauglichkeit; Bügeldemonstrationen werden ausdrücklich gezeigt.
 
-## Starten
-
-Node.js 20.19+ oder 22.12+:
+## Lokal starten und prüfen
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-Die von Vite ausgegebene lokale URL öffnen. Hot Reloading ist aktiv.
+Die von Vite ausgegebene URL öffnen. Empfohlen ist Node.js 22.12 oder neuer. Für die Produktionsfassung:
 
 ```sh
 npm test
@@ -19,62 +17,61 @@ npm run build
 npm run preview
 ```
 
-`dist/` über HTTP bereitstellen, nicht direkt als Datei öffnen. Kein Backend erforderlich. Grafiken und Utopie-Bild sind lokal; der Tesla-Clip und das historische von-Neumann-Porträt benötigen Internet.
+`dist/` über HTTP bereitstellen; nicht per `file://` öffnen. Es gibt kein Backend. Folientexte, Diagramme, Bilder und eigene Videos sind lokal. Externe Forschungsvideos und YouTube benötigen Internet. Quellenlinks bleiben auch bei fehlender oder gesperrter Videowiedergabe erreichbar. DreamZero verwendet HLS; wenn der Browser das Format nicht unterstützt, den Link zur Projektseite verwenden.
 
-## Steuerung
+## Inhalt
 
-- **→ / Page Down**: vorwärts; **← / Page Up**: zurück.
-- **Leertaste**: vorwärts; auf der Videostation stattdessen abspielen/pausieren.
-- **K**: Video abspielen/pausieren; **S**: stoppen; **M**: Ton umschalten.
-- Am Videoende fallen die Buchstaben von „Robotern“ automatisch bis zur animierten Trennlinie. Beim anschließenden AIDOL-Clip fällt die gesamte Überschrift ab dem vorläufigen Auslöser bei Sekunde 18. Beide Player bleiben auf dem letzten sichtbaren Bild pausiert. **Leertaste/K** startet anschließend einen neuen Durchlauf; **R** löst den Buchstabensturz optional vorzeitig aus.
-- **Home / End**: erste / letzte Folie.
-- **G**: Folienauswahl; **Escape**: schließen.
-- **N**: Notizen; **F**: Vollbild. Im Vollbild verschwinden Bedienknöpfe und Tastaturhinweise; Foliennummer, Fortschritt und Tastatursteuerung bleiben erhalten. Im Fenstermodus sind alle Bedienelemente sichtbar.
-- `#7`: Direktlink zur siebten Folie.
+Die 19 Folien enthalten teilweise mehrere Einblendungen und Zoomschritte:
 
-Das Karussell auf Folie 2 durchläuft Vibe Coding → Mathematik → Singularität → Wahrnehmung (Haushaltsutopie) → Realität (Tesla) → AIDOL → Frühstück mit Roboterarm (Simone Giertz). Vorwärts/rückwärts navigiert erst die Stationen, dann die Folien. Alle Stationen besitzen direkt auswählbare Knöpfe. Auf Vibe Coding führen vier Vorwärtsschritte in die rekursive Folienminiatur; erst danach folgt Mathematik. Zurück führt durch dieselben Zoomebenen. Die Stationsknöpfe erlauben, den Zoom zu überspringen.
+1. Titel, Vorstellung und fünf Leitfragen.
+2. Erwartung und Wirklichkeit: Coding, Wissenschaft, Hard Takeoff, Haushaltsutopie, Optimus und verbleibende Arbeit.
+3. Warum Robotik anders ist: Moravecs Paradoxon, klassische Steuerung, physische Herausforderungen und Anforderungen.
+4. KI-Schnittstelle: Beobachtungen, Ziele, Aktionsräume, Koordinaten und zeitliche Horizonte; Ausführung im Regelkreis.
+5. Architektur: autoregressive Aktionstokens und Diffusion, OAT, Diffusion Policy, RT-2, π₀, VPP und DreamZero; hierarchische Planung.
+6. Training und Daten: Vortraining, Roboterdaten, Fine-Tuning und Teleoperation.
+7. Evaluation: Originalarbeiten, RoboLab und RoboArena; Aufgabenfortschritt, Erfolgsquoten und Grenzen der Alltagszuverlässigkeit.
+8. Ausblick, zwei eigene Astra-Versuche, Einladung zum Experimentieren, Rückblick und Fragen.
 
-Nach der Ausgangsfrage folgt **„Stimmt das überhaupt?“** mit einem Karussell aus zwei lokalen Astra-Roboterarm-Demos (30 und 21 Sekunden). Leertaste/K startet und pausiert. Am Videoende oder mit Pfeil rechts erscheint das **ABER**: 90 Minuten, 30 Euro, Software zur Abstandsschätzung und ein Pfad für diesen Fall. Pfeil links blendet zunächst die Einordnung aus; danach geht es zurück. Danach folgt Versuch 2 mit dem Hinweis „5-mal schneller – der Basiscode war schon vorhanden“. Die Versuche lassen sich auch über die Knöpfe unter dem Karussell direkt auswählen. Beim Wechsel pausiert das vorherige Video. Videos und Poster sind lokal gebündelt. Angaben und Texte stehen im `local-demo`-Eintrag von `src/slides.js` unter `attempts`.
+Diffusion, VLA und World-Action Modeling beschreiben überlappende Entwurfsachsen. Die 3D-Szenen und Zahlenanimationen sind Illustrationen, keine Physiksimulationen oder Ausgaben trainierter Modelle. Quellen und Einordnungen stehen bei den Folien und in den Vortragsnotizen. Forschungsstände und Ranglisten sind datierte Momentaufnahmen.
 
-Danach folgt **Moravecs Paradoxon**: subjektiv mühelose Wahrnehmung und Bewegung können schwerer zu automatisieren sein als manche formalen Aufgaben. Die Folie verlinkt Moravecs Primärtext und grenzt die Aussage in den Notizen von einem allgemeinen Unmöglichkeitssatz ab.
+## Bedienung
 
-## Schnittstellen-Durchgang
+- **→ / Page Down / Leertaste**: nächster Schritt; **← / Page Up**: zurück. Auf Videostationen kann die Leertaste die Wiedergabe steuern.
+- **Home / End**: erste / letzte Folie; **G**: Folienauswahl; **Escape**: Auswahl schließen.
+- **N**: Vortragsnotizen; **F**: Vollbild.
+- **K**: Video abspielen/pausieren, soweit die aktive Station dies unterstützt; **S**: stoppen; **M**: Ton umschalten; **R**: optionaler Buchstabensturz im Einstieg.
+- `#7`: Direktlink zur siebten Folie. Knöpfe erlauben direkte Folien- und Karussellauswahl.
 
-Ab „Was geht rein? Was kommt raus?“ führen einzelne Folien durch Eingabe, Ziel und Ausgabe mit hervorgehobenen Begriffen. Schon bei „Bilder“ erscheint die Drahtgitter-Tischszene. Im nächsten Schritt zeigt eine zweite Perspektivkamera dieselbe 3D-Geometrie als 2D-Bild im Ausschnitt rechts unten. Danach folgt dieselbe Drahtgitter-Tischszene mit externer Kamera, Wrist-, Kopf- und Torsokamera sowie aktiver Infrarot-Tiefe. Die Ansichten teilen dieselbe Geometrie; die virtuelle Präsentationskamera fährt zwischen ihnen. Rotes Licht illustriert unsichtbares Infrarot. Tiefe ist eine Modalität und keine zusätzliche Montageposition.
+YouTube wird erst bei einer Wiedergabeaktion eingebettet. Der Player hat eigene Bedienelemente; bei Fokus im Player gelten dessen Tastenkürzel. Ein Stationswechsel beendet die Wiedergabe. Eigene Videos werden lokal abgespielt. Reduzierte Bewegung wird berücksichtigt; ohne WebGL bleiben Texte und HTML-Bedienelemente lesbar.
 
-Alle Schritte sind per Pfeiltasten, Folienauswahl und Hash-Link erreichbar, auch rückwärts. Reduced Motion und lesbarer Text ohne WebGL werden berücksichtigt. Alle 3D-Szenen sind Illustrationen, keine Simulationen oder trainierten Modellausgaben.
+## Dateien und Bearbeitung
 
-## Texte bearbeiten
-
-Texte sind normale JavaScript-Strings, ohne HTML. `\n` erzeugt einen Zeilenumbruch. Änderungen erscheinen über Vite Hot Reloading.
-
-| Was ändern? | Datei / Bereich |
+| Datei | Inhalt |
 | --- | --- |
-| Karussell-Überschriften, Bildunterschriften, Alternativtexte | `src/texts.js` → `carouselText` |
-| Video-Titel, Quellen, Ende und Buchstaben-Auslöser | `src/texts.js` → `videoMedia` |
-| Name, Kopfzeile, Buttons, Fehlermeldungen | `src/texts.js` → `uiText` und `videoText` |
-| Texte in Mathematik- und Singularitätsgrafik | `src/texts.js` → `diagramText` |
-| Folientitel, Einleitung, Stichpunkte, Notizen, Quellen | `src/slides.js` (ein Feld pro Zeile) |
-| Eingabe/Ziel/Ausgabe und Kameradurchgang | `src/interface-tour.js` |
+| `src/slides.js` | Folien, endgültige Reihenfolge, Einblendungsdaten, Notizen und Quellen |
+| `src/texts.js` | Karussell, Bedientexte, Quellen und Videoangaben |
+| `src/main.js` | Navigation, Folienlayouts, Notizen, Vollbild und Medien |
+| `src/scene.js`, `src/architecture.js` | Three.js-Szenen und zoombare Architekturerklärung |
+| `src/interface-tour.js` | Eingabe-/Ausgabedurchgang |
+| `src/local-demo.js` | Eigene Astra-Versuche |
+| `src/youtube.js`, `src/external-media.js` | Externe Videoeinbindung und Quellenlinks |
+| `src/style.css` | Layout und responsive Darstellung |
+| `public/assets/README.md` | Medienherkunft |
+| `public/assets/evaluation-video-sources.json` | Originalquellen der externen Videos |
+| `backup/` | Archivierte, nicht in den Vortrag eingebundene Entwürfe |
 
-Beispiel in `carouselText.optimus`: `heading: 'Realität'`. Der Titel steht dann automatisch auf der Karte. Die rekursive Miniatur übernimmt die Vibe-Coding-Texte, Kopfzeile und Folienanzahl ebenfalls automatisch aus diesen Daten.
+Texte sind normale JavaScript-Strings, kein HTML; `\n` erzeugt einen Zeilenumbruch. Technische IDs und Platzhalter wie `{title}` beibehalten. Nach Funktionsänderungen Tests und Build ausführen. Navigation, Medien, schmale Fenster und Browserkonsole zusätzlich im Browser prüfen; ein erfolgreicher Build ersetzt das nicht.
 
-Platzhalter in UI-Meldungen wie `{title}`, `{seconds}` oder `{depth}` beibehalten. Quellen-URLs sind eigene Felder. Die technischen IDs (`optimus`, `aidol`, `work` usw.) müssen gleich bleiben. Formulierungen mit `<`, `>` oder `&` werden als Text angezeigt, nicht als HTML ausgeführt.
+## Medien und Veröffentlichung
 
-`index.html` und `src/title-media.js` enthalten nur noch Layout und Textverweise. `src/illustrations.js` erzeugt die beschrifteten lokalen SVG-Bilder aus `src/texts.js`; die SVG-Layoutvorlagen liegen unter `src/assets/`. Die alten statischen Versionen werden nicht mehr verwendet.
+Fremde Videos werden von ihren Originalquellen eingebunden oder verlinkt; heruntergeladene Videokopien gehören nicht ins Repository. Eigene Videos und lokale Vorschaubilder sind gebündelt. Die Herkunftsdokumentation ist keine pauschale Lizenz für fremde Bilder, Logos oder verlinkte Videos.
 
-Weitere Dateien: `src/scene.js` (Three.js), `src/main.js` (Navigation), `src/video-controls.js` (Player), `src/title-robots.js` (Titelfiguren). Medienherkunft und Quellen: `public/assets/README.md`.
-
-## Prüfung
-
-Tests und Produktionsbuild laufen lokal. Der Build meldet einen Größenhinweis für das gemeinsame Three.js-Bundle. Browserdarstellung und YouTube-Wiedergabe sind in dieser Umgebung nicht verifiziert: kein Browser-MCP verfügbar, lokaler Snap-Firefox nicht ausführbar.
-
-## Git
-
-Die initiale Umgebung stellte `.git/` nur lesbar bereit; deshalb wurde kein Repository initialisiert. Sobald Git-Metadaten beschreibbar sind:
+Vor dem Hinzufügen neuer Bilder und Videos beschreibende Metadaten entfernen:
 
 ```sh
-git init -b main
-git add .gitignore AGENTS.md README.md package.json package-lock.json index.html src public
-git commit -m "Bootstrap Three.js robot control presentation"
+python3 scripts/strip-media-metadata.py PFAD_ZUR_DATEI
 ```
+
+Das Skript entfernt EXIF/XMP/IPTC, Bildkommentare und Text-/Zeitmetadaten sowie Video-Metadaten und Kapitel. JPEG-/PNG-Bilddaten und Video-/Audiostreams werden nicht neu kodiert; Farbprofile und technisch notwendige Containerangaben bleiben erhalten. Videos benötigen FFmpeg. Bilder mit EXIF-Drehung vorab korrekt ausrichten.
+
+Vorgesehenes GitHub-Repository: [aol-work/gi_talk_2026](https://github.com/aol-work/gi_talk_2026). Veröffentlichung erst nach lokaler Durchsicht. Kein automatisches Deployment eingerichtet. `node_modules/`, `dist/`, Zugangsdaten und Umgebungsdateien bleiben außerhalb von Git.
