@@ -1,3 +1,4 @@
+import { setVideoSource, playVideo, pauseVideo, disposeVideo } from './video-source.js';
 import { externalMediaLink } from './external-media.js';
 import { originalExampleState, buildOriginalExample } from './evaluation-examples.js';
 import { evaluationStepCount, evaluationCardRange } from './evaluation-reveal.js';
@@ -75,7 +76,7 @@ function render() {
   const previousExampleBounds=previousExample?.getBoundingClientRect();
   const previousExamplePhase=previousExample?.dataset.phase;
   const previousExampleVideo=previousExample?.querySelector('video');
-  const previousExampleSrc=previousExampleVideo?.getAttribute('src');
+  const previousExampleSrc=previousExampleVideo?.dataset.mediaSource;
   const previousExampleTime=previousExampleVideo?.currentTime??0;
   architecture?.destroy();architecture=undefined;
   localDemo?.destroy();
@@ -588,11 +589,11 @@ function render() {
     slide.sources.forEach(([title,url])=>{const a=element('a',title+' ↗');a.href=url;a.target='_blank';a.rel='noreferrer';sources.append(a);});
     content.push(sources);
   }
-  $('copy').querySelectorAll('video').forEach(video=>video.pause());
+  $('copy').querySelectorAll('video').forEach(disposeVideo);
   $('copy').replaceChildren(...content);
   const nextExample=$('copy').querySelector('.original-example');
   const nextExampleVideo=nextExample?.querySelector('video');
-  if(nextExampleVideo&&previousExampleSrc===nextExampleVideo.getAttribute('src')){
+  if(nextExampleVideo&&previousExampleSrc===nextExampleVideo.dataset.mediaSource){
     nextExampleVideo.addEventListener('loadedmetadata',()=>{nextExampleVideo.currentTime=Math.min(previousExampleTime,nextExampleVideo.duration||previousExampleTime);},{once:true});
   }
   if(nextExample&&previousExampleBounds&&previousExamplePhase!==nextExample.dataset.phase&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -604,7 +605,7 @@ function render() {
   }
 
   if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    $('copy').querySelectorAll('.eval-card-video[data-eval-active="true"]').forEach(video=>video.play().catch(()=>{}));
+    $('copy').querySelectorAll('.eval-card-video[data-eval-active="true"]').forEach(playVideo);
   }
 
   architecture?.layout();
@@ -753,7 +754,7 @@ function updateTrainingStep(){
 
 function removeIroningVideo(){
   const overlay=document.querySelector('.ironing-demo-overlay');
-  overlay?.querySelector('video')?.pause();overlay?.remove();
+  const video=overlay?.querySelector('video');if(video)disposeVideo(video);overlay?.remove();
 }
 function updateIroningVideo(){
   if(ironingVideoStep===0||ironingVideoStep===3){removeIroningVideo();return;}
@@ -764,7 +765,7 @@ function updateIroningVideo(){
     const panel=element('div','','ironing-demo-panel');
     panel.append(element('h2','DreamZero (2026) · Autonomes Bügeln'));
     const media=element('div','','ironing-demo-media');
-    const video=document.createElement('video');video.src=example.src;video.poster=example.poster;
+    const video=document.createElement('video');setVideoSource(video,example.src);video.poster=example.poster;
     video.muted=true;video.playsInline=true;video.controls=true;video.loop=true;
     video.setAttribute('aria-label','DreamZero bügelt · autonome Ausführung · 4×');
     const score=element('div','','original-example-score');score.setAttribute('role','status');
@@ -774,7 +775,7 @@ function updateIroningVideo(){
   }
   const score=overlay.querySelector('.original-example-score');const video=overlay.querySelector('video');
   score.hidden=ironingVideoStep!==2;
-  if(ironingVideoStep===1){video.play().catch(()=>{});}else video.pause();
+  if(ironingVideoStep===1){playVideo(video);}else pauseVideo(video);
 }
 
 function advance(direction) {

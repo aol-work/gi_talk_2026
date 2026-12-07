@@ -17,7 +17,7 @@ npm run build
 npm run preview
 ```
 
-`dist/` über HTTP bereitstellen; nicht per `file://` öffnen. Es gibt kein Backend. Folientexte, Diagramme, Bilder und eigene Videos sind lokal. Externe Forschungsvideos und YouTube benötigen Internet. Quellenlinks bleiben auch bei fehlender oder gesperrter Videowiedergabe erreichbar. DreamZero verwendet HLS; wenn der Browser das Format nicht unterstützt, den Link zur Projektseite verwenden.
+`dist/` über HTTP bereitstellen; nicht per `file://` öffnen. Es gibt kein Backend. Folientexte, Diagramme, Bilder und eigene Videos sind lokal. Externe Forschungsvideos und YouTube benötigen Internet. Quellenlinks bleiben auch bei fehlender oder gesperrter Videowiedergabe erreichbar. DreamZero verwendet HLS: Browser mit nativer Unterstützung spielen es direkt ab, andere über die lokal gebündelte, bei Bedarf geladene Bibliothek hls.js (Apache-2.0). Bei Netzwerk- oder Wiedergabefehlern bleibt der Link zur Projektseite verfügbar. Der [Lizenzhinweis zu hls.js](public/licenses/hls.js.txt) wird mit ausgeliefert.
 
 ## Inhalt
 
@@ -54,7 +54,7 @@ YouTube wird erst bei einer Wiedergabeaktion eingebettet. Der Player hat eigene 
 | `src/scene.js`, `src/architecture.js` | Three.js-Szenen und zoombare Architekturerklärung |
 | `src/interface-tour.js` | Eingabe-/Ausgabedurchgang |
 | `src/local-demo.js` | Eigene Astra-Versuche |
-| `src/youtube.js`, `src/external-media.js` | Externe Videoeinbindung und Quellenlinks |
+| `src/youtube.js`, `src/external-media.js`, `src/video-source.js` | Externe Videoeinbindung und Quellenlinks |
 | `src/style.css` | Layout und responsive Darstellung |
 | `public/assets/README.md` | Medienherkunft |
 | `public/assets/evaluation-video-sources.json` | Originalquellen der externen Videos |

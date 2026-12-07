@@ -1,3 +1,4 @@
+import { setVideoSource } from './video-source.js';
 import { externalMediaLink } from './external-media.js';
 import {evaluationCardRange,evaluationStepCount} from './evaluation-reveal.js';
 export function originalExampleState(slide, step){
@@ -19,7 +20,7 @@ export function buildOriginalExample(slide,step){
   card.dataset.phase=state.phase;
   card.append(el('h2',slide.cards[0].title),el('p',data.title,'eval-example'),el('p',data.training,'eval-text'),el('p',data.challenge,'eval-text'));
   const media=el('div','','original-example-media');
-  const video=el('video','','eval-card-video');video.src=data.src;video.poster=data.poster;
+  const video=el('video','','eval-card-video');setVideoSource(video,data.src);video.poster=data.poster;
   video.muted=true;video.loop=true;video.playsInline=true;video.preload='metadata';video.controls=state.phase==='playing';
   video.setAttribute('aria-label',data.title);video.dataset.exampleVideo='';
   video.dataset.evalActive=String(state.phase==='playing');

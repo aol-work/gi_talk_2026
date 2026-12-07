@@ -19,7 +19,7 @@ Der Vortrag enthält eigene lokale Medien, lokale Forschungsvorschaubilder und e
 - **ACT / ALOHA:** [Originalprojekt](https://tonyzhaozh.github.io/aloha/), Batterie einsetzen; autonomer Rollout.
 - **RoboLab:** [Originalprojekt](https://research.nvidia.com/labs/srl/projects/robolab/), Zwiebel in eine Holzschüssel; Simulation, im Original 3×.
 - **RoboArena:** [Originalprojekt](https://robo-arena.github.io/), Projektmontage; kein einzelner kontrollierter A/B-Vergleich.
-- **DreamZero:** [Originalprojekt](https://dreamzero0.github.io/), Bügeln, Hut abnehmen, Schnürsenkel lösen und T-Shirt falten. HLS-Originalvideos; bei fehlender HLS-Unterstützung Projektlink öffnen. Geschwindigkeit und Testprotokoll stehen bei den Beispielen. Aufgabenfortschritt ist keine binäre Erfolgsquote.
+- **DreamZero:** [Originalprojekt](https://dreamzero0.github.io/), Bügeln, Hut abnehmen, Schnürsenkel lösen und T-Shirt falten. HLS-Originalvideos; bei fehlender nativer HLS-Unterstützung übernimmt die lokal gebündelte Bibliothek hls.js die Wiedergabe. Bei Ladefehlern Projektlink öffnen. Geschwindigkeit und Testprotokoll stehen bei den Beispielen. Aufgabenfortschritt ist keine binäre Erfolgsquote.
 - **RoboTwin:** [Stack Blocks Two](https://robotwin-platform.github.io/doc/tasks/stack_blocks_two.html), offizielles Simulationsvideo; Quelle für den archivierten Vergleichsaufbau.
 
 Die Fremdvideos sind nicht lokal gebündelt. Sie benötigen Internet und können von ihren Anbietern geändert oder gesperrt werden. Ein Original-Link wird zusätzlich zur Einbettung angeboten. AIDOL und Simone Giertz gehören nicht zur aktuellen Folienfolge.

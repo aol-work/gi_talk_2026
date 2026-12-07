@@ -4,21 +4,21 @@
     "source": "https://tonyzhaozh.github.io/aloha/resources/slot_battery.mp4",
     "project": "https://tonyzhaozh.github.io/aloha/",
     "description": "ACT policy rollout: slot battery, vollständiger Clip, Originalgeschwindigkeit",
-    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS benötigt Browserunterstützung; alternativ Projektlink öffnen."
+    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS wird nativ oder über lokal gebündeltes hls.js abgespielt; alternativ Projektlink öffnen."
   },
   {
     "file": "eval-roboarena.mp4",
     "source": "https://robo-arena.github.io/assets/intro-Ddh-EWVB.mp4",
     "project": "https://robo-arena.github.io/",
     "description": "Projekt-Intro mit Montage realer Manipulationsaufgaben, vollständiger Clip; kein einzelner A/B-Vergleich",
-    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS benötigt Browserunterstützung; alternativ Projektlink öffnen."
+    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS wird nativ oder über lokal gebündeltes hls.js abgespielt; alternativ Projektlink öffnen."
   },
   {
     "file": "eval-robolab-onion.mp4",
     "source": "https://research.nvidia.com/labs/srl/projects/robolab/static/videos/Put_the_onion_in_the_wood_bowl_0_viewport_3X.mp4",
     "project": "https://research.nvidia.com/labs/srl/projects/robolab/",
     "description": "Simulierte Beispielaufgabe: Zwiebel in eine Holzschüssel, vollständiger Clip, 3-fache Geschwindigkeit bereits im Original",
-    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS benötigt Browserunterstützung; alternativ Projektlink öffnen."
+    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS wird nativ oder über lokal gebündeltes hls.js abgespielt; alternativ Projektlink öffnen."
   },
   {
     "file": "dreamzero-ironing.mp4",
@@ -32,28 +32,28 @@
       "retrieved": "2026-11-26",
       "note": "Aufgabenfortschritt, keine binäre Erfolgsquote."
     },
-    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS benötigt Browserunterstützung; alternativ Projektlink öffnen."
+    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS wird nativ oder über lokal gebündeltes hls.js abgespielt; alternativ Projektlink öffnen."
   },
   {
     "file": "dreamzero-remove-hat.mp4",
     "source": "https://dreamzero0.github.io/labs/gear/videos/agi_unseen/hsl/NEWUNSEEN_016.m3u8",
     "project": "https://dreamzero0.github.io/",
     "description": "Hut von der Schaufensterpuppe abnehmen; reales Ausführungsvideo",
-    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS benötigt Browserunterstützung; alternativ Projektlink öffnen."
+    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS wird nativ oder über lokal gebündeltes hls.js abgespielt; alternativ Projektlink öffnen."
   },
   {
     "file": "dreamzero-untie-shoelaces.mp4",
     "source": "https://dreamzero0.github.io/labs/gear/videos/agi_unseen/hsl/NEWUNSEEN_006_02.m3u8",
     "project": "https://dreamzero0.github.io/",
     "description": "Schnürsenkel lösen; reales Ausführungsvideo",
-    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS benötigt Browserunterstützung; alternativ Projektlink öffnen."
+    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS wird nativ oder über lokal gebündeltes hls.js abgespielt; alternativ Projektlink öffnen."
   },
   {
     "file": "dreamzero-shirt-folding.mp4",
     "source": "https://dreamzero0.github.io/labs/gear/videos/agi_post_train/hsl/DreamZero_AgiBotPostTrain_ShirtFolding_2x.m3u8",
     "project": "https://dreamzero0.github.io/",
     "description": "Post-Training: Shirt Folding; vollständiges Video, Original 2×",
-    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS benötigt Browserunterstützung; alternativ Projektlink öffnen."
+    "delivery": "Externe Originalquelle; keine Videokopie im Repository. HLS wird nativ oder über lokal gebündeltes hls.js abgespielt; alternativ Projektlink öffnen."
   },
   {
     "file": "teleop_restroom_10x_speed.mp4",

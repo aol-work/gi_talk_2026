@@ -28,7 +28,7 @@ Prozedurale Animationen als Illustrationen kennzeichnen, niemals als Physiksimul
 - `src/main.js`: Navigation, Layouts, Medien, Hash-Links, Auswahl, Notizen und Vollbild.
 - `src/scene.js`: gemeinsamer Renderer und prozedurale Diagramme; ersetzte Geometrien und Materialien freigeben.
 - `src/architecture.js`: zoombare Modellerklärung; `src/interface-tour.js`: Ein-/Ausgabe.
-- `src/local-demo.js`: eigene Versuche; `src/youtube.js` und `src/external-media.js`: Fremdmedien.
+- `src/local-demo.js`: eigene Versuche; `src/youtube.js` und `src/external-media.js`: Fremdmedien; `src/video-source.js`: HLS über lokal gebündeltes hls.js. HLS-Instanzen beim Ersetzen oder Verlassen eines Videos freigeben.
 - `src/style.css`: responsive Darstellung.
 - Vorwärts/rückwärts, Tastatursteuerung und direkte Auswahl erhalten. Lesbares HTML und zugängliche Bedienelemente neben Canvas anbieten.
 - Reduzierte Bewegung und einen lesbaren Fallback ohne WebGL unterstützen. Abhängigkeiten klein halten.
