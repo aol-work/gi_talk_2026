@@ -32,6 +32,7 @@ Prozedurale Animationen als Illustrationen kennzeichnen, niemals als Physiksimul
 - `src/architecture.js`: zoombare Modellerklärung; `src/interface-tour.js`: Ein-/Ausgabe.
 - `src/local-demo.js`: eigene Versuche; `src/youtube.js` und `src/external-media.js`: Fremdmedien; `src/video-source.js`: HLS über lokal gebündeltes hls.js. HLS-Instanzen beim Ersetzen oder Verlassen eines Videos freigeben.
 - `src/style.css`: responsive Darstellung.
+- `public/assets/`: gemeinsamer Ablageort für Bilder, SVG-Vorlagen und lokale Videos. SVG-Textvorlagen werden in `src/illustrations.js` über Vites `?raw`-Import geladen.
 - Vorwärts/rückwärts, Tastatursteuerung und direkte Auswahl erhalten. Lesbares HTML und zugängliche Bedienelemente neben Canvas anbieten.
 - Reduzierte Bewegung und einen lesbaren Fallback ohne WebGL unterstützen. Abhängigkeiten klein halten.
 - Kernvortrag und eigene Medien lokal bündeln. Externe Videos benötigen Internet; Original-Link als Alternative erhalten. YouTube erst bei Wiedergabeaktion laden.

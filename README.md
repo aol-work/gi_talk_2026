@@ -56,7 +56,7 @@ YouTube wird erst bei einer Wiedergabeaktion eingebettet. Der Player hat eigene 
 | `src/local-demo.js` | Eigene Astra-Versuche |
 | `src/youtube.js`, `src/external-media.js`, `src/video-source.js` | Externe Videoeinbindung und Quellenlinks |
 | `src/style.css` | Layout und responsive Darstellung |
-| `public/assets/README.md` | Medienherkunft |
+| `public/assets/` | Alle Bilder, SVG-Vorlagen und lokalen Videos; Herkunft in `README.md` |
 | `public/assets/evaluation-video-sources.json` | Originalquellen der externen Videos |
 
 Texte sind normale JavaScript-Strings, kein HTML; `\n` erzeugt einen Zeilenumbruch. Technische IDs und Platzhalter wie `{title}` beibehalten. Nach Funktionsänderungen Tests und Build ausführen. Navigation, Medien, schmale Fenster und Browserkonsole zusätzlich im Browser prüfen; ein erfolgreicher Build ersetzt das nicht.

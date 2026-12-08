@@ -10,7 +10,7 @@ test('every HTML and SVG text binding has an editable value',()=>{
     const source=readFileSync(new URL(file,import.meta.url),'utf8');
     for(const [,key] of source.matchAll(/data-(?:text|alt|label|href)="([\w.]+)"/g)) assert.equal(typeof getText(copy,key),'string',`${file}: ${key}`);
   }
-  for(const file of ['./assets/unit-distance.svg','./assets/singularity.svg']) {
+  for(const file of ['../public/assets/unit-distance.svg','../public/assets/singularity.svg']) {
     const source=readFileSync(new URL(file,import.meta.url),'utf8');
     for(const [,key] of source.matchAll(/\{\{([\w.]+)\}\}/g)) assert.equal(typeof getText(diagramText,key),'string');
   }

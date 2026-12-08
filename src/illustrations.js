@@ -1,5 +1,5 @@
-import unitDistanceTemplate from './assets/unit-distance.svg?raw';
-import singularityTemplate from './assets/singularity.svg?raw';
+import unitDistanceTemplate from '/assets/unit-distance.svg?raw';
+import singularityTemplate from '/assets/singularity.svg?raw';
 import { diagramText } from './texts.js';
 import { getText } from './text-utils.js';
 

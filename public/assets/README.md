@@ -10,7 +10,7 @@ Der Vortrag enthält eigene lokale Medien, lokale Forschungsvorschaubilder und e
 - `alex-formove.JPG`, `qr_code_alex_linkedin.png`, `formove-logo.svg`: vom Vortragenden bereitgestelltes Porträt, Kontakt-QR-Code und FORMOVE-Logo.
 - `robot-utopia.png`: KI-generierte Haushaltsutopie; Illustration eines bügelnden Roboters, kein Nachweis funktionierender Hardware.
 - `coding-*.svg`: selbst gezeichnete stilisierte Symbole der genannten Coding-Tools, keine offiziellen Logodateien.
-- Die SVG-Vorlagen in `src/assets/` werden durch `src/illustrations.js` beschriftet. Sie zeigen qualitative Illustrationen, keine gemessenen Daten oder Beweise. `proof-background.svg` ist ein ungenutzter früherer Entwurf.
+- Die SVG-Vorlagen in `public/assets/` werden durch `src/illustrations.js` beschriftet. Sie zeigen qualitative Illustrationen, keine gemessenen Daten oder Beweise. `proof-background.svg` ist ein ungenutzter früherer Entwurf.
 
 ## Externe Videos
 
@@ -26,7 +26,7 @@ Die Fremdvideos sind nicht lokal gebündelt. Sie benötigen Internet und können
 
 ## Forschungsvorschaubilder und Archiv
 
-`eval-*.jpg` und `dreamzero-*.jpg` sind Frames der jeweils gleichnamigen Originalvideos; die Zuordnung steht im Quellenmanifest. `roboarena-leaderboard-2026-11-21.png` ist ein vom Vortragenden bereitgestellter Screenshot der offiziellen Rangliste vom 21. November 2026. Er dokumentiert eine Momentaufnahme, keine aktuelle Live-Rangliste. `src/assets/lecunn.png` ist ein bereitgestelltes Bild für den Ausblick.
+`eval-*.jpg` und `dreamzero-*.jpg` sind Frames der jeweils gleichnamigen Originalvideos; die Zuordnung steht im Quellenmanifest. `roboarena-leaderboard-2026-11-21.png` ist ein vom Vortragenden bereitgestellter Screenshot der offiziellen Rangliste vom 21. November 2026. Er dokumentiert eine Momentaufnahme, keine aktuelle Live-Rangliste. `public/assets/lecunn.png` ist ein bereitgestelltes Bild für den Ausblick.
 
 
 ## Metadaten
