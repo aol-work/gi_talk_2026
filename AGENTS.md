@@ -4,18 +4,20 @@
 
 Vortrag, sichtbare Beschriftungen, Bedienelemente, Notizen und Zusammenarbeit sind auf Deutsch. Etablierte Fachbegriffe, Paper-Titel und Code-Bezeichner dürfen Englisch bleiben.
 
-„Let's get physical: Wie KI einen Körper bekommt“ ist eine browserbasierte Präsentation, kein Robotercontroller. Die Leitfrage nach mathematischen Beweisen und dem Bügeln zu Hause ist rhetorisch: Bügeldemonstrationen existieren; es geht um zuverlässige physische Ausführung im Alltag. Keine Hardwareintegration, Konten oder Folieneditor-Frameworks ohne konkreten Auftrag.
-
 ## Dramaturgie und fachliche Regeln
 
-Der aktuelle Vortrag umfasst 19 Folien mit Einblendungen und Zoomschritten:
+Der aktuelle Vortrag umfasst 19 Folien mit Einblendungen und Zoomschritten, gegliedert in zehn Themenpunkte:
 
-1. Titel, Vorstellung, fünf Leitfragen; Erwartung und Wirklichkeit im Karussell.
-2. Moravecs Paradoxon, klassische Steuerung, physische Herausforderungen und Anforderungen.
-3. Beobachtungen, Ziele, Aktionsräume, Bezugssysteme, Horizonte und geschlossener Regelkreis vor den Modellarchitekturen.
-4. Autoregression und Diffusion; OAT, Diffusion Policy, RT-2, π₀, VPP, DreamZero und hierarchische Planung.
-5. Training, Datenerfassung und Fine-Tuning; Evaluation durch Originalarbeiten, Simulation und Arena-Vergleiche.
-6. Alltagszuverlässigkeit, Ausblick, eigene Astra-Versuche, selbst ausprobieren, Rückblick und Fragen.
+1. Titel, persönliche Vorstellung und fünf Leitfragen.
+2. Erwartung und Wirklichkeit: Coding, Wissenschaft, Hard Takeoff, Haushaltsutopie, Optimus und verbleibende Arbeit.
+3. Warum Robotik anders ist: Moravecs Paradoxon und klassische Robotersteuerung.
+4. Physische Herausforderungen und Anforderungen an verlässliche Steuerung.
+5. Modellschnittstelle: Beobachtungen, Ziele, Aktionsräume, Bezugssysteme, Horizonte und geschlossener Regelkreis.
+6. Modellarchitekturen: Autoregression und Diffusion; OAT, Diffusion Policy, RT-2, π₀, VPP und DreamZero.
+7. Hierarchische Planung, Training, Datenerfassung und Fine-Tuning.
+8. Evaluation durch Originalarbeiten, Simulation und Arena-Vergleiche; Einordnung der Alltagszuverlässigkeit.
+9. Ausblick und zwei eigene Astra-Versuche.
+10. Selbst ausprobieren, Rückblick auf die fünf Leitfragen und Fragen aus dem Publikum.
 
 Diffusion bezeichnet ein Verfahren zur Aktionsgenerierung, VLA die Modalitäten, World-Action Modeling bezieht zukünftige Weltzustände ein. Diese Achsen überlappen; keine exklusive Taxonomie daraus machen. Quellen aus Originalarbeiten und Projektseiten bei den Folien pflegen. Neue konkrete Beispiele mathematischer Beweise vor Aufnahme verifizieren. Kennzahlen mit Protokoll und Datum einordnen; Aufgabenfortschritt, binäre Erfolgsrate und Arena-Rating unterscheiden. Eigene Versuche nicht als allgemeines Leistungsniveau darstellen.
 

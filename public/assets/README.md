@@ -28,7 +28,6 @@ Die Fremdvideos sind nicht lokal gebündelt. Sie benötigen Internet und können
 
 `eval-*.jpg` und `dreamzero-*.jpg` sind Frames der jeweils gleichnamigen Originalvideos; die Zuordnung steht im Quellenmanifest. `roboarena-leaderboard-2026-11-21.png` ist ein vom Vortragenden bereitgestellter Screenshot der offiziellen Rangliste vom 21. November 2026. Er dokumentiert eine Momentaufnahme, keine aktuelle Live-Rangliste. `src/assets/lecunn.png` ist ein bereitgestelltes Bild für den Ausblick.
 
-`john-von-neumann-credit.html` enthält die Quellenangabe des historischen Porträts aus einem früheren Entwurf; das Porträt ist nicht Teil des aktuellen Karussells.
 
 ## Metadaten
 
