@@ -58,7 +58,6 @@ YouTube wird erst bei einer Wiedergabeaktion eingebettet. Der Player hat eigene 
 | `src/style.css` | Layout und responsive Darstellung |
 | `public/assets/README.md` | Medienherkunft |
 | `public/assets/evaluation-video-sources.json` | Originalquellen der externen Videos |
-| `backup/` | Archivierte, nicht in den Vortrag eingebundene Entwürfe |
 
 Texte sind normale JavaScript-Strings, kein HTML; `\n` erzeugt einen Zeilenumbruch. Technische IDs und Platzhalter wie `{title}` beibehalten. Nach Funktionsänderungen Tests und Build ausführen. Navigation, Medien, schmale Fenster und Browserkonsole zusätzlich im Browser prüfen; ein erfolgreicher Build ersetzt das nicht.
 
