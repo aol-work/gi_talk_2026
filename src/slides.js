@@ -1,3 +1,4 @@
+import { assetUrl } from './asset-url.js';
 
 // Hier Folientitel, Einleitung, Stichpunkte, Quellen und Vortragsnotizen bearbeiten.
 // Zeilenumbrüche in Texten: \n. Keine HTML-Tags verwenden.
@@ -20,7 +21,7 @@ export const slides = [
       {text:'Seit 2023 Entwicklung eines multimodalen MoCap Suits an der TUM, Pivot in die Robotik vor 2 Jahren'},
       {text:'CAIO bei FORMOVE, gegründet Februar 2026'}
     ],
-    photo:{src:'/assets/alex-formove.JPG', alt:'Alex bei FORMOVE', caption:'Alex – Software engineer turned vibe-roboticist'},
+    photo:{src:assetUrl('/assets/alex-formove.JPG'), alt:'Alex bei FORMOVE', caption:'Alex – Software engineer turned vibe-roboticist'},
     points:[], scene:'arm', label:'VORSTELLUNG',
     notes:"Kurz vorstellen: Softwareentwicklung → MoCap an der TUM → Robotik und FORMOVE. Eigene Perspektive auf KI und Datenerfassung nennen."
   },
@@ -197,9 +198,9 @@ export const slides = [
     layout:'eval-cards', revealCards:true, section:'Evaluation', title:'Evaluation', hideLead:true,
     lead:'Eine Arena ist ein Messverfahren – nicht automatisch eine Erfolgsquote.',
     cards:[
-      {title:'Originalarbeit · reale Roboter',example:'Beispiel: ACT / ALOHA',text:'Forschende evaluieren eigene Aufgaben, Roboter und Datensätze. Erfolg kann binär oder als Teilfortschritt gemessen werden.',video:{src:'https://tonyzhaozh.github.io/aloha/resources/slot_battery.mp4',poster:'/assets/eval-act-battery.jpg',label:'ACT: Batterie einsetzen · autonomer Versuch'}},
-      {title:'Benchmark · Simulation',example:'Beispiel: RoboLab-120',text:'RoboLab zählt hier vollständig gelöste Aufgaben: Erfolg oder Misserfolg pro Episode.',table:{title:'RoboLab-120 · Vollständiger Aufgabenerfolg',columns:['Schwierigkeit','DreamZero','π₀.₅-DROID'],rows:[['Einfach','26,1 %','29,7 %'],['Mittel','30,0 %','31,5 %'],['Komplex','14,1 %','13,5 %'],['Gesamt','25,7 %','28,0 %']],note:'Anteil vollständig erfolgreich abgeschlossener Episoden (%), ohne Teilpunkte. 120 Aufgaben × 10 Episoden: DreamZero 308/1.200, π₀.₅-DROID 336/1.200.'},video:{src:'https://research.nvidia.com/labs/srl/projects/robolab/static/videos/Put_the_onion_in_the_wood_bowl_0_viewport_3X.mp4',poster:'/assets/eval-robolab-onion.jpg',label:'RoboLab: Zwiebel in eine Holzschüssel legen · Simulation · 3×'}},
-      {title:'Arena · reale Roboter',example:'Beispiel: RoboArena',text:'Verteilte A/B-Vergleiche: Menschen bewerten zwei Policies für dieselbe Aufgabe, ohne deren Identität zu kennen.',video:{src:'https://robo-arena.github.io/assets/intro-Ddh-EWVB.mp4',poster:'/assets/eval-roboarena.jpg',label:'RoboArena: Projektübersicht mit realen Manipulationsaufgaben'}}
+      {title:'Originalarbeit · reale Roboter',example:'Beispiel: ACT / ALOHA',text:'Forschende evaluieren eigene Aufgaben, Roboter und Datensätze. Erfolg kann binär oder als Teilfortschritt gemessen werden.',video:{src:'https://tonyzhaozh.github.io/aloha/resources/slot_battery.mp4',poster:assetUrl('/assets/eval-act-battery.jpg'),label:'ACT: Batterie einsetzen · autonomer Versuch'}},
+      {title:'Benchmark · Simulation',example:'Beispiel: RoboLab-120',text:'RoboLab zählt hier vollständig gelöste Aufgaben: Erfolg oder Misserfolg pro Episode.',table:{title:'RoboLab-120 · Vollständiger Aufgabenerfolg',columns:['Schwierigkeit','DreamZero','π₀.₅-DROID'],rows:[['Einfach','26,1 %','29,7 %'],['Mittel','30,0 %','31,5 %'],['Komplex','14,1 %','13,5 %'],['Gesamt','25,7 %','28,0 %']],note:'Anteil vollständig erfolgreich abgeschlossener Episoden (%), ohne Teilpunkte. 120 Aufgaben × 10 Episoden: DreamZero 308/1.200, π₀.₅-DROID 336/1.200.'},video:{src:'https://research.nvidia.com/labs/srl/projects/robolab/static/videos/Put_the_onion_in_the_wood_bowl_0_viewport_3X.mp4',poster:assetUrl('/assets/eval-robolab-onion.jpg'),label:'RoboLab: Zwiebel in eine Holzschüssel legen · Simulation · 3×'}},
+      {title:'Arena · reale Roboter',example:'Beispiel: RoboArena',text:'Verteilte A/B-Vergleiche: Menschen bewerten zwei Policies für dieselbe Aufgabe, ohne deren Identität zu kennen.',video:{src:'https://robo-arena.github.io/assets/intro-Ddh-EWVB.mp4',poster:assetUrl('/assets/eval-roboarena.jpg'),label:'RoboArena: Projektübersicht mit realen Manipulationsaufgaben'}}
     ], points:[], scene:'shirt-output', label:'EVALUATION',
     notes:"Drei Perspektiven: Originalarbeit, Simulationsbenchmark, reale Arena. Je Beispiel: Vorschau → Video → Kennzahl. DreamZero misst Aufgabenfortschritt, ACT vollständigen Erfolg (24/25); Protokolle nicht direkt vergleichen. RoboArena ist ein relatives Rating, keine Erfolgsquote; Screenshot vom 21.11.2026.",
     sources:[['RoboArena · Paper','https://arxiv.org/abs/2506.18123'],['RoboArena · Stand 30.05.2026','https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf'],['RoboLab · Kennzahlen, Abschnitt III-C und IV-B','https://arxiv.org/html/2604.09860#S3.SS3'],['RoboLab · Erfolgsraten','https://research.nvidia.com/labs/srl/projects/robolab/leaderboard.html'],['ACT · Videoquelle','https://tonyzhaozh.github.io/aloha/'],['RoboArena · Videoquelle','https://robo-arena.github.io/']]
@@ -207,7 +208,7 @@ export const slides = [
   {
     layout:'eval-leaderboard', hideLead:true, section:'Evaluation · reale Roboter', title:'Wer führt die RoboArena an?',
     lead:'DreamZero liegt im gezeigten Stand vorne. Der Score ist eine relative Wertung aus A/B-Vergleichen.',
-    image:'/assets/roboarena-leaderboard-2026-11-21.png',
+    image:assetUrl('/assets/roboarena-leaderboard-2026-11-21.png'),
     imageAlt:'RoboArena-Rangliste: DreamZero auf Platz 1 mit 1735 Punkten, π₀.₅-DROID auf Platz 2 mit 1608 und π₀-FAST-DROID auf Platz 3 mit 1582.',
     imageCaption:'Screenshot: 21. November 2026, 23:17 Uhr · Rangliste und Scores ändern sich.',
     points:[], scene:'shirt-output', label:'EVALUATION',
@@ -239,8 +240,8 @@ export const slides = [
       {
         "label": "Versuch 1 · Von Grund auf",
         "video": {
-          "src": "/assets/astra-robot-demo-30s.mp4",
-          "poster": "/assets/astra-robot-demo-poster.jpg",
+          "src": assetUrl('/assets/astra-robot-demo-30s.mp4'),
+          "poster": assetUrl('/assets/astra-robot-demo-poster.jpg'),
           "title": "Astra steuert einen Roboterarm – eigener Versuch",
           "prompt": "Du bist mit einem OpenArm über CAN und einer Orbec Gemini Kamera via USB verbunden. Greife den roten Würfel",
           "credit": "Eigener Versuch · 30 Sekunden Video"
@@ -269,8 +270,8 @@ export const slides = [
       {
         "label": "Versuch 2 · Mit Basiscode",
         "video": {
-          "src": "/assets/astra-robot-demo-v2.mp4",
-          "poster": "/assets/astra-robot-demo-v2-poster.jpg",
+          "src": assetUrl('/assets/astra-robot-demo-v2.mp4'),
+          "poster": assetUrl('/assets/astra-robot-demo-v2-poster.jpg'),
           "title": "Astra steuert einen Roboterarm – zweiter Versuch",
           "prompt": "Du bist mit einem OpenArm über CAN und einer Orbec Gemini Kamera via USB verbunden. Greife den roten Würfel. Nutze den Code vom letzten Mal.",
           "credit": "Eigener Versuch · zweiter Durchlauf · 21 Sekunden Video"
@@ -316,7 +317,7 @@ export const slides = [
     "section": "Abschluss",
     "title": "Zeit für Fragen!",
     "lead": "Vielen Dank für eure Aufmerksamkeit.",
-    "linkedinQr": "/assets/qr_code_alex_linkedin.png",
+    "linkedinQr": assetUrl('/assets/qr_code_alex_linkedin.png'),
     "points": [],
     "scene": "arm-wave",
     "label": "VIELEN DANK",
@@ -398,11 +399,11 @@ slides.splice(slides.indexOf(arenaSlide)+1,0,{
 // Aufgabenbeispiele innerhalb der Originalarbeit-Karte, jeweils Vorschau → Video → Kennzahl.
 const evaluationSlide=slides.find(slide=>slide.revealCards);
 evaluationSlide.originalExamples=[
-  {title:'DreamZero · Bügeln',training:'Unbekannte Aufgabe · ohne Task-Fine-Tuning',challenge:'Werkzeugkontakt auf verformbarem Stoff',src:'https://dreamzero0.github.io/labs/gear/videos/agi_unseen/hsl/NEWUNSEEN_051.m3u8',poster:'/assets/dreamzero-ironing.jpg',caption:'Autonome Ausführung · 4×',score:'28,6 %',metric:'Aufgabenfortschritt',protocol:'8 Versuche · 4 Roboter · unbekannte Umgebungen'},
-  {title:'DreamZero · Hut abnehmen',training:'Unbekannte Aufgabe · ohne Task-Fine-Tuning',challenge:'Greifen und Abheben',src:'https://dreamzero0.github.io/labs/gear/videos/agi_unseen/hsl/NEWUNSEEN_016.m3u8',poster:'/assets/dreamzero-remove-hat.jpg',caption:'Autonome Ausführung · 8×',score:'85,7 %',metric:'Aufgabenfortschritt',protocol:'Kategorie Hut abnehmen/aufsetzen · 8 Versuche · 4 Roboter'},
-  {title:'DreamZero · Schnürsenkel lösen',training:'Unbekannte Aufgabe · ohne Task-Fine-Tuning',challenge:'Feinmanipulation · zwei Greifer koordinieren',src:'https://dreamzero0.github.io/labs/gear/videos/agi_unseen/hsl/NEWUNSEEN_006_02.m3u8',poster:'/assets/dreamzero-untie-shoelaces.jpg',caption:'Autonome Ausführung · 8×',score:'28,1 %',metric:'Aufgabenfortschritt',protocol:'Kategorie Schnürsenkel/Knoten lösen · 8 Versuche · 4 Roboter'},
-  {title:'DreamZero · T-Shirt falten',training:'Mit Task-Fine-Tuning · 33 Stunden Faltdaten',challenge:'Mehrstufige Stoffmanipulation',src:'https://dreamzero0.github.io/labs/gear/videos/agi_post_train/hsl/DreamZero_AgiBotPostTrain_ShirtFolding_2x.m3u8',poster:'/assets/dreamzero-shirt-folding.jpg',caption:'Post-Training · autonome Ausführung · 2×',score:'89 %',metric:'Aufgabenfortschritt',protocol:'10 Testversuche · Fortschritt über 5 Faltstufen'},
-  {title:'ACT / ALOHA · Batterie einsetzen',training:'Task-spezifisch trainiert · 50 Demonstrationen',challenge:'Präzise, kontaktreiche Manipulation mit zwei Greifern',src:'https://tonyzhaozh.github.io/aloha/resources/slot_battery.mp4',poster:'/assets/eval-act-battery.jpg',caption:'Autonome Ausführung · ACT (2023)',score:'96 %',metric:'Vollständiger Aufgabenerfolg',protocol:'24 von 25 Testversuchen · 1 Trainingslauf'}
+  {title:'DreamZero · Bügeln',training:'Unbekannte Aufgabe · ohne Task-Fine-Tuning',challenge:'Werkzeugkontakt auf verformbarem Stoff',src:'https://dreamzero0.github.io/labs/gear/videos/agi_unseen/hsl/NEWUNSEEN_051.m3u8',poster:assetUrl('/assets/dreamzero-ironing.jpg'),caption:'Autonome Ausführung · 4×',score:'28,6 %',metric:'Aufgabenfortschritt',protocol:'8 Versuche · 4 Roboter · unbekannte Umgebungen'},
+  {title:'DreamZero · Hut abnehmen',training:'Unbekannte Aufgabe · ohne Task-Fine-Tuning',challenge:'Greifen und Abheben',src:'https://dreamzero0.github.io/labs/gear/videos/agi_unseen/hsl/NEWUNSEEN_016.m3u8',poster:assetUrl('/assets/dreamzero-remove-hat.jpg'),caption:'Autonome Ausführung · 8×',score:'85,7 %',metric:'Aufgabenfortschritt',protocol:'Kategorie Hut abnehmen/aufsetzen · 8 Versuche · 4 Roboter'},
+  {title:'DreamZero · Schnürsenkel lösen',training:'Unbekannte Aufgabe · ohne Task-Fine-Tuning',challenge:'Feinmanipulation · zwei Greifer koordinieren',src:'https://dreamzero0.github.io/labs/gear/videos/agi_unseen/hsl/NEWUNSEEN_006_02.m3u8',poster:assetUrl('/assets/dreamzero-untie-shoelaces.jpg'),caption:'Autonome Ausführung · 8×',score:'28,1 %',metric:'Aufgabenfortschritt',protocol:'Kategorie Schnürsenkel/Knoten lösen · 8 Versuche · 4 Roboter'},
+  {title:'DreamZero · T-Shirt falten',training:'Mit Task-Fine-Tuning · 33 Stunden Faltdaten',challenge:'Mehrstufige Stoffmanipulation',src:'https://dreamzero0.github.io/labs/gear/videos/agi_post_train/hsl/DreamZero_AgiBotPostTrain_ShirtFolding_2x.m3u8',poster:assetUrl('/assets/dreamzero-shirt-folding.jpg'),caption:'Post-Training · autonome Ausführung · 2×',score:'89 %',metric:'Aufgabenfortschritt',protocol:'10 Testversuche · Fortschritt über 5 Faltstufen'},
+  {title:'ACT / ALOHA · Batterie einsetzen',training:'Task-spezifisch trainiert · 50 Demonstrationen',challenge:'Präzise, kontaktreiche Manipulation mit zwei Greifern',src:'https://tonyzhaozh.github.io/aloha/resources/slot_battery.mp4',poster:assetUrl('/assets/eval-act-battery.jpg'),caption:'Autonome Ausführung · ACT (2023)',score:'96 %',metric:'Vollständiger Aufgabenerfolg',protocol:'24 von 25 Testversuchen · 1 Trainingslauf'}
 ];
 evaluationSlide.sources.push(['DreamZero · Videos und Aufgabenfortschritt','https://dreamzero0.github.io/'],['DreamZero · Testprotokolle','https://arxiv.org/html/2602.15922v1#S4'],['ACT · Tabelle I','https://arxiv.org/html/2304.13705v1#S4.T1']);
 

@@ -7,7 +7,9 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --test"
+    "test": "node --test",
+    "build:pages": "vite build --base=/gi_talk_2026/",
+    "preview:pages": "vite preview --host 127.0.0.1 --base=/gi_talk_2026/"
   },
   "dependencies": {
     "hls.js": "1.7.4",

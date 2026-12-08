@@ -1,3 +1,4 @@
+import { assetUrl } from './asset-url.js';
 export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, cameraImage=null, {startAtEnd=false}={}) {
   let step=startAtEnd?45:0,frame,thumbnail,thumbnailSize,diffusionThumbnail,diffusionThumbnailSize,hasZoomed=false,actionDiffusion=false;
   let splitAnimations=[],splitGhosts=[],collapseContents=[];
@@ -37,7 +38,7 @@ export function mountArchitecture(host, slide={policyLabel:'Learned Policy'}, ca
   const boatSymbol='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M49 12v57M44 19 17 62h27Zm11 8v35h28ZM14 72h73L74 86H28Z"/></svg>';
   host.innerHTML=`<div class="architecture-root">Learned Policy</div><div class="architecture-overview">
   <section data-intro="1" class="architecture-overview-card">${ntpHeading}
-    <div data-intro="2" class="architecture-brands"><div><img src="/assets/coding-claude.svg" alt=""/><span>Claude</span></div><div>${chatSymbol}<span>ChatGPT</span></div></div>
+    <div data-intro="2" class="architecture-brands"><div><img src="${assetUrl('/assets/coding-claude.svg')}" alt=""/><span>Claude</span></div><div>${chatSymbol}<span>ChatGPT</span></div></div>
     <div data-intro="3" class="architecture-laptop" role="img" aria-label="Laptop mit Vorschau der folgenden NTP-Erklärung">
       <div class="architecture-laptop-screen">${ntpHeading}</div><div class="architecture-laptop-base"></div>
     </div><div class="architecture-ntp-thumbnail"></div>

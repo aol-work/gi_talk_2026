@@ -1,3 +1,4 @@
+import { assetUrl } from './asset-url.js';
 import { setVideoSource, playVideo, pauseVideo, disposeVideo } from './video-source.js';
 import { externalMediaLink } from './external-media.js';
 import { originalExampleState, buildOriginalExample } from './evaluation-examples.js';
@@ -378,7 +379,7 @@ function render() {
     trainingSpecificPoints.forEach(text=>specificPoints.append(element('li',text)));
     specificCopy.append(specificPoints);descriptions.append(specificCopy);
     const media=document.createElementNS(pyramidSvg.namespaceURI,'foreignObject');media.setAttribute('x','2');media.setAttribute('y','2');media.setAttribute('width','416');media.setAttribute('height','232.25');media.classList.add('training-specific-media');
-    for(const [kind,src,label] of [['teleop','https://mobile-aloha.github.io/resources/teleop/teleop_restroom_10x_speed.mp4','Teleoperation · Video mit zehnfacher Geschwindigkeit'],['formove','/assets/20260416_FORMOVE_ZDF_neu_geschnitten.mp4','Formove · Datenerfassung direkt vom Menschen']]){
+    for(const [kind,src,label] of [['teleop','https://mobile-aloha.github.io/resources/teleop/teleop_restroom_10x_speed.mp4','Teleoperation · Video mit zehnfacher Geschwindigkeit'],['formove',assetUrl('/assets/20260416_FORMOVE_ZDF_neu_geschnitten.mp4'),'Formove · Datenerfassung direkt vom Menschen']]){
       const video=document.createElement('video');video.dataset.trainingVideo=kind;video.src=src;video.muted=true;video.loop=true;video.playsInline=true;video.controls=true;video.preload='metadata';video.setAttribute('aria-label',label);media.append(video);if(src.startsWith('https:')){const link=externalMediaLink(src);link.dataset.trainingLink=kind;media.append(link);}
     }
     pyramidSvg.append(media);pyramidSvg.removeAttribute('aria-hidden');pyramid.append(pyramidSvg);
@@ -636,7 +637,7 @@ function render() {
     $('visual').append(gallery);
   }
   if(slide.layout==='try-it') {
-    const video=document.createElement('video');video.className='try-it-video';video.src='/assets/finetune_gr00t.mp4';video.controls=true;video.muted=true;video.loop=true;video.playsInline=true;video.preload='auto';video.autoplay=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;video.setAttribute('aria-label','Video zum Fine-Tuning von GR00T');
+    const video=document.createElement('video');video.className='try-it-video';video.src=assetUrl('/assets/finetune_gr00t.mp4');video.controls=true;video.muted=true;video.loop=true;video.playsInline=true;video.preload='auto';video.autoplay=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;video.setAttribute('aria-label','Video zum Fine-Tuning von GR00T');
     $('visual').append(video);
   }
   if(slide.layout==='hierarchy-example'||(slide.layout==='hierarchy'&&hierarchyStep===slide.introPoints.length+3)) {
