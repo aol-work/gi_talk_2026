@@ -1,7 +1,7 @@
 import { assetUrl } from './asset-url.js';
 import { illustrationImages } from './illustrations.js';
 import { advanceCarousel } from './navigation.js';
-import { mountVideoControls } from './video-controls.js';
+import { mountYouTube } from './youtube.js';
 import { carouselText, carouselOrder, videoMedia } from './texts.js';
 import { bindText, formatText } from './text-utils.js';
 export const titleMedia = videoMedia;
@@ -77,7 +77,7 @@ export function createTitleMedia({ initialStep = 0, onChange = () => {}, onVideo
   const videos = new Map();
   section.querySelectorAll('[data-video]').forEach(frame => {
     const media = titleMedia[frame.dataset.video];
-    videos.set(frame, mountVideoControls(frame, media, (...args) => {
+    videos.set(frame, mountYouTube(frame, media, (...args) => {
       if (cards[step].contains(frame) && media.fallScope !== 'none') onVideoTime(...args);
     }));
   });

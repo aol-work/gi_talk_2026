@@ -5,12 +5,12 @@ Der Vortrag enthält eigene lokale Medien, lokale Forschungsvorschaubilder und e
 ## Eigene und bereitgestellte Medien
 
 - `astra-robot-demo-30s.mp4`, `astra-robot-demo-v2.mp4`: eigene Astra-Versuche des Vortragenden (30 bzw. 21 Sekunden, H.264, 1920 × 1080, ohne Ton). Die zugehörigen Poster sind extrahierte Frames. Aussagen zu Aufwand und Korrekturverhalten sind Beobachtungen des Vortragenden.
-- `finetune_gr00t.mp4`, `finetune_gr00t.mov`: vom Vortragenden als eigene Medien bestätigt; die MP4-Fassung wird auf „Probiert es selbst aus!“ verwendet, die MOV-Fassung ist das bereitgestellte Ausgangsmaterial.
+- `finetune_gr00t.mp4`: vom Vortragenden als eigenes Medium bestätigt; wird auf „Probiert es selbst aus!“ verwendet.
 - `20260416_FORMOVE_ZDF_neu_geschnitten.mp4`: vom Vortragenden als eigenes, zur Veröffentlichung bestimmtes Material bestätigt; gezeigt bei der Datenerfassung.
 - `alex-formove.JPG`, `qr_code_alex_linkedin.png`, `formove-logo.svg`: vom Vortragenden bereitgestelltes Porträt, Kontakt-QR-Code und FORMOVE-Logo.
 - `robot-utopia.png`: KI-generierte Haushaltsutopie; Illustration eines bügelnden Roboters, kein Nachweis funktionierender Hardware.
 - `coding-*.svg`: selbst gezeichnete stilisierte Symbole der genannten Coding-Tools, keine offiziellen Logodateien.
-- Die SVG-Vorlagen in `public/assets/` werden durch `src/illustrations.js` beschriftet. Sie zeigen qualitative Illustrationen, keine gemessenen Daten oder Beweise. `proof-background.svg` ist ein ungenutzter früherer Entwurf.
+- Die SVG-Vorlage `singularity.svg` wird durch `src/illustrations.js` beschriftet. Sie zeigt eine qualitative Illustration, keine gemessenen Daten oder Vorhersage.
 
 ## Externe Videos
 
@@ -24,9 +24,9 @@ Der Vortrag enthält eigene lokale Medien, lokale Forschungsvorschaubilder und e
 
 Die Fremdvideos sind nicht lokal gebündelt. Sie benötigen Internet und können von ihren Anbietern geändert oder gesperrt werden. Ein Original-Link wird zusätzlich zur Einbettung angeboten. AIDOL und Simone Giertz gehören nicht zur aktuellen Folienfolge.
 
-## Forschungsvorschaubilder und Archiv
+## Forschungsvorschaubilder
 
-`eval-*.jpg` und `dreamzero-*.jpg` sind Frames der jeweils gleichnamigen Originalvideos; die Zuordnung steht im Quellenmanifest. `roboarena-leaderboard-2026-11-21.png` ist ein vom Vortragenden bereitgestellter Screenshot der offiziellen Rangliste vom 21. November 2026. Er dokumentiert eine Momentaufnahme, keine aktuelle Live-Rangliste. `public/assets/lecunn.png` ist ein bereitgestelltes Bild für den Ausblick.
+`eval-*.jpg` und `dreamzero-*.jpg` sind Frames der jeweils gleichnamigen Originalvideos; die Zuordnung steht im Quellenmanifest. `roboarena-leaderboard-2026-11-21.png` ist ein vom Vortragenden bereitgestellter Screenshot der offiziellen Rangliste vom 21. November 2026. Er dokumentiert eine Momentaufnahme, keine aktuelle Live-Rangliste.
 
 
 ## Metadaten

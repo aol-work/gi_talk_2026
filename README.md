@@ -17,7 +17,7 @@ npm run build
 npm run preview
 ```
 
-`dist/` über HTTP bereitstellen; nicht per `file://` öffnen. Es gibt kein Backend. Folientexte, Diagramme, Bilder und eigene Videos sind lokal. Externe Forschungsvideos und YouTube benötigen Internet. Quellenlinks bleiben auch bei fehlender oder gesperrter Videowiedergabe erreichbar. DreamZero verwendet HLS: Browser mit nativer Unterstützung spielen es direkt ab, andere über die lokal gebündelte, bei Bedarf geladene Bibliothek hls.js (Apache-2.0). Bei Netzwerk- oder Wiedergabefehlern bleibt der Link zur Projektseite verfügbar. Der [Lizenzhinweis zu hls.js](public/licenses/hls.js.txt) wird mit ausgeliefert.
+`dist/` über HTTP bereitstellen; nicht per `file://` öffnen. Es gibt kein Backend. Folientexte, Diagramme, Bilder und eigene Videos sind lokal. Externe Forschungsvideos und YouTube benötigen Internet. Quellenlinks bleiben auch bei fehlender oder gesperrter Videowiedergabe erreichbar. DreamZero verwendet HLS: Browser mit nativer Unterstützung spielen es direkt ab, andere über die lokal gebündelte, bei Bedarf geladene Bibliothek hls.js (Apache-2.0). Bei Netzwerk- oder Wiedergabefehlern bleibt der Link zur Projektseite verfügbar. Die [Lizenz von hls.js](public/licenses/hls.js.txt) und die [Lizenz von Three.js](public/licenses/three.js.txt) werden mit ausgeliefert.
 
 ## Inhalt
 

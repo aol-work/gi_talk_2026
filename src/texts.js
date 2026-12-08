@@ -185,23 +185,6 @@ export const videoMedia = {
 
 };
 
-// ── Videosteuerung und Meldungen ─────────────────────────────────────────────
-export const videoText = {
-  timeout: 'YouTube lädt nicht. Internetverbindung prüfen.',
-  unavailable: 'YouTube nicht erreichbar.',
-  stop: 'Stopp · S',
-  mute: 'Ton aus · M',
-  unmute: 'Ton an · M',
-  replay: 'Erneut abspielen · Leertaste / K',
-  pause: 'Pause · Leertaste / K',
-  play: 'Abspielen · Leertaste / K',
-  playLabel: '{title} abspielen',
-  previewHint: '▶ Leertaste zum Starten · max. {seconds} Sek. · Internet',
-  loading: 'Video lädt …',
-  error: 'Das lokale Video konnte nicht geladen werden.',
-  autoplayBlocked: 'Zum Starten erneut Leertaste drücken.',
-};
-
 // ── Beschriftungen in den lokalen SVG-Grafiken ───────────────────────────────
 export const diagramText = {
   middleware:'Middleware',
@@ -212,7 +195,6 @@ export const diagramText = {
   rosLabel:'ROS 2',
   safety:'Sicherheitslayer',
   safetyDetail:'Prüft und begrenzt Befehle vor der Ausführung.',
-  unitDistance: {unit:'1',points:'16 Punkte',pairs:'24 Paare',same:'Immer derselbe',distance:'Abstand.'},
   singularity: {
     title:'Technologische Singularität als Gedankenmodell',
     description:'Eine immer steiler werdende Kurve nähert sich einer Prognosegrenze. Die Zukunft dahinter bleibt offen. Schematisch, ohne Daten oder Datum.',
