@@ -21,16 +21,18 @@ npm run preview
 
 ## Inhalt
 
-Die 19 Folien enthalten teilweise mehrere Einblendungen und Zoomschritte:
+Die 19 Folien führen in zehn thematischen Schritten durch den Vortrag. Einzelne Folien enthalten mehrere Einblendungen und Zoomschritte:
 
-1. Titel, Vorstellung und fünf Leitfragen.
+1. Titel, persönliche Vorstellung und fünf Leitfragen.
 2. Erwartung und Wirklichkeit: Coding, Wissenschaft, Hard Takeoff, Haushaltsutopie, Optimus und verbleibende Arbeit.
-3. Warum Robotik anders ist: Moravecs Paradoxon, klassische Steuerung, physische Herausforderungen und Anforderungen.
-4. KI-Schnittstelle: Beobachtungen, Ziele, Aktionsräume, Koordinaten und zeitliche Horizonte; Ausführung im Regelkreis.
-5. Architektur: autoregressive Aktionstokens und Diffusion, OAT, Diffusion Policy, RT-2, π₀, VPP und DreamZero; hierarchische Planung.
-6. Training und Daten: Vortraining, Roboterdaten, Fine-Tuning und Teleoperation.
-7. Evaluation: Originalarbeiten, RoboLab und RoboArena; Aufgabenfortschritt, Erfolgsquoten und Grenzen der Alltagszuverlässigkeit.
-8. Ausblick, zwei eigene Astra-Versuche, Einladung zum Experimentieren, Rückblick und Fragen.
+3. Warum Robotik anders ist: Moravecs Paradoxon und klassische Robotersteuerung.
+4. Physische Herausforderungen und Anforderungen an verlässliche Steuerung.
+5. Modellschnittstelle: Beobachtungen, Ziele, Aktionsräume, Bezugssysteme, Horizonte und geschlossener Regelkreis.
+6. Modellarchitekturen: Autoregression und Diffusion; OAT, Diffusion Policy, RT-2, π₀, VPP und DreamZero.
+7. Hierarchische Planung, Training, Datenerfassung und Fine-Tuning.
+8. Evaluation durch Originalarbeiten, Simulation und Arena-Vergleiche; Einordnung der Alltagszuverlässigkeit.
+9. Ausblick und zwei eigene Astra-Versuche.
+10. Selbst ausprobieren, Rückblick auf die fünf Leitfragen und Fragen aus dem Publikum.
 
 Diffusion, VLA und World-Action Modeling beschreiben überlappende Entwurfsachsen. Die 3D-Szenen und Zahlenanimationen sind Illustrationen, keine Physiksimulationen oder Ausgaben trainierter Modelle. Quellen und Einordnungen stehen bei den Folien und in den Vortragsnotizen. Forschungsstände und Ranglisten sind datierte Momentaufnahmen.
 

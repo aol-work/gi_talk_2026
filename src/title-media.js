@@ -17,7 +17,7 @@ export function createTitleMedia({ initialStep = 0, onChange = () => {}, onVideo
     proof: `<div class="title-media-frame research-collage science-collage" data-label="proof.imageAlt"></div>`,
     singularity: `<div class="title-media-frame research-collage takeoff-collage" data-label="singularity.imageAlt"><figure class="takeoff-graph"><img data-image="singularity" data-alt="singularity.graphAlt"></figure></div>`,
     work: `<div class="title-media-frame research-collage work-collage" data-label="work.imageAlt"></div>`,
-    utopia: `<div class="title-media-frame"><img class="utopia-image" src="/assets/robot-utopia.png" data-alt="utopia.imageAlt"></div>`,
+    utopia: `<div class="title-media-frame"><img class="utopia-image" src="/assets/robot-utopia.png" data-alt="utopia.imageAlt"></div><p class="media-credit" data-text="utopia.credit"></p>`,
   };
   section.innerHTML = `<div class="proof-atmosphere" aria-hidden="true"></div><div class="carousel-stage"></div><nav class="carousel-nav" data-label="picker"></nav><p class="carousel-status" aria-live="polite" aria-atomic="true"></p>`;
   carouselText.formulas.forEach(formula => {

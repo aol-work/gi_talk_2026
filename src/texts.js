@@ -133,7 +133,7 @@ export const carouselText = {
     label: 'Utopie',
     heading: 'Warum sind wir dann noch nicht hier?',
     imageAlt: 'Ein freundlicher Roboter bügelt ein blaues Hemd in einem sonnigen Zuhause.',
-    credit: 'Utopie · KI-generierte Illustration, keine Robotik-Demonstration',
+    credit: 'KI-generiertes Bild',
   },
   optimus: { nav: 'Tesla', label: 'Optimus', heading: 'Realität: Tesla (Beispiel)' },
   work: {
